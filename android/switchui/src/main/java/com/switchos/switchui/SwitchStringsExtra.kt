@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: Copyright 2026 Kuro UI authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.switchos.switchui
+
+internal val switchStringExtraTranslations: Map<SwitchLanguage, Map<String, String>> = mapOf(
+        SwitchLanguage.DE to mapOf(
+            "Battery" to "Akku",
+            "Collapse" to "Einklappen",
+            "Expand" to "Ausklappen",
+            "Theme" to "Design",
+            "Bottom bar" to "Untere Leiste",
+            "Game covers" to "Spielcover",
+            "Background" to "Hintergrund",
+            "Animation" to "Animation",
+        ),
+    )
