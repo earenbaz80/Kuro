@@ -8,7 +8,6 @@ Résultat attendu à la fin :
 
 - `tests/fixtures/Cpp-Snake-NX.nro` et `tests/fixtures/hello-world.nro` compilés.
 - `tests/fixtures/EXPECTED.txt` avec les hashes, les versions et la date.
-- Trois captures dans `android/docs/capturas-f0/`.
 - Les `.nro` hors de l'APK et hors du commit.
 
 ## 1. Installer devkitPro
@@ -95,7 +94,7 @@ libnx=<sortie de pacman -Q libnx>
 Les hashes viennent de cette chaîne d'outils. Si la version de devkitA64 ou de libnx change, le `.nro` peut
 changer : on recompile et on met à jour `EXPECTED.txt` avec la nouvelle version.
 
-## 5. Captures de référence dans Eden
+## 5. Vérifier les fixtures dans Eden
 
 Eden est déjà installé : `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`, version v0.2.1,
 firmware 22.1.0.
@@ -106,15 +105,6 @@ firmware 22.1.0.
 3. Lancer `hello-world.nro`. Il doit afficher le texte dans la console et quitter avec Plus.
 4. Lancer `Cpp-Snake-NX.nro`. Il doit afficher le plateau avec `#`, le serpent `O` et le fruit `F`.
    Déplacer avec le D-pad. Perdre volontairement pour voir `Game over!`.
-5. Enregistrer les captures avec `Win+Shift+S` dans `android/docs/capturas-f0/`, en PNG :
-
-   | Fichier | Ce qui doit être visible |
-   | --- | --- |
-   | `hello-world.png` | le texte de la console, sans déchets ni couleurs inversées |
-   | `snake-01-tablero.png` | plateau 80x45 avec cadre de `#`, serpent vert et fruit |
-   | `snake-02-game-over.png` | `Game over!`, le score et la ligne Plus/Minus |
-
-Les trois captures sont commitées : c'est la référence à laquelle on compare le cœur.
 
 ## 6. Garder les .nro hors de l'APK et du commit
 
@@ -150,11 +140,10 @@ Pour l'APK : les fixtures sont dans `tests/fixtures`, hors de `android/`. Gradle
 - [ ] `pacman -Q libnx` répond avec une version.
 - [ ] Les deux `.nro` existent dans `tests/fixtures/`.
 - [ ] `EXPECTED.txt` contient les deux hashes et les versions.
-- [ ] Les trois captures sont dans `android/docs/capturas-f0/`.
 - [ ] `git status` n'affiche pas de `.nro`.
 - [ ] `unzip -l` de l'APK n'affiche pas de `.nro`.
 
-Sont commités : `EXPECTED.txt`, les trois captures et ce document. Les `.nro` restent sur le PC.
+Sont commités : `EXPECTED.txt` et ce document. Les `.nro` restent sur le PC.
 
 ## 8. En cas de problème
 

@@ -8,7 +8,6 @@
 
 - `tests/fixtures/Cpp-Snake-NX.nro`와 `tests/fixtures/hello-world.nro` 컴파일 완료.
 - 해시, 버전, 날짜가 있는 `tests/fixtures/EXPECTED.txt`.
-- `android/docs/capturas-f0/`에 스크린샷 세 개.
 - `.nro`는 APK 밖, 커밋 밖에 있음.
 
 ## 1. devkitPro 설치
@@ -94,7 +93,7 @@ libnx=<pacman -Q libnx 출력>
 해시는 이 toolchain 기준입니다. devkitA64 또는 libnx 버전이 바뀌면 `.nro`가 달라질 수 있습니다.
 다시 컴파일하고 새 버전으로 `EXPECTED.txt`를 갱신합니다.
 
-## 5. Eden의 참고용 스크린샷
+## 5. Eden에서 fixture 확인
 
 Eden은 이미 설치되어 있습니다: `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`, 버전
 v0.2.1, 펌웨어 22.1.0.
@@ -105,15 +104,6 @@ v0.2.1, 펌웨어 22.1.0.
 3. `hello-world.nro`를 실행합니다. 콘솔에 텍스트가 보이고 Plus로 종료되어야 합니다.
 4. `Cpp-Snake-NX.nro`를 실행합니다. `#` 보드, 뱀 `O`, 과일 `F`가 보여야 합니다.
    D-pad로 이동합니다. 일부러 져서 `Game over!`를 확인합니다.
-5. `Win+Shift+S`로 스크린샷을 찍어 `android/docs/capturas-f0/`에 PNG로 저장합니다:
-
-   | 파일 | 보여야 할 내용 |
-   | --- | --- |
-   | `hello-world.png` | 콘솔 텍스트, 깨진 문자나 반전 색상 없음 |
-   | `snake-01-tablero.png` | `#` 테두리, 초록 뱀, 과일이 있는 80x45 보드 |
-   | `snake-02-game-over.png` | `Game over!`, 점수, Plus/Minus 줄 |
-
-세 스크린샷은 커밋합니다. 코어를 비교할 기준입니다.
 
 ## 6. .nro를 APK와 커밋 밖에 유지하기
 
@@ -151,11 +141,10 @@ APK에 관해서는 fixtures가 `android/` 밖의 `tests/fixtures`에 있습니�
 - [ ] `pacman -Q libnx`가 버전을 반환합니다.
 - [ ] 두 `.nro`가 `tests/fixtures/`에 있습니다.
 - [ ] `EXPECTED.txt`에 두 해시와 버전이 있습니다.
-- [ ] 세 스크린샷이 `android/docs/capturas-f0/`에 있습니다.
 - [ ] `git status`에 `.nro`가 없습니다.
 - [ ] APK의 `unzip -l`에 `.nro`가 없습니다.
 
-커밋 대상: `EXPECTED.txt`, 세 스크린샷, 이 문서. `.nro`는 PC에 남습니다.
+커밋 대상: `EXPECTED.txt`, 이 문서. `.nro`는 PC에 남습니다.
 
 ## 8. 문제가 생기면
 

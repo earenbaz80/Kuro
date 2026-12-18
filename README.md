@@ -54,6 +54,16 @@ El APK queda en `vendor/eden/src/android/app/build/outputs/apk/mainline/release/
 - `android/hid-probe/`: herramienta de diagnóstico para mandos HID.
 - `vendor/eden/`: checkout local de Eden, repositorio separado no versionado en este repo.
 
+## Documentación
+
+- [Documentación de Android](android/README.md)
+- [Guía de compilación del APK](android/BUILD_KURO_APK.md)
+- [Parches de Kuro para Eden](android/patches/kuro/README.md)
+- [Sonda HID de Kuro](android/hid-probe/README.md)
+- [Rumble real en Joy-Con desde Android](android/docs/RUMBLE_JOYCON_ANDROID.md)
+- [Banco de pruebas F0](android/docs/F0_BANCO_DE_PRUEBAS.md)
+- [Fixtures de F0](tests/fixtures/README.md)
+
 ## Créditos y licencia
 
 Kuro se distribuye bajo la licencia **GPL-3.0**. Conserva las licencias y créditos de Eden/yuzu y de los proyectos de código abierto que hacen posible el emulador.

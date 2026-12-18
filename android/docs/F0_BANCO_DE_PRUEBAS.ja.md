@@ -8,7 +8,6 @@
 
 - `tests/fixtures/Cpp-Snake-NX.nro` と `tests/fixtures/hello-world.nro` がコンパイル済み。
 - `tests/fixtures/EXPECTED.txt` にハッシュ、バージョン、日付。
-- `android/docs/capturas-f0/` に 3 枚のスクリーンショット。
 - `.nro` は APK にもコミットにも含まれない。
 
 ## 1. devkitPro をインストールする
@@ -89,7 +88,7 @@ libnx=<salida de pacman -Q libnx>
 
 ハッシュはこのツールチェーンでの値です。devkitA64 や libnx のバージョンが変わると `.nro` が変わる場合があります。再コンパイルして新しいバージョンで `EXPECTED.txt` を更新します。
 
-## 5. Eden での参照スクリーンショット
+## 5. Eden でフィクスチャを確認する
 
 Eden はインストール済みです: `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`、バージョン v0.2.1、ファームウェア 22.1.0。
 
@@ -97,15 +96,6 @@ Eden はインストール済みです: `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-sta
 2. `File` → `Add New Game Directory...` を選び、`G:\Proyectos AI\switchjs-emulator-&-os\tests\fixtures` を選択します。
 3. `hello-world.nro` を実行します。コンソールにテキストが表示され、Plus で終了する必要があります。
 4. `Cpp-Snake-NX.nro` を実行します。`#` のボード、ヘビの `O`、果物の `F` が表示される必要があります。D-pad で移動します。わざと失敗して `Game over!` を確認します。
-5. `Win+Shift+S` でスクリーンショットを PNG として `android/docs/capturas-f0/` に保存します:
-
-   | ファイル | 表示される内容 |
-   | --- | --- |
-   | `hello-world.png` | コンソールのテキスト。ゴミや反転した色がないこと |
-   | `snake-01-tablero.png` | `#` の枠、緑のヘビ、果物がある 80x45 のボード |
-   | `snake-02-game-over.png` | `Game over!`、スコア、Plus/Minus の行 |
-
-3 枚のスクリーンショットをコミットします。コアと比較するための参照です。
 
 ## 6. .nro を APK とコミットから外しておく
 
@@ -139,11 +129,10 @@ APK について: fixtures は `android/` の外の `tests/fixtures` にあり�
 - [ ] `pacman -Q libnx` がバージョンを返す。
 - [ ] 2 つの `.nro` が `tests/fixtures/` にある。
 - [ ] `EXPECTED.txt` に 2 つのハッシュとバージョンがある。
-- [ ] 3 枚のスクリーンショットが `android/docs/capturas-f0/` にある。
 - [ ] `git status` に `.nro` が出ない。
 - [ ] APK の `unzip -l` に `.nro` が出ない。
 
-コミットするもの: `EXPECTED.txt`、3 枚のスクリーンショット、この文書。`.nro` は PC に残します。
+コミットするもの: `EXPECTED.txt`、この文書。`.nro` は PC に残します。
 
 ## 8. 問題が起きた場合
 

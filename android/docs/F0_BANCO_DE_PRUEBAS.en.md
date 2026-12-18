@@ -9,7 +9,6 @@ Expected result at the end:
 
 - `tests/fixtures/Cpp-Snake-NX.nro` and `tests/fixtures/hello-world.nro` compiled.
 - `tests/fixtures/EXPECTED.txt` with hashes, versions and date.
-- Three screenshots in `android/docs/capturas-f0/`.
 - The `.nro` files outside the APK and outside the commit.
 
 ## 1. Install devkitPro
@@ -98,7 +97,7 @@ libnx=<salida de pacman -Q libnx>
 The hashes are from this toolchain. If the devkitA64 or libnx version changes, the `.nro` can
 change: rebuild it and update `EXPECTED.txt` with the new version.
 
-## 5. Reference screenshots in Eden
+## 5. Check the fixtures in Eden
 
 Eden is already installed: `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`, version v0.2.1,
 firmware 22.1.0.
@@ -109,15 +108,6 @@ firmware 22.1.0.
 3. Run `hello-world.nro`. It must show the text in the console and exit with Plus.
 4. Run `Cpp-Snake-NX.nro`. It must show the board with `#`, the snake `O` and the fruit `F`. Move
    with the D-pad. Lose on purpose to see `Game over!`.
-5. Save the screenshots with `Win+Shift+S` in `android/docs/capturas-f0/`, as PNG:
-
-   | File | What must be visible |
-   | --- | --- |
-   | `hello-world.png` | the console text, without garbage or inverted colors |
-   | `snake-01-tablero.png` | 80x45 board with a `#` frame, green snake and fruit |
-   | `snake-02-game-over.png` | `Game over!`, the score and the Plus/Minus line |
-
-The three screenshots are committed: they are the reference against which we compare the core.
 
 ## 6. Keep the .nro files out of the APK and the commit
 
@@ -152,11 +142,10 @@ For the APK: the fixtures are in `tests/fixtures`, outside `android/`. Gradle on
 - [ ] `pacman -Q libnx` returns a version.
 - [ ] Both `.nro` files exist in `tests/fixtures/`.
 - [ ] `EXPECTED.txt` has both hashes and the versions.
-- [ ] The three screenshots are in `android/docs/capturas-f0/`.
 - [ ] `git status` does not show `.nro`.
 - [ ] `unzip -l` of the APK does not show `.nro`.
 
-Commit: `EXPECTED.txt`, the three screenshots and this document. The `.nro` files stay on the PC.
+Commit: `EXPECTED.txt` and this document. The `.nro` files stay on the PC.
 
 ## 8. If something fails
 
