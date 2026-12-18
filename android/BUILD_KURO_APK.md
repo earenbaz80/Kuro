@@ -38,10 +38,16 @@ mkdir -p vendor/jdk21 && unzip -q jdk21.zip -d vendor/jdk21
 
 Queda en `vendor/jdk21/jdk-21.../`. El `.gitignore` ya lo excluye.
 
-## 2. Clonar Eden
+## 2. Clonar Eden en el commit fijado
+
+Los parches están hechos para el commit `bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6` de Eden. Clonalo
+así:
 
 ```bash
-git clone --depth 1 https://git.eden-emu.dev/eden-emu/eden.git vendor/eden
+git init vendor/eden
+git -C vendor/eden remote add origin https://git.eden-emu.dev/eden-emu/eden.git
+git -C vendor/eden fetch --depth 1 origin bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6
+git -C vendor/eden checkout --detach FETCH_HEAD
 ```
 
 La carpeta `vendor/` está en el `.gitignore` del proyecto: es otro repositorio y no se mezcla con el
@@ -53,15 +59,17 @@ nuestro.
 android/scripts/patch-kuro.sh
 ```
 
-El script aplica `android/patches/kuro/0001-build-fixes.patch` y salta lo que ya está aplicado. El
-parche arregla dos cosas del build, no del emulador:
+El script aplica todos los parches de `android/patches/kuro/` en orden y salta los que ya están
+aplicados:
 
-- Protege cuatro líneas de opciones de Boost con `if (TARGET ...)`.
-- Cambia un `RENAME` de carpeta por una copia en `CMakeModules/CPMUtil.cmake`. En Windows ese
-  renombrado falla con `Access is denied` y el paquete queda vacío.
+- `0001`–`0002`: arreglos de build (Boost y `CPMUtil.cmake`) y el manejador de diagnóstico.
+- `0003`–`0008`: carga rápida, perfil por defecto, capa nativa, rendimiento multimedia y optimización
+  del APK Debug.
+- `0009-kuro-app.patch`: todos los cambios de la app Kuro sobre Eden (`Home Menu`, Ajustes Compose,
+  perfiles de dispositivo, galería, onboarding, mandos, overlays, traducciones y rendimiento).
 
-Si el parche no entra, el script corta sin dejar el checkout a medias. Eso pasa cuando Eden cambió:
-hay que rehacer el parche sobre el Eden nuevo.
+Si un parche no entra, el script corta sin dejar el checkout a medias. Eso pasa cuando Eden no es el
+commit fijado: hay que actualizar los parches sobre el Eden nuevo.
 
 ## 4. Instalar glslang
 
@@ -105,7 +113,7 @@ Todo junto:
 android/scripts/build-kuro-apk.sh
 ```
 
-El script clona Eden si falta, aplica los parches, escribe `local.properties` con la ruta del SDK,
+El script descarga el commit fijado de Eden si falta, aplica los parches, escribe `local.properties` con la ruta del SDK,
 busca glslang, el JDK 21 y el SDK, y compila. Acepta `EDEN_DIR`, `GLSLANG_DIR`, `JAVA_HOME` y
 `ANDROID_HOME` si las rutas no son las habituales.
 

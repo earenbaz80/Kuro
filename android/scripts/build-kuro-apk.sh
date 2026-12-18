@@ -88,10 +88,18 @@ if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "${ANDROID_HOME}/platform-tools" ]; then
     exit 1
 fi
 
-# Fresh checkout: clone Eden and apply our patches.
+# Pinned Eden base. The patches in android/patches/kuro are built against this commit.
+EDEN_COMMIT="bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6"
+EDEN_REMOTE="https://git.eden-emu.dev/eden-emu/eden.git"
+
+# Fresh checkout: fetch the pinned Eden commit and apply our patches.
 if [ ! -d "${EDEN}/src/android" ]; then
-    echo "Clonando Eden en ${EDEN}..."
-    git clone --depth 1 https://git.eden-emu.dev/eden-emu/eden.git "${EDEN}"
+    echo "Clonando Eden en ${EDEN} (${EDEN_COMMIT})..."
+    git init -q "${EDEN}"
+    git -C "${EDEN}" remote set-url origin "${EDEN_REMOTE}" 2>/dev/null \
+        || git -C "${EDEN}" remote add origin "${EDEN_REMOTE}"
+    git -C "${EDEN}" fetch --depth 1 origin "${EDEN_COMMIT}"
+    git -C "${EDEN}" checkout -q --detach FETCH_HEAD
 fi
 "${ROOT}/android/scripts/patch-kuro.sh" "${EDEN}"
 

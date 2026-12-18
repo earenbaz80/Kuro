@@ -2,7 +2,9 @@
 
 Eden necesita varios arreglos para compilar y funcionar bien en Android en esta máquina. Los parches
 0001 y 0002 son de build y diagnóstico; 0003, 0004, 0005, 0007 y 0008 tocan rendimiento, nombre de
-perfil, capa nativa y optimización.
+perfil, capa nativa y optimización. `0009-kuro-app.patch` agrega la app Kuro completa sobre Eden.
+
+Todos los parches están hechos para Eden commit `bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6`.
 
 ## `0001-build-fixes.patch`
 
@@ -83,6 +85,16 @@ SIGSEGV a los ~60 s; con `-O2`, Rabbids llega a 30 FPS y Zelda pasa del logo sin
 
 Los cambios de rendimiento del núcleo (pilas de fibras, `CoreTiming` y espera de Dynarmic) y el
 soporte de Joy-Con ya están integrados en `vendor/eden`, así que no tienen parche aparte.
+
+## `0009-kuro-app.patch` — aplicación Kuro completa
+
+Aplica todos los cambios de Kuro sobre Eden que usa el APK publicado: `Home Menu`, Ajustes en
+Compose, perfiles de dispositivo, galería de capturas, onboarding, pruebas de control, mandos y
+Joy-Con, overlays, traducciones, mejoras de audio/texturas/rendimiento y ajustes de la interfaz.
+
+El parche es incremental sobre Eden `bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6` con los parches
+`0001`–`0008` ya aplicados. Incluye archivos binarios (iconos y fondos animados), así que hay que
+aplicarlo con `git apply`, no con `patch`.
 
 ## Cómo se aplica
 
