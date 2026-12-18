@@ -1,6 +1,4 @@
 {
   "name": "SwitchJS Emulator & OS",
-  "description": "Authentic Nintendo Switch Home Menu and Web Emulator with playable retro games, Joy-Con controller support, eShop, and AI game generator.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "description": "Interfaz web estilo Nintendo Switch con juegos integrados, inspector de ROM, guardado local, soporte de mandos y giroscopio, y exportación del proyecto Android."
 }

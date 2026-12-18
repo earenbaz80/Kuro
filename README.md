@@ -1,20 +1,36 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# SwitchJS Emulator & OS
 
-# Run and deploy your AI Studio app
+Aplicación web con interfaz estilo Nintendo Switch, hecha con React, TypeScript, Vite y Tailwind CSS. Incluye Home, Ajustes, Álbum, eShop/ROMs, mandos y giroscopio, inspector de ROM y varios juegos jugables (plataformas, carreras, puzzle, pelea, aventura y CHIP-8).
 
-This contains everything you need to run your app locally.
+El inspector analiza cabeceras y metadatos de archivos NRO/NSP/XCI. No incluye ROMs, claves ni binarios comerciales.
 
-View your app in AI Studio: https://ai.studio/apps/9752824b-1573-4cb1-a695-25deeae41866
+## Requisitos
 
-## Run Locally
+- Node.js
+- npm
 
-**Prerequisites:**  Node.js
+## Uso
 
+```bash
+npm install      # instalar dependencias
+npm run dev      # servidor de desarrollo con Vite
+npm run build    # compilar la web a dist/ y el servidor a server.js
+npm start        # servir dist/ en localhost (por defecto puerto 3000)
+npm run lint     # comprobar tipos con TypeScript
+npm run clean    # borrar dist/ y server.js
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+El puerto se puede cambiar con `PORT=4000 npm run dev` o `PORT=4000 npm start`. El servidor escucha solo en `127.0.0.1`.
+
+## Exportación Android
+
+`GET /api/export-android` devuelve un ZIP con una lista blanca de archivos del proyecto Android (`app/`, `switchui/`, `switchui-demo/` y archivos base de Gradle). Excluye documentación interna, parches, scripts, builds y archivos sensibles.
+
+## Estructura
+
+- `src/`: interfaz y lógica de la app web.
+- `server.ts` y `serverZip.ts`: servidor local y generador del ZIP de Android.
+- `public/`: recursos estáticos.
+- `android/`: app Android nativa (Kotlin + Jetpack Compose + C++17 NDK), biblioteca SwitchUI, demo, parches y scripts de Eden.
+- `tests/fixtures/`: documentación de fixtures locales de prueba.
+- `vendor/eden/`: checkout del emulador Eden en un repositorio separado; no se versiona en este repo.
