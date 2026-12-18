@@ -17,19 +17,19 @@
 #     files: AAudio output, Vulkan pipeline cache memory/loading, Android texture memory limits.
 #   - build.gradle.kts: native Debug builds use -O2 instead of -O0.
 #
-# Usage: android/scripts/patch-eden.sh [ruta-de-eden]
+# Usage: android/scripts/patch-kuro.sh [ruta-de-eden]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 EDEN="${1:-${EDEN_DIR:-${ROOT}/vendor/eden}}"
-PATCHES="${ROOT}/android/patches/eden"
+PATCHES="${ROOT}/android/patches/kuro"
 
 if [ ! -d "${EDEN}" ]; then
     echo "No existe ${EDEN}. Cloná Eden primero." >&2
     exit 1
 fi
 
-if [ ! -d "${EDEN}/.git" ]; then
+if ! git -C "${EDEN}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "Aviso: ${EDEN} no es un repositorio git; se aplica igual." >&2
 fi
 

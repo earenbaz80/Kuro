@@ -99,7 +99,7 @@ Si el Joy-Con no vibra pero `sendOutputReport` devuelve OK, revisar en este orde
 
 - No se probó en hardware Android 17 QPR1 real desde este entorno; la compilación es la verificación
   disponible acá.
-- No implementa rumble dentro de Kuro ni modifica `android/patches/eden/`.
+- No implementa rumble dentro de Kuro ni modifica `android/patches/kuro/`.
 - No maneja reconexión, callbacks de desconexión ni lectura de reportes de entrada; el objetivo es
   aislar la API HID y el envío de rumble.
 - `ACCESS_HID` es un permiso con protección interna/appop: el flujo de concesión puede cambiar entre
