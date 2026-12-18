@@ -42,7 +42,7 @@ Si ya compilaste las librerías nativas y solo cambiaste Kotlin, recursos o la i
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-El APK queda en `vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk`.
+El APK queda en `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. La release v1.0.0 usa la versión `1.0.0`.
 
 ## Estructura
 

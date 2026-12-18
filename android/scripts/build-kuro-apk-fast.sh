@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Kuro's debug APK quickly, reusing the native libraries from the last C++ build.
+# Builds Kuro's release APK quickly, reusing the native libraries from the last C++ build.
 #
 # This script does NOT skip the native libraries. It copies them into the APK and
 # checks that libyuzu-android.so is present before it finishes. If no native
@@ -58,8 +58,9 @@ BUILD_DIR="${APP_DIR}/build"
 NATIVE_DIR=""
 latest=""
 for so in \
-    "${BUILD_DIR}"/intermediates/cmake/mainlineDebug/obj/arm64-v8a/libyuzu-android.so \
-    "${BUILD_DIR}"/intermediates/cxx/Debug/*/obj/arm64-v8a/libyuzu-android.so; do
+    "${BUILD_DIR}"/intermediates/cmake/mainlineRelease/obj/arm64-v8a/libyuzu-android.so \
+    "${BUILD_DIR}"/intermediates/cxx/Release/*/obj/arm64-v8a/libyuzu-android.so \
+    "${BUILD_DIR}"/intermediates/cxx/RelWithDebInfo/*/obj/arm64-v8a/libyuzu-android.so; do
     [ -f "${so}" ] || continue
     if [ -z "${latest}" ] || [ "${so}" -nt "${latest}" ]; then
         latest="${so}"
@@ -70,7 +71,7 @@ if [ -n "${latest}" ]; then
 fi
 
 if [ -z "${NATIVE_DIR}" ] || [ ! -f "${NATIVE_DIR}/libyuzu-android.so" ]; then
-    echo "No encuentro libyuzu-android.so en ${BUILD_DIR}/intermediates." >&2
+    echo "No encuentro libyuzu-android.so release en ${BUILD_DIR}/intermediates." >&2
     echo "Corré android/scripts/build-kuro-apk.sh para compilar las librerías nativas." >&2
     exit 1
 fi
@@ -94,14 +95,14 @@ cd "${EDEN}/src/android"
 printf 'sdk.dir=%s\n' "$(to_host_path "${ANDROID_HOME}")" > local.properties
 
 GRADLE_ARGS=(--no-daemon "-PYUZU_ANDROID_ARGS=-DYUZU_ANDROID_VVL=OFF")
-SKIP_CMAKE=(-x 'configureCMakeDebug[arm64-v8a]' -x 'buildCMakeDebug[arm64-v8a]')
+SKIP_CMAKE=(-x 'configureCMakeRelWithDebInfo[arm64-v8a]' -x 'buildCMakeRelWithDebInfo[arm64-v8a]')
 
 echo "1/3 Compilando Kotlin y recursos (sin CMake)..."
-./gradlew :app:compileMainlineDebugKotlin :app:processMainlineDebugResources \
+./gradlew :app:compileMainlineReleaseKotlin :app:processMainlineReleaseResources \
     "${GRADLE_ARGS[@]}" "${SKIP_CMAKE[@]}"
 
 echo "2/3 Copiando librerías nativas de ${NATIVE_DIR}..."
-MERGED_DIR="${BUILD_DIR}/intermediates/merged_native_libs/mainlineDebug/mergeMainlineDebugNativeLibs/out/lib/arm64-v8a"
+MERGED_DIR="${BUILD_DIR}/intermediates/merged_native_libs/mainlineRelease/mergeMainlineReleaseNativeLibs/out/lib/arm64-v8a"
 mkdir -p "${MERGED_DIR}"
 cp -f "${NATIVE_DIR}"/*.so "${MERGED_DIR}/"
 if [ ! -f "${MERGED_DIR}/libyuzu-android.so" ]; then
@@ -110,11 +111,11 @@ if [ ! -f "${MERGED_DIR}/libyuzu-android.so" ]; then
 fi
 
 echo "3/3 Empaquetando y firmando el APK con las librerías nativas..."
-./gradlew :app:stripMainlineDebugDebugSymbols :app:packageMainlineDebug \
-    "${GRADLE_ARGS[@]}" "${SKIP_CMAKE[@]}" -x mergeMainlineDebugNativeLibs
+./gradlew :app:stripMainlineReleaseDebugSymbols :app:packageMainlineRelease \
+    "${GRADLE_ARGS[@]}" "${SKIP_CMAKE[@]}" -x mergeMainlineReleaseNativeLibs
 
-APK_DIR="${BUILD_DIR}/outputs/apk/mainline/debug"
-APK="${APK_DIR}/app-mainline-debug.apk"
+APK_DIR="${BUILD_DIR}/outputs/apk/mainline/release"
+APK="${APK_DIR}/app-mainline-release.apk"
 if [ ! -f "${APK}" ]; then
     echo "No encuentro el APK en ${APK}." >&2
     exit 1

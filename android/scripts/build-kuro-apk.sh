@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Kuro's debug APK with the settings this project needs.
+# Builds Kuro's release APK with the settings this project needs.
 #
 # 1. glslangValidator must be on the PATH or in tools/glslang/bin. Use the Vulkan
 #    SDK, or the Khronos release with a copy named glslangValidator
@@ -109,15 +109,15 @@ export PATH
 
 cd "${EDEN}/src/android"
 printf 'sdk.dir=%s\n' "$(to_host_path "${ANDROID_HOME}")" > local.properties
-# Only the mainline flavor: it is the arm64 one. Plain assembleDebug also builds
+# Only the mainline flavor: it is the arm64 one. Plain assembleRelease also builds
 # chromeOS, which is x86_64, and that target fails here.
-./gradlew :app:assembleMainlineDebug --no-daemon \
+./gradlew :app:assembleMainlineRelease --no-daemon \
     "-PYUZU_ANDROID_ARGS=-DYUZU_DOWNLOAD_ANDROID_VVL=OFF"
 
 # A copy with the app name, next to the APK Gradle makes. Gradle names the file
-# app-mainline-debug.apk after the module; this copy does not change that.
-APK_DIR="${EDEN}/src/android/app/build/outputs/apk/mainline/debug"
-APK="$(find "${APK_DIR}" -maxdepth 1 -name 'app-mainline-debug.apk' -print -quit 2>/dev/null || true)"
+# app-mainline-release.apk after the module; this copy does not change that.
+APK_DIR="${EDEN}/src/android/app/build/outputs/apk/mainline/release"
+APK="$(find "${APK_DIR}" -maxdepth 1 -name 'app-mainline-release.apk' -print -quit 2>/dev/null || true)"
 APK_ENTRIES=""
 if [ -n "${APK}" ]; then
     APK_ENTRIES="$(unzip -Z1 "${APK}")"

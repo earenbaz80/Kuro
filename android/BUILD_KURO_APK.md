@@ -64,7 +64,7 @@ aplicados:
 
 - `0001`–`0002`: arreglos de build (Boost y `CPMUtil.cmake`) y el manejador de diagnóstico.
 - `0003`–`0008`: carga rápida, perfil por defecto, capa nativa, rendimiento multimedia y optimización
-  del APK Debug.
+  del build Debug.
 - `0009-kuro-app.patch`: todos los cambios de la app Kuro sobre Eden (`Home Menu`, Ajustes Compose,
   perfiles de dispositivo, galería, onboarding, mandos, overlays, traducciones y rendimiento).
 
@@ -125,27 +125,27 @@ export PATH="$(pwd)/../../../../tools/glslang/bin:$PATH"
 export JAVA_HOME=$(echo "$(pwd)/../../../../vendor/jdk21/jdk-"*)
 export ANDROID_HOME="$HOME/Android/Sdk"
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
-./gradlew :app:assembleMainlineDebug --no-daemon \
+./gradlew :app:assembleMainlineRelease --no-daemon \
     "-PYUZU_ANDROID_ARGS=-DYUZU_DOWNLOAD_ANDROID_VVL=OFF"
 ```
 
 En Windows, si `ANDROID_HOME` está como ruta de Git Bash (`/c/...`), pasala con `cygpath -m` al
 escribir `local.properties`. Gradle no entiende esa forma.
 
-Usá `assembleMainlineDebug` y no `assembleDebug`. `assembleDebug` arma los cuatro sabores de
+Usá `assembleMainlineRelease` y no `assembleRelease`. `assembleRelease` arma los cuatro sabores de
 Eden, y uno es `chromeOS`, que es x86_64. Ese sabor falla al enlazar la librería `core` y corta todo
 el build.
 
-El parche `0008-debug-native-optimization.patch` hace que el build Debug compile C++ con `-O2`.
-Sin ese parche el APK Debug queda muy lento y Zelda se cierra a los ~60 s. La primera compilación
-con `-O2` recompila todos los archivos C++ y tarda unos 20 minutos.
+El parche `0008-debug-native-optimization.patch` hace que el build Debug compile C++ con `-O2`; el
+build Release ya usa optimizaciones. El APK publicado es Release y la primera compilación tarda unos
+20 minutos.
 
 Compila unos 3000 archivos C++. La primera vez tarda entre 40 y 90 minutos según la máquina.
 
 El APK queda en:
 
 ```
-vendor/eden/src/android/app/build/outputs/apk/mainline/debug/app-mainline-debug.apk
+vendor/eden/src/android/app/build/outputs/apk/mainline/release/app-mainline-release.apk
 ```
 
 ### Build rápido reutilizando las librerías nativas
@@ -157,36 +157,37 @@ android/scripts/build-kuro-apk-fast.sh
 ```
 
 Este script no recompila C++. Copia las librerías de
-`vendor/eden/src/android/app/build/intermediates/cmake/mainlineDebug/obj/arm64-v8a/` al APK y
+`vendor/eden/src/android/app/build/intermediates/cmake/mainlineRelease/obj/arm64-v8a/` al APK y
 verifica que `libyuzu-android.so` esté incluida antes de terminar. Si esa carpeta no existe, corta y
 pide correr `build-kuro-apk.sh`.
 
-No uses `-x buildCMakeDebug` a mano con `assembleMainlineDebug`: Gradle deja un APK sin
+No uses `-x buildCMakeRelease` a mano con `assembleMainlineRelease`: Gradle deja un APK sin
 `libyuzu-android.so` que crashea al abrir. Si lo hacés, recién después hay que copiar las
-librerías, correr `stripMainlineDebugDebugSymbols` y `packageMainlineDebug`; el script rápido ya
+librerías, correr `stripMainlineReleaseDebugSymbols` y `packageMainlineRelease`; el script rápido ya
 hace todo eso y valida el resultado.
 
 Al lado queda una copia con el nombre de la app, `Kuro.apk`. Es el mismo archivo: Gradle lo
 nombra por el módulo y el script lo copia al final. Si compilás a mano, la copia no sale;
-hacela vos con `cp app-mainline-debug.apk Kuro.apk`.
+hacela vos con `cp app-mainline-release.apk Kuro.apk`.
 
 Rutas de los dos archivos, desde la raíz del proyecto:
 
 ```
-vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk
-vendor/eden/src/android/app/build/outputs/apk/mainline/debug/app-mainline-debug.apk
+vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk
+vendor/eden/src/android/app/build/outputs/apk/mainline/release/app-mainline-release.apk
 ```
 
 ## 7. Instalar
 
 ```bash
-adb install -r vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk
+adb install -r vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk
 ```
 
 `adb` es el de `platform-tools` del SDK. Si no está en el `PATH`, usá su ruta completa.
 
 El APK es solo `arm64-v8a` y pide Android 13 o más (`minSdk 33` del flavor `mainline`). No incluye
-firmware ni claves.
+firmware ni claves. El APK Release usa `versionName` `1.0.0`, no es depurable y se firma con
+`debug.keystore` si no definís `ANDROID_KEYSTORE_FILE`.
 
 **Tiempo de carga de Police Stories.** Con el arreglo de subidas del parche
 `0003-upload-subblock.patch`, al abrir el juego aparecen los logos y el menú de título a unos 60 FPS
@@ -222,7 +223,7 @@ de `nnSdk`) queda también en `files/log/eden_log.txt`, dentro de
   o el archivo no se llama así.
 - **`El JDK de ... es Java 26. Eden necesita Java 21.`**: cambiá `JAVA_HOME`.
 - **`llvm-ar.exe: error: ... No such file or directory`**: estás compilando el sabor `chromeOS`.
-  Usá `assembleMainlineDebug`.
+  Usá `assembleMainlineRelease`.
 - **Un paquete queda vacío en `vendor/eden/.cache/cpm/`**: borrá esa carpeta del paquete y volvé a
   compilar para que se descargue otra vez.
 

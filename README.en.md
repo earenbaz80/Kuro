@@ -42,7 +42,7 @@ If the native libraries are already built and you only changed Kotlin, resources
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-The APK is written to `vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk`.
+The APK is written to `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. Release v1.0.0 uses version `1.0.0`.
 
 ## Structure
 

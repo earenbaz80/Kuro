@@ -42,7 +42,7 @@ android/scripts/build-kuro-apk.sh
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-APK は `vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk` に出力されます。
+APK は `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk` に出力されます。リリース v1.0.0 はバージョン `1.0.0` を使用します。
 
 ## 構成
 

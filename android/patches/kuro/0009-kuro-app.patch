@@ -43,7 +43,7 @@ index 0000000..41cb453
 +      - name: Compile app Kotlin and resources
 +        run: ./gradlew :app:compileMainlineDebugKotlin :app:processMainlineDebugResources --no-daemon
 diff --git a/src/android/app/build.gradle.kts b/src/android/app/build.gradle.kts
-index 4f6fa67..7895975 100644
+index 4f6fa67..4430572 100644
 --- a/src/android/app/build.gradle.kts
 +++ b/src/android/app/build.gradle.kts
 @@ -42,6 +42,7 @@ android {
@@ -65,6 +65,15 @@ index 4f6fa67..7895975 100644
      packaging {
          // This is necessary for libadrenotools custom driver loading
          jniLibs.useLegacyPackaging = true
+@@ -66,7 +71,7 @@ android {
+         applicationId = "dev.eden.eden_emulator"
+         minSdk = 24
+         targetSdk = 36
+-        versionName = getGitVersion()
++        versionName = "1.0.0"
+         versionCode = autoVersion
+ 
+         externalNativeBuild {
 @@ -185,12 +190,12 @@ android {
      flavorDimensions.add("version")
      productFlavors {

@@ -78,10 +78,10 @@ abria la gestión de perfiles. Ahora las cuatro llamadas que crean el perfil por
 
 ## `0008-debug-native-optimization.patch` — rendimiento del APK Debug
 
-`src/android/app/build.gradle.kts`: el tipo de build `debug` (el que usa el paquete instalado)
-compilaba el código C++ sin optimizar (`-O0`). Ahora pasa `-DCMAKE_CXX_FLAGS_DEBUG=-O2` y
-`-DCMAKE_C_FLAGS_DEBUG=-O2` a CMake. Con `-O0`, Rabbids corría a 5 FPS y Zelda se cerraba con
-SIGSEGV a los ~60 s; con `-O2`, Rabbids llega a 30 FPS y Zelda pasa del logo sin cerrarse.
+`src/android/app/build.gradle.kts`: el tipo de build `debug` compilaba el código C++ sin optimizar
+(`-O0`). Ahora pasa `-DCMAKE_CXX_FLAGS_DEBUG=-O2` y `-DCMAKE_C_FLAGS_DEBUG=-O2` a CMake; el build
+`release` ya usa optimizaciones. Con `-O0`, Rabbids corría a 5 FPS y Zelda se cerraba con SIGSEGV a
+los ~60 s; con `-O2`, Rabbids llega a 30 FPS y Zelda pasa del logo sin cerrarse.
 
 Los cambios de rendimiento del núcleo (pilas de fibras, `CoreTiming` y espera de Dynarmic) y el
 soporte de Joy-Con ya están integrados en `vendor/eden`, así que no tienen parche aparte.
