@@ -7,7 +7,7 @@ Proyecto nativo de Android Studio generado junto al prototipo web.
 - `switchui/`: nuestras pantallas Switch en Compose (Home Menu y Ajustes).
 - `switchui-demo/`: app mínima para ver esas pantallas con datos de ejemplo.
 - `patches/kuro/`: parches de build que necesita el emulador (Boost y `CPMUtil.cmake`).
-- `scripts/`: `patch-kuro.sh` aplica los parches y `build-kuro-apk.sh` arma el APK de Kuro.
+- `scripts/`: `patch-kuro.sh` aplica los parches, `build-kuro-apk.sh` arma el APK de Kuro completo y `build-kuro-apk-fast.sh` reutiliza las librerías nativas ya compiladas.
 - `BUILD_KURO_APK.md`: pasos completos para compilar el APK de Kuro desde cero.
 
 ## Compilar el demo de la UI (`switchui-demo`)
