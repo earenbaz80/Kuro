@@ -4634,10 +4634,10 @@ index 0000000..67bc7b4
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/FirstRunOnboarding.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/FirstRunOnboarding.kt
 new file mode 100644
-index 0000000..5fc980a
+index 0000000..c16898f
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/FirstRunOnboarding.kt
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,311 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -4707,6 +4707,10 @@ index 0000000..5fc980a
 +    onChooseRoms: () -> Unit,
 +    onOpenDownloadLink: () -> Unit,
 +    onSkip: () -> Unit,
++    autoScanning: Boolean = false,
++    autoScanMessage: String? = null,
++    showAutoPermission: Boolean = false,
++    onAutoScan: (() -> Unit)? = null,
 +    modifier: Modifier = Modifier
 +) {
 +    val context = LocalContext.current
@@ -4830,6 +4834,39 @@ index 0000000..5fc980a
 +                LedActionButton(
 +                    label = stringResource(buttonRes),
 +                    onClick = { feedback.click(); onAction() }
++                )
++            }
++
++            Spacer(Modifier.height(12.dp))
++            if (autoScanning) {
++                Text(
++                    text = stringResource(R.string.kuro_setup_auto_scanning),
++                    color = palette.textSecondary,
++                    fontSize = 14.sp,
++                    fontWeight = FontWeight.SemiBold
++                )
++            } else if (autoScanMessage != null) {
++                Text(
++                    text = autoScanMessage,
++                    color = palette.textSecondary,
++                    fontSize = 14.sp,
++                    fontWeight = FontWeight.SemiBold
++                )
++            } else if (showAutoPermission && onAutoScan != null) {
++                Text(
++                    text = stringResource(R.string.kuro_setup_auto_permission),
++                    color = palette.textSecondary,
++                    fontSize = 14.sp,
++                    fontWeight = FontWeight.Medium
++                )
++                Spacer(Modifier.height(8.dp))
++                Text(
++                    text = stringResource(R.string.kuro_setup_auto_grant),
++                    color = palette.selectionCyan,
++                    fontSize = 14.sp,
++                    fontWeight = FontWeight.SemiBold,
++                    textDecoration = TextDecoration.Underline,
++                    modifier = Modifier.clickable { feedback.click(); onAutoScan() }
 +                )
 +            }
 +
@@ -5640,10 +5677,10 @@ index 0000000..0a06bab
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SplashLanguagePicker.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SplashLanguagePicker.kt
 new file mode 100644
-index 0000000..c6782f8
+index 0000000..9eba10b
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SplashLanguagePicker.kt
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,177 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -5651,16 +5688,17 @@ index 0000000..c6782f8
 +
 +import androidx.compose.foundation.Image
 +import androidx.compose.foundation.background
-+import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.BoxWithConstraints
 +import androidx.compose.foundation.layout.Column
-+import androidx.compose.foundation.layout.ExperimentalLayoutApi
-+import androidx.compose.foundation.layout.FlowRow
 +import androidx.compose.foundation.layout.PaddingValues
 +import androidx.compose.foundation.layout.Spacer
 +import androidx.compose.foundation.layout.WindowInsets
 +import androidx.compose.foundation.layout.fillMaxSize
 +import androidx.compose.foundation.layout.fillMaxWidth
 +import androidx.compose.foundation.layout.height
++import androidx.compose.foundation.layout.heightIn
 +import androidx.compose.foundation.layout.padding
 +import androidx.compose.foundation.layout.safeDrawing
 +import androidx.compose.foundation.layout.size
@@ -5678,6 +5716,7 @@ index 0000000..c6782f8
 +import androidx.compose.runtime.setValue
 +import androidx.compose.ui.Alignment
 +import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
 +import androidx.compose.ui.graphics.Color
 +import androidx.compose.ui.res.painterResource
 +import androidx.compose.ui.res.stringResource
@@ -5692,9 +5731,9 @@ index 0000000..c6782f8
 +
 +/**
 + * First-run language step shown over the white splash. The language detected
-+ * from the device starts selected; the user can confirm it or pick another one.
++ * from the device starts selected; the user can confirm it or pick another one
++ * from the collapsible language menu.
 + */
-+@OptIn(ExperimentalLayoutApi::class)
 +@Composable
 +fun SplashLanguagePicker(
 +    initialCode: String,
@@ -5703,6 +5742,10 @@ index 0000000..c6782f8
 +) {
 +    val palette = paletteFor(SwitchThemeMode.LIGHT)
 +    var selected by rememberSaveable { mutableStateOf(initialCode) }
++    var expanded by rememberSaveable { mutableStateOf(false) }
++    val selectedLanguage = SwitchLanguage.entries.firstOrNull { it.code == selected }
++        ?: SwitchLanguage.entries.first()
++    val languageListScroll = rememberScrollState()
 +
 +    Column(
 +        modifier = Modifier
@@ -5710,52 +5753,90 @@ index 0000000..c6782f8
 +            .background(Color.White)
 +            .windowInsetsPadding(WindowInsets.safeDrawing)
 +            .verticalScroll(rememberScrollState())
-+            .padding(horizontal = 24.dp, vertical = 18.dp),
++            .padding(horizontal = 24.dp, vertical = 20.dp),
 +        horizontalAlignment = Alignment.CenterHorizontally
 +    ) {
-+        Image(
-+            painter = painterResource(R.drawable.ic_yuzu_splash),
-+            contentDescription = null,
-+            modifier = Modifier.size(96.dp)
-+        )
-+        Spacer(Modifier.height(8.dp))
++        BoxWithConstraints(
++            modifier = Modifier.fillMaxWidth(),
++            contentAlignment = Alignment.Center
++        ) {
++            val logoSize = minOf(maxWidth * 0.82f, 300.dp)
++            Image(
++                painter = painterResource(R.drawable.ic_yuzu_splash),
++                contentDescription = stringResource(R.string.app_name),
++                modifier = Modifier.size(logoSize)
++            )
++        }
++        Spacer(Modifier.height(10.dp))
 +        Text(
 +            text = stringResource(R.string.language_picker_title),
 +            color = palette.textPrimary,
-+            fontSize = 24.sp,
++            fontSize = 28.sp,
 +            fontWeight = FontWeight.ExtraBold,
 +            textAlign = TextAlign.Center
 +        )
 +        Text(
 +            text = stringResource(R.string.language_picker_detected, detectedName),
 +            color = palette.textSecondary,
-+            fontSize = 13.sp,
++            fontSize = 14.sp,
 +            textAlign = TextAlign.Center,
-+            modifier = Modifier.padding(top = 4.dp)
++            modifier = Modifier.padding(top = 6.dp)
 +        )
-+        Spacer(Modifier.height(16.dp))
++        Spacer(Modifier.height(20.dp))
 +
-+        FlowRow(
++        Button(
++            onClick = { expanded = !expanded },
 +            modifier = Modifier.fillMaxWidth(),
-+            horizontalArrangement = Arrangement.spacedBy(8.dp),
-+            verticalArrangement = Arrangement.spacedBy(8.dp)
++            shape = RoundedCornerShape(14.dp),
++            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
++            colors = ButtonDefaults.buttonColors(
++                containerColor = palette.surfaceAlt,
++                contentColor = palette.textPrimary
++            )
 +        ) {
-+            SwitchLanguage.entries.forEach { language ->
-+                val isSelected = selected == language.code
-+                Button(
-+                    onClick = { selected = language.code },
-+                    shape = RoundedCornerShape(12.dp),
-+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-+                    colors = ButtonDefaults.buttonColors(
-+                        containerColor = if (isSelected) palette.selectionCyan else palette.surfaceAlt
-+                    )
-+                ) {
-+                    Text(
-+                        text = language.nativeName,
-+                        color = if (isSelected) Color.Black else palette.textPrimary,
-+                        fontWeight = FontWeight.Bold,
-+                        fontSize = 13.sp
-+                    )
++            Text(
++                text = selectedLanguage.nativeName,
++                color = palette.textPrimary,
++                fontWeight = FontWeight.Bold,
++                fontSize = 16.sp,
++                textAlign = TextAlign.Start,
++                modifier = Modifier.weight(1f)
++            )
++            Text(
++                text = if (expanded) "▴" else "▾",
++                color = palette.textSecondary,
++                fontSize = 16.sp
++            )
++        }
++        if (expanded) {
++            Spacer(Modifier.height(8.dp))
++            Column(
++                modifier = Modifier
++                    .fillMaxWidth()
++                    .heightIn(max = 280.dp)
++                    .clip(RoundedCornerShape(14.dp))
++                    .background(palette.surfaceAlt)
++                    .verticalScroll(languageListScroll)
++            ) {
++                SwitchLanguage.entries.forEach { language ->
++                    val isSelected = selected == language.code
++                    Box(
++                        modifier = Modifier
++                            .fillMaxWidth()
++                            .clickable {
++                                selected = language.code
++                                expanded = false
++                            }
++                            .background(if (isSelected) palette.selectionCyan else Color.Transparent)
++                            .padding(horizontal = 18.dp, vertical = 12.dp)
++                    ) {
++                        Text(
++                            text = language.nativeName,
++                            color = if (isSelected) Color.Black else palette.textPrimary,
++                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
++                            fontSize = 15.sp
++                        )
++                    }
 +                }
 +            }
 +        }
@@ -5763,15 +5844,15 @@ index 0000000..c6782f8
 +        Button(
 +            onClick = { onConfirm(selected) },
 +            modifier = Modifier.fillMaxWidth(),
-+            shape = RoundedCornerShape(12.dp),
-+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
++            shape = RoundedCornerShape(14.dp),
++            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
 +            colors = ButtonDefaults.buttonColors(containerColor = palette.selectionCyan)
 +        ) {
 +            Text(
 +                text = stringResource(R.string.language_picker_continue),
 +                color = Color.Black,
 +                fontWeight = FontWeight.ExtraBold,
-+                fontSize = 15.sp
++                fontSize = 16.sp
 +            )
 +        }
 +        Spacer(Modifier.height(10.dp))
@@ -5779,16 +5860,17 @@ index 0000000..c6782f8
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt
 new file mode 100644
-index 0000000..b76cff1
+index 0000000..995bb72
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt
-@@ -0,0 +1,1088 @@
+@@ -0,0 +1,1228 @@
 +// SPDX-FileCopyrightText: Copyright 2026 SwitchOS UI authors
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
 +package org.yuzu.yuzu_emu.ui
 +
 +import android.Manifest
++import android.app.Activity
 +import android.content.ActivityNotFoundException
 +import android.content.Context
 +import android.content.Intent
@@ -5807,6 +5889,7 @@ index 0000000..b76cff1
 +import android.os.Handler
 +import android.os.Looper
 +import android.provider.DocumentsContract
++import android.provider.Settings as AndroidSettings
 +import android.view.InputDevice
 +import android.view.LayoutInflater
 +import android.view.View
@@ -5888,6 +5971,7 @@ index 0000000..b76cff1
 +import org.yuzu.yuzu_emu.utils.GpuDriverHelper
 +import org.yuzu.yuzu_emu.utils.Log
 +import org.yuzu.yuzu_emu.utils.NativeConfig
++import org.yuzu.yuzu_emu.utils.StorageAutoFinder
 +
 +private sealed interface IconCacheEntry
 +private class LoadedIcon(val image: ImageBitmap) : IconCacheEntry
@@ -5910,6 +5994,16 @@ index 0000000..b76cff1
 +
 +    private val bluetoothConnectPermissionLauncher =
 +        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
++
++    private val autoFilesPermissionLauncher =
++        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
++            resumeTick++
++        }
++
++    private val autoReadPermissionLauncher =
++        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
++            resumeTick++
++        }
 +
 +    // Decoded game icons, kept in a size-bounded cache across recompositions and resumes.
 +    private val iconCache = object : LruCache<String, IconCacheEntry>(ICON_CACHE_MAX_BYTES) {
@@ -5961,22 +6055,25 @@ index 0000000..b76cff1
 +    }
 +
 +    private val getGamesDirectory =
-+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { result ->
-+            if (result != null) {
-+                (requireActivity() as MainActivity).processGamesDir(result, true)
++        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
++            val uri = result.data?.data
++            if (result.resultCode == Activity.RESULT_OK && uri != null) {
++                (requireActivity() as MainActivity).processGamesDir(uri, true)
 +            }
 +        }
 +
 +    private val firstRunProdKeyPicker =
-+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-+            if (uri != null) {
++        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
++            val uri = result.data?.data
++            if (result.resultCode == Activity.RESULT_OK && uri != null) {
 +                (requireActivity() as MainActivity).processKey(uri, "keys")
 +            }
 +        }
 +
 +    private val firstRunFirmwarePicker =
-+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-+            if (uri != null) {
++        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
++            val uri = result.data?.data
++            if (result.resultCode == Activity.RESULT_OK && uri != null) {
 +                (requireActivity() as MainActivity).processFirmware(uri)
 +            }
 +        }
@@ -6034,6 +6131,29 @@ index 0000000..b76cff1
 +                mutableStateOf(edenPrefs.getBoolean(Settings.PREF_FIRST_APP_LAUNCH, true))
 +            }
 +            var firstRunStep by remember { mutableStateOf<FirstRunStep?>(null) }
++            var autoScanning by rememberSaveable { mutableStateOf(false) }
++            var autoScanMessage by rememberSaveable { mutableStateOf<String?>(null) }
++            var autoPermissionNeeded by rememberSaveable { mutableStateOf(false) }
++            var autoPermissionRequested by rememberSaveable { mutableStateOf(false) }
++            val requestAutoPermission: () -> Unit = {
++                autoPermissionRequested = true
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
++                    runCatching {
++                        autoFilesPermissionLauncher.launch(
++                            StorageAutoFinder.allFilesPermissionIntent(context)
++                        )
++                    }.onFailure {
++                        runCatching {
++                            context.startActivity(
++                                Intent(AndroidSettings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
++                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++                            )
++                        }
++                    }
++                } else {
++                    autoReadPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
++                }
++            }
 +            LaunchedEffect(showFirstRun) {
 +                if (!showFirstRun) return@LaunchedEffect
 +                while (true) {
@@ -6046,6 +6166,99 @@ index 0000000..b76cff1
 +                        break
 +                    }
 +                    delay(400L)
++                }
++            }
++            LaunchedEffect(showFirstRun, tick) {
++                if (!showFirstRun) return@LaunchedEffect
++                val needsSetup = withContext(Dispatchers.IO) { readFirstRunStep() != null }
++                if (!needsSetup) return@LaunchedEffect
++                val appContext = context.applicationContext
++                if (!StorageAutoFinder.hasAllFilesAccess(appContext)) {
++                    autoPermissionNeeded = true
++                    if (!autoPermissionRequested) {
++                        requestAutoPermission()
++                    }
++                    return@LaunchedEffect
++                }
++                autoPermissionNeeded = false
++                autoScanning = true
++                autoScanMessage = null
++                val scanResult = withContext(Dispatchers.IO) {
++                    runCatching { StorageAutoFinder.scan(appContext) }.getOrNull()
++                }
++                autoScanning = false
++                if (scanResult == null) {
++                    autoScanMessage = context.getString(R.string.kuro_setup_auto_found_none)
++                    return@LaunchedEffect
++                }
++                val romFoldersAdded = withContext(Dispatchers.IO) {
++                    runCatching { StorageAutoFinder.addRomFolders(scanResult) }.getOrDefault(0)
++                }
++                if (romFoldersAdded > 0) {
++                    gamesViewModel.syncFoldersFromNativeConfig()
++                    gamesViewModel.reloadGames(directoriesChanged = true)
++                }
++
++                val keysNeeded = withContext(Dispatchers.IO) { !NativeLibrary.areKeysPresent() }
++                var keysInstalled = false
++                if (keysNeeded && scanResult.keysCandidates.isNotEmpty()) {
++                    val chosenKeys = if (scanResult.keysCandidates.size == 1) {
++                        scanResult.keysCandidates[0]
++                    } else {
++                        chooseAutoSearchCandidate(
++                            requireActivity(),
++                            R.string.kuro_choose_keys_title,
++                            scanResult.keysCandidates
++                        )
++                    }
++                    if (chosenKeys != null) {
++                        keysInstalled = withContext(Dispatchers.IO) {
++                            StorageAutoFinder.installKeys(chosenKeys)
++                        }
++                    }
++                }
++
++                val firmwareNeeded =
++                    withContext(Dispatchers.IO) { !NativeLibrary.isFirmwareAvailable() }
++                val firmwareFile = if (firmwareNeeded && scanResult.firmwareCandidates.isNotEmpty()) {
++                    if (scanResult.firmwareCandidates.size == 1) {
++                        scanResult.firmwareCandidates[0]
++                    } else {
++                        chooseAutoSearchCandidate(
++                            requireActivity(),
++                            R.string.kuro_choose_firmware_title,
++                            scanResult.firmwareCandidates
++                        )
++                    }
++                } else {
++                    null
++                }
++                val shouldInstallFirmware = firmwareFile != null && firmwareNeeded
++
++                val parts = mutableListOf<String>()
++                if (keysInstalled) {
++                    parts.add(context.getString(R.string.kuro_setup_auto_found_keys))
++                }
++                if (shouldInstallFirmware) {
++                    parts.add(context.getString(R.string.kuro_setup_auto_found_firmware))
++                }
++                if (romFoldersAdded > 0) {
++                    parts.add(
++                        context.getString(
++                            R.string.kuro_setup_auto_found_roms,
++                            romFoldersAdded
++                        )
++                    )
++                }
++                autoScanMessage = if (parts.isEmpty()) {
++                    context.getString(R.string.kuro_setup_auto_found_none)
++                } else {
++                    parts.joinToString(" ")
++                }
++                if (shouldInstallFirmware) {
++                    (requireActivity() as MainActivity).processFirmware(
++                        Uri.parse(firmwareFile!!.absolutePath)
++                    )
 +                }
 +            }
 +            val skipFirstRun: () -> Unit = {
@@ -6200,7 +6413,7 @@ index 0000000..b76cff1
 +                        findNavController().navigate(action)
 +                    }
 +                },
-+                onRequestGames = { getGamesDirectory.launch(null) },
++                onRequestGames = { getGamesDirectory.launch(kuroFolderPickerIntent()) },
 +                onOpenAlbum = { openAlbum() },
 +                onOpenMultiplayer = {
 +                    (requireActivity() as MainActivity).displayMultiplayerDialog()
@@ -6278,13 +6491,21 @@ index 0000000..b76cff1
 +            if (showFirstRun && currentFirstRunStep != null) {
 +                FirstRunOnboarding(
 +                    step = currentFirstRunStep,
-+                    onAddKeys = { firstRunProdKeyPicker.launch(arrayOf("*/*")) },
-+                    onAddFirmware = {
-+                        firstRunFirmwarePicker.launch(arrayOf("application/zip"))
++                    onAddKeys = {
++                        firstRunProdKeyPicker.launch(kuroDocumentPickerIntent(arrayOf("*/*")))
 +                    },
-+                    onChooseRoms = { getGamesDirectory.launch(null) },
++                    onAddFirmware = {
++                        firstRunFirmwarePicker.launch(
++                            kuroDocumentPickerIntent(arrayOf("application/zip"))
++                        )
++                    },
++                    onChooseRoms = { getGamesDirectory.launch(kuroFolderPickerIntent()) },
 +                    onOpenDownloadLink = { openSetupDownloadLink() },
 +                    onSkip = skipFirstRun,
++                    autoScanning = autoScanning,
++                    autoScanMessage = autoScanMessage,
++                    showAutoPermission = autoPermissionNeeded && !autoScanning,
++                    onAutoScan = { requestAutoPermission() },
 +                    modifier = Modifier.fillMaxSize()
 +                )
 +            }
@@ -6873,16 +7094,19 @@ index 0000000..b76cff1
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragmentHelpers.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragmentHelpers.kt
 new file mode 100644
-index 0000000..37acfeb
+index 0000000..d0b551c
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragmentHelpers.kt
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,93 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
 +package org.yuzu.yuzu_emu.ui
 +
 +import android.content.Context
++import android.content.Intent
++import android.net.Uri
++import android.provider.DocumentsContract
 +import android.graphics.Bitmap
 +import android.graphics.BitmapFactory
 +import android.content.SharedPreferences
@@ -6951,6 +7175,22 @@ index 0000000..37acfeb
 +        }
 +    }
 +}
++
++private fun kuroRootUri(): Uri =
++    DocumentsContract.buildRootUri("com.android.externalstorage.documents", "primary")
++
++internal fun kuroDocumentPickerIntent(mimeTypes: Array<String>): Intent =
++    Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
++        addCategory(Intent.CATEGORY_OPENABLE)
++        type = if (mimeTypes.size == 1) mimeTypes[0] else "*/*"
++        putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
++        putExtra(DocumentsContract.EXTRA_INITIAL_URI, kuroRootUri())
++    }
++
++internal fun kuroFolderPickerIntent(): Intent =
++    Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
++        putExtra(DocumentsContract.EXTRA_INITIAL_URI, kuroRootUri())
++    }
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchUiTheme.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchUiTheme.kt
 new file mode 100644
 index 0000000..87a786e
@@ -187234,7 +187474,7 @@ index 0000000..3b868ca
 +    </integer-array>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-es/strings.xml b/src/android/app/src/main/res/values-es/strings.xml
-index da367df..6fcf322 100644
+index da367df..563e087 100644
 --- a/src/android/app/src/main/res/values-es/strings.xml
 +++ b/src/android/app/src/main/res/values-es/strings.xml
 @@ -4,8 +4,8 @@
@@ -187367,7 +187607,7 @@ index da367df..6fcf322 100644
  
      <string name="uninstall_firmware">Desinstalar firmware</string>
      <string name="uninstall_firmware_description">Desinstalar el firmware lo eliminará del dispositivo y puede afectar a la compatibilidad de los juegos.</string>
-@@ -411,9 +424,26 @@
+@@ -411,9 +424,44 @@
      <string name="applets_description">Ejecutar applets del sistema usando el firmware instalado</string>
      <string name="applets_error_firmware">El firmware no está instalado</string>
      <string name="applets_error_applet">Applet no disponible</string>
@@ -187393,10 +187633,28 @@ index da367df..6fcf322 100644
 +    <string name="kuro_setup_firmware_download">¿No tenés firmware? Descargalo en https://prodkeys.net/v23-2027/</string>
 +    <string name="kuro_setup_add">Agregar</string>
 +    <string name="kuro_setup_choose_folder">Elegir carpeta</string>
++    <string name="kuro_setup_auto_scanning">Buscando en el almacenamiento interno y la tarjeta SD…</string>
++    <string name="kuro_setup_auto_permission">Permití el acceso a los archivos para que Kuro encuentre prod.keys, firmware y carpetas de ROMs automáticamente.</string>
++    <string name="kuro_setup_auto_grant">Permitir y buscar</string>
++    <string name="kuro_setup_auto_found_keys">Se encontró prod.keys.</string>
++    <string name="kuro_setup_auto_found_firmware">Se encontró firmware. Instalando…</string>
++    <string name="kuro_setup_auto_found_roms">Carpetas de ROMs encontradas: %1$d.</string>
++    <string name="kuro_setup_auto_found_none">No se encontraron archivos automáticamente. Usá los botones de abajo.</string>
++    <string name="kuro_choose_keys_title">Elegí prod.keys</string>
++    <string name="kuro_choose_firmware_title">Elegí firmware</string>
++    <string name="kuro_auto_search">Buscar archivos automáticamente</string>
++    <string name="kuro_auto_search_description">Buscar prod.keys, firmware y carpetas de ROMs en el almacenamiento interno y la tarjeta SD</string>
++    <string name="kuro_auto_search_running">Buscando en el almacenamiento…</string>
++    <string name="kuro_auto_search_found_keys">prod.keys instalado</string>
++    <string name="kuro_auto_search_found_firmware">firmware instalándose</string>
++    <string name="kuro_auto_search_found_roms">Carpetas de ROMs agregadas: %1$d</string>
++    <string name="kuro_auto_search_nothing_found">No se encontraron prod.keys, firmware ni carpetas de ROMs faltantes</string>
++    <string name="kuro_auto_search_done">Búsqueda automática: %1$s</string>
++    <string name="kuro_auto_search_permission_required">Kuro necesita acceso a todos los archivos para buscar en el almacenamiento interno y la tarjeta SD</string>
      <string name="mii_edit_applet">Editor de Mii</string>
      <string name="mii_edit_applet_description">Ver y editar los Miis con el editor del sistema</string>
      <string name="cabinet_applet">Cabinet</string>
-@@ -428,15 +458,17 @@
+@@ -428,15 +476,17 @@
      <string name="gaia_is_not_real">Gaia no es real</string>
      <string name="copied_to_clipboard">Copiado al portapapeles</string>
      <string name="about_app_description">Un emulador de Switch de código abierto</string>
@@ -187417,7 +187675,7 @@ index da367df..6fcf322 100644
      <string name="user_data_export_success">Datos de usuario exportados con éxito</string>
      <string name="user_data_import_success">Datos de usuario importados con éxito</string>
      <string name="user_data_export_cancelled">Exportación cancelada</string>
-@@ -521,7 +553,7 @@
+@@ -521,7 +571,7 @@
      <string name="use_optimized_vertex_buffers">Búferes de vértices optimizados</string>
      <string name="use_optimized_vertex_buffers_description">Permite la optimización del enlace del búfer de vértices para un mejor rendimiento. Requiere controladores Mesa 26.0+ Turnip/ controladores QCOM. Fallará con controladores Turnip más antiguos (versión 25.3 o inferior).</string>
  
@@ -187426,7 +187684,7 @@ index da367df..6fcf322 100644
  
      <string name="fast_gpu_time">Relojes de la GPU</string>
      <string name="skip_cpu_inner_invalidation">Omitir invalidación interna de la CPU</string>
-@@ -562,7 +594,7 @@
+@@ -562,7 +612,7 @@
      <string name="renderer_screen_layout">Orientación</string>
      <string name="renderer_aspect_ratio">Relación de aspecto</string>
      <string name="vertical_alignment">Alineación vertical</string>
@@ -187435,7 +187693,7 @@ index da367df..6fcf322 100644
      <string name="picture_in_picture_description">Minimizar la ventana cuando esté en segundo plano</string>
  
      <string name="warning_resolution">Escalar la resolución a 2x o más puede causar problemas y ralentizar significativamente su dispositivo.</string>
-@@ -577,7 +609,7 @@
+@@ -577,7 +627,7 @@
      <string name="renderer_api">API</string>
      <string name="renderer_debug">Depuración de gráficos</string>
      <string name="renderer_debug_description">Configura la API gráfica a un modo de depuración lento.</string>
@@ -187444,7 +187702,7 @@ index da367df..6fcf322 100644
      <string name="patch_old_qcom_drivers_description">Anular la detección automática del formato de textura BCn en las GPU Adreno. Normalmente se detectan automáticamente según la versión de Android (activado en la API 28+). </string>
      <string name="fastmem">Fastmem</string>
  
-@@ -585,7 +617,7 @@
+@@ -585,7 +635,7 @@
      <string name="flush_by_line">Vaciar los registros de depuración por línea</string>
      <string name="flush_by_line_description">Vacía los registros de depuración en cada línea escrita, facilitando la depuración en casos de bloqueos o congelamientos.</string>
      <string name="log_filter">Filtro de registros</string>
@@ -187453,7 +187711,7 @@ index da367df..6fcf322 100644
  
      <!-- GPU Logging strings -->
      <string name="gpu_logging_header">Registros de la GPU</string>
-@@ -618,9 +650,9 @@
+@@ -618,9 +668,9 @@
      <string name="buttons">Botones</string>
      <string name="button_plus">Más</string>
      <string name="button_minus">Menos</string>
@@ -187465,7 +187723,7 @@ index da367df..6fcf322 100644
      <string name="dpad">Cruceta</string>
      <string name="up">Arriba</string>
      <string name="down">Abajo</string>
-@@ -651,7 +683,7 @@
+@@ -651,7 +701,7 @@
      <string name="input_mapping_filter">Filtro de asignación de entrada</string>
      <string name="input_mapping_filter_description">Seleccione un dispositivo para filtrar las entradas de asignación</string>
      <string name="auto_map">Asignar automáticamente el mando</string>
@@ -187474,7 +187732,7 @@ index da367df..6fcf322 100644
      <string name="attempted_auto_map">Intento de asignación automática con %1$s</string>
      <string name="controller_type">Tipo de mando</string>
      <string name="pro_controller">Mando Pro</string>
-@@ -702,7 +734,7 @@
+@@ -702,7 +752,7 @@
      <string name="settings_reset">Reiniciar ajustes</string>
      <string name="close">Cerrar</string>
      <string name="learn_more">Saber más</string>
@@ -187483,7 +187741,7 @@ index da367df..6fcf322 100644
      <string name="submit">Enviar</string>
      <string name="string_null">Nulo</string>
      <string name="string_import">Importar</string>
-@@ -716,7 +748,7 @@
+@@ -716,7 +766,7 @@
      <string name="edit">Editar</string>
      <string name="import_success">Importado exitosamente</string>
      <string name="export_success">Exportado correctamente</string>
@@ -187492,7 +187750,7 @@ index da367df..6fcf322 100644
      <string name="global">Global</string>
      <string name="custom">Perzonalizado</string>
      <string name="import_complete">La importación se completó</string>
-@@ -825,7 +857,7 @@
+@@ -825,7 +875,7 @@
      <string name="clear_shader_cache_warning_description">Experimentará más tirones mientras se regenera la caché de los sombreadores</string>
      <string name="cleared_shaders_successfully">Sombreadores limpiados con éxito</string>
      <string name="driver_shader_wipe_dialog_title">Sombreadores limpiados</string>
@@ -187501,7 +187759,7 @@ index da367df..6fcf322 100644
      <string name="addons_game">Complementos: %1$s</string>
      <string name="save_data">Datos de guardado</string>
      <string name="save_data_description">Gestiona los datos de guardado de este juego</string>
-@@ -863,10 +895,12 @@
+@@ -863,10 +913,12 @@
  
      <!-- ROM loading errors -->
      <string name="loader_error_encrypted">Su ROM está encriptada</string>
@@ -187516,7 +187774,7 @@ index da367df..6fcf322 100644
      <string name="loader_error_file_not_found">Archivo ROM no existe</string>
  
      <string name="loader_requires_firmware">El juego requiere firmware</string>
-@@ -1037,7 +1071,7 @@
+@@ -1037,7 +1089,7 @@
      <string name="renderer_vsync_immediate">Inmediata (Desactivado)</string>
      <string name="renderer_vsync_mailbox">Mailbox</string>
      <string name="renderer_vsync_fifo">FIFO (Activado)</string>
@@ -187525,7 +187783,7 @@ index da367df..6fcf322 100644
  
      <!-- Anti-Aliasing -->
      <string name="anti_aliasing_none">Ninguno</string>
-@@ -1051,6 +1085,7 @@
+@@ -1051,6 +1103,7 @@
      <string name="screen_layout_reverse_portrait">Retrato inverso</string>
  
      <string name="ratio_stretch">Ajustar a la ventana</string>
@@ -187533,7 +187791,7 @@ index da367df..6fcf322 100644
  
      <!-- CPU Accuracy -->
      <string name="cpu_accuracy_accurate">Preciso</string>
-@@ -1084,7 +1119,7 @@
+@@ -1084,7 +1137,7 @@
      <string name="gamepad_d_pad">Cruceta</string>
      <string name="gamepad_left_stick">Palanca izquierda</string>
      <string name="gamepad_right_stick">Palanca derecha</string>
@@ -187542,7 +187800,7 @@ index da367df..6fcf322 100644
      <string name="gamepad_screenshot">Captura de pantalla</string>
  
      <!-- Disk shader cache -->
-@@ -1095,6 +1130,9 @@
+@@ -1095,6 +1148,9 @@
      <string name="theme_default">Predeterminado</string>
      <string name="theme_material_you">Material You</string>
      <string name="app_settings">Configuración de la aplicación</string>
@@ -187552,7 +187810,7 @@ index da367df..6fcf322 100644
      <string name="theme_and_color">Tema y color</string>
      <string name="fullscreen_mode">Modo pantalla completa</string>
      <string name="fullscreen_mode_description">Ocultar las barras del sistema de Android. Desliza la pantalla desde una esquina para mostrarlas temporalmente.</string>
-@@ -1121,7 +1159,7 @@
+@@ -1121,7 +1177,7 @@
      <string name="app_language_system">Igual al del sistema</string>
      <!-- Static Themes -->
      <string name="static_theme_color">Color del tema</string>
@@ -187561,7 +187819,7 @@ index da367df..6fcf322 100644
      <string name="violet">Violeta</string>
      <string name="blue">Azul</string>
      <string name="cyan">Cian</string>
-@@ -1133,7 +1171,7 @@
+@@ -1133,7 +1189,7 @@
      <string name="gray">Gris</string>
  
      <!-- Picture-In-Picture -->
@@ -187570,7 +187828,7 @@ index da367df..6fcf322 100644
      <string name="play">Jugar</string>
      <string name="mute">Silenciar</string>
      <string name="unmute">Desilenciar</string>
-@@ -1144,7 +1182,7 @@
+@@ -1144,7 +1200,7 @@
      <string name="bottom">Abajo</string>
  
      <!-- Applet Modes -->
@@ -187579,7 +187837,7 @@ index da367df..6fcf322 100644
      <string name="applets_menu_description">Cambiar la interfaz y ajustes del applet</string>
  
      <string name="applet_hle">Frontend personalizado</string>
-@@ -1194,4 +1232,249 @@
+@@ -1194,4 +1250,249 @@
      <string name="add_folders">Añadir carpeta</string>
      <string name="percent">%1$d%%</string>
  
@@ -195649,7 +195907,7 @@ index faa6ff9..05d4008 100644
 -<?xml version='1.0' encoding='utf-8'?><resources><color name='ic_launcher_background'>#0a1628</color></resources>
 +<?xml version='1.0' encoding='utf-8'?><resources><color name='ic_launcher_background'>#ffffff</color></resources>
 diff --git a/src/android/app/src/main/res/values/strings.xml b/src/android/app/src/main/res/values/strings.xml
-index 9a2aeb0..fd7b958 100644
+index 9a2aeb0..93532b7 100644
 --- a/src/android/app/src/main/res/values/strings.xml
 +++ b/src/android/app/src/main/res/values/strings.xml
 @@ -2,16 +2,16 @@
@@ -195824,7 +196082,7 @@ index 9a2aeb0..fd7b958 100644
  
      <string name="uninstall_firmware">Uninstall firmware</string>
      <string name="uninstall_firmware_description">Uninstalling the firmware will remove it from the device and may affect game compatibility.</string>
-@@ -516,9 +529,26 @@
+@@ -516,9 +529,44 @@
      <string name="applets_description">Launch system applets using installed firmware</string>
      <string name="applets_error_firmware">Firmware not installed</string>
      <string name="applets_error_applet">Applet not available</string>
@@ -195850,10 +196108,28 @@ index 9a2aeb0..fd7b958 100644
 +    <string name="kuro_setup_firmware_download">Don’t have firmware? Download it at https://prodkeys.net/v23-2027/</string>
 +    <string name="kuro_setup_add">Add</string>
 +    <string name="kuro_setup_choose_folder">Choose folder</string>
++    <string name="kuro_setup_auto_scanning">Searching internal storage and SD card…</string>
++    <string name="kuro_setup_auto_permission">Allow file access so Kuro can find prod.keys, firmware and ROM folders automatically.</string>
++    <string name="kuro_setup_auto_grant">Allow and search</string>
++    <string name="kuro_setup_auto_found_keys">Found prod.keys.</string>
++    <string name="kuro_setup_auto_found_firmware">Found firmware. Installing…</string>
++    <string name="kuro_setup_auto_found_roms">Found ROM folders: %1$d.</string>
++    <string name="kuro_setup_auto_found_none">No files found automatically. Use the buttons below.</string>
++    <string name="kuro_choose_keys_title">Choose prod.keys</string>
++    <string name="kuro_choose_firmware_title">Choose firmware</string>
++    <string name="kuro_auto_search">Search files automatically</string>
++    <string name="kuro_auto_search_description">Find prod.keys, firmware and ROM folders on internal storage and the SD card</string>
++    <string name="kuro_auto_search_running">Searching storage…</string>
++    <string name="kuro_auto_search_found_keys">prod.keys installed</string>
++    <string name="kuro_auto_search_found_firmware">firmware installing</string>
++    <string name="kuro_auto_search_found_roms">ROM folders added: %1$d</string>
++    <string name="kuro_auto_search_nothing_found">No missing prod.keys, firmware or ROM folders were found</string>
++    <string name="kuro_auto_search_done">Automatic search: %1$s</string>
++    <string name="kuro_auto_search_permission_required">Kuro needs access to all files to search internal storage and the SD card</string>
      <string name="mii_edit_applet">Mii edit</string>
      <string name="mii_edit_applet_description">View and edit Miis with the system editor</string>
      <string name="cabinet_applet">Cabinet</string>
-@@ -533,25 +563,29 @@
+@@ -533,25 +581,29 @@
      <string name="gaia_is_not_real">Gaia isn\'t real</string>
      <string name="copied_to_clipboard">Copied to clipboard</string>
      <string name="about_app_description">An open-source Switch emulator</string>
@@ -195891,7 +196167,7 @@ index 9a2aeb0..fd7b958 100644
  
      <!-- General settings strings -->
      <string name="frame_limit_enable">Limit speed</string>
-@@ -704,7 +738,7 @@
+@@ -704,7 +756,7 @@
      <string name="extended_logging">Enable extended logging</string>
      <string name="extended_logging_description">Increases the maximum log file size from 100 MiB to 1 GiB.</string>
      <string name="log_filter">Log filter</string>
@@ -195900,7 +196176,7 @@ index 9a2aeb0..fd7b958 100644
  
      <!-- GPU Logging strings -->
      <string name="gpu_logging_header">GPU Logging</string>
-@@ -779,7 +813,7 @@
+@@ -779,7 +831,7 @@
      <string name="input_mapping_filter">Input mapping filter</string>
      <string name="input_mapping_filter_description">Select a device to filter mapping inputs</string>
      <string name="auto_map">Auto-map a controller</string>
@@ -195909,7 +196185,7 @@ index 9a2aeb0..fd7b958 100644
      <string name="attempted_auto_map">Attempted auto-map with %1$s</string>
      <string name="controller_type">Controller type</string>
      <string name="pro_controller">Pro Controller</string>
-@@ -961,7 +995,7 @@
+@@ -961,7 +1013,7 @@
      <string name="clear_shader_cache_warning_description">You will experience more stuttering as the shader cache regenerates</string>
      <string name="cleared_shaders_successfully">Cleared shaders successfully</string>
      <string name="driver_shader_wipe_dialog_title">Shaders Cleared</string>
@@ -195918,7 +196194,7 @@ index 9a2aeb0..fd7b958 100644
      <string name="addons_game">Addons: %1$s</string>
      <string name="save_data">Save data</string>
      <string name="save_data_description">Manage save data specific to this game</string>
-@@ -999,10 +1033,12 @@
+@@ -999,10 +1051,12 @@
  
      <!-- ROM loading errors -->
      <string name="loader_error_encrypted">Your ROM is encrypted</string>
@@ -195933,7 +196209,7 @@ index 9a2aeb0..fd7b958 100644
      <string name="loader_error_file_not_found">ROM file does not exist</string>
  
      <string name="loader_requires_firmware">Game Requires Firmware</string>
-@@ -1255,6 +1291,7 @@
+@@ -1255,6 +1309,7 @@
      <string name="ratio_force_twenty_one_nine" translatable="false">21:9</string>
      <string name="ratio_force_sixteen_ten" translatable="false">16:10</string>
      <string name="ratio_stretch">Stretch to window</string>
@@ -195941,7 +196217,7 @@ index 9a2aeb0..fd7b958 100644
  
      <!-- CPU Backend -->
      <string name="cpu_backend_dynarmic" translatable="false">Dynarmic (JIT)</string>
-@@ -1303,6 +1340,9 @@
+@@ -1303,6 +1358,9 @@
      <string name="theme_default">Default</string>
      <string name="theme_material_you">Material You</string>
      <string name="app_settings">App Settings</string>
@@ -195951,7 +196227,7 @@ index 9a2aeb0..fd7b958 100644
      <string name="theme_and_color">Theme And Color</string>
      <string name="fullscreen_mode">Fullscreen mode</string>
      <string name="fullscreen_mode_description">Hide Android system bars across app screens. Swipe from an edge to reveal them temporarily.</string>
-@@ -1365,7 +1405,7 @@
+@@ -1365,7 +1423,7 @@
  
      <!-- Static Themes -->
      <string name="static_theme_color">Theme Color</string>
@@ -195960,7 +196236,7 @@ index 9a2aeb0..fd7b958 100644
      <string name="violet">Violet</string>
      <string name="blue">Blue</string>
      <string name="cyan">Cyan</string>
-@@ -1475,7 +1515,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+@@ -1475,7 +1533,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
      </string>
      <string name="license_dynarmic" translatable="false">Dynarmic</string>
      <string name="license_dynarmic_description" translatable="false">An ARM dynamic recompiler</string>
@@ -195969,7 +196245,7 @@ index 9a2aeb0..fd7b958 100644
      <string name="license_dynarmic_copyright" translatable="false">Copyright © 2017 merryhime</string>
      <string name="license_dynarmic_text" translatable="false">
  Permission to use, copy, modify, and/or distribute this software for
-@@ -1942,4 +1982,66 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+@@ -1942,4 +2000,66 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
      <string name="add_folders">Add Folder</string>
      <string name="percent">%1$d%%</string>
  
@@ -197353,3 +197629,890 @@ index 91f63bb..2edb9fd 100644
 +
 +# JNI looks up this constructor and its fields by name and signature.
 +-keep class org.yuzu.yuzu_emu.overlay.model.OverlayControlData { *; }
+diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/AddGameFolderDialogFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/AddGameFolderDialogFragment.kt
+index ca66ae3..82c9d20 100644
+--- a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/AddGameFolderDialogFragment.kt
++++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/AddGameFolderDialogFragment.kt
+@@ -30,6 +30,7 @@ class AddGameFolderDialogFragment : DialogFragment() {
+             dismiss()
+         }
+         binding.path.text = Uri.parse(folderUriString).path
++        binding.deepScanSwitch.isChecked = true
+ 
+         return MaterialAlertDialogBuilder(requireContext())
+             .setTitle(R.string.add_game_folder)
+diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/GameHelper.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/GameHelper.kt
+index cb2da8a..9b155f5 100644
+--- a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/GameHelper.kt
++++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/GameHelper.kt
+@@ -57,18 +57,36 @@ object GameHelper {
+ 
+         val badDirs = mutableListOf<Int>()
+         gameDirs.forEachIndexed { index: Int, gameDir: GameDir ->
+-            val gameDirUri = gameDir.uriString.toUri()
+-            val isValid = FileUtil.isTreeUriValid(gameDirUri)
++            val rawDir = if (!gameDir.uriString.startsWith("content://")) {
++                File(gameDir.uriString)
++            } else {
++                null
++            }
++            val isValid = if (rawDir != null) {
++                rawDir.exists() && rawDir.isDirectory && rawDir.canRead()
++            } else {
++                FileUtil.isTreeUriValid(gameDir.uriString.toUri())
++            }
+             if (isValid) {
+-                val scanDepth = if (gameDir.deepScan) 3 else 1
+-
+-                addGamesRecursive(
+-                    games,
+-                    gamesByProgramId,
+-                    FileUtil.listFiles(gameDirUri),
+-                    scanDepth,
+-                    mountedContainerUris
+-                )
++                val scanDepth = if (gameDir.deepScan) 5 else 1
++
++                if (rawDir != null) {
++                    addGamesRecursiveRaw(
++                        games,
++                        gamesByProgramId,
++                        rawDir.listFiles() ?: emptyArray(),
++                        scanDepth,
++                        mountedContainerUris
++                    )
++                } else {
++                    addGamesRecursive(
++                        games,
++                        gamesByProgramId,
++                        FileUtil.listFiles(gameDir.uriString.toUri()),
++                        scanDepth,
++                        mountedContainerUris
++                    )
++                }
+             } else {
+                 badDirs.add(index)
+             }
+@@ -190,6 +208,66 @@ object GameHelper {
+         }
+     }
+ 
++    private fun addGamesRecursiveRaw(
++        games: MutableList<Game>,
++        gamesByProgramId: MutableMap<String, Game>,
++        files: Array<File>,
++        depth: Int,
++        mountedContainerUris: MutableSet<String>
++    ) {
++        if (depth <= 0) {
++            return
++        }
++
++        files.forEach { file ->
++            if (file.isDirectory) {
++                if (file.name.startsWith(".")) {
++                    return@forEach
++                }
++                addGamesRecursiveRaw(
++                    games,
++                    gamesByProgramId,
++                    file.listFiles() ?: emptyArray(),
++                    depth - 1,
++                    mountedContainerUris
++                )
++            } else {
++                val extension = file.extension.lowercase()
++                if (extension.isEmpty()) {
++                    return@forEach
++                }
++                val filePath = file.absolutePath
++
++                val mountedContainer = externalContentExtensions.contains(extension) &&
++                    mountedContainerUris.add(filePath)
++                if (mountedContainer) {
++                    NativeLibrary.addGameFolderFileToFilesystemProvider(filePath)
++                }
++
++                if (Game.extensions.contains(extension)) {
++                    val game = getGame(Uri.parse(filePath), true, false)
++                    if (game != null) {
++                        games.add(game)
++                        if (game.programId != "0") {
++                            gamesByProgramId[game.programId] = game
++                        }
++                    } else if (mountedContainer) {
++                        GameMetadata.getProgramId(filePath).toLongOrNull()?.let { programId ->
++                            gamesByProgramId[(programId and 0x800L.inv()).toString()]
++                        }?.let { existingGame ->
++                            NativeLibrary.getPatchesForFile(existingGame.path, existingGame.programId)
++                            existingGame.version = GameMetadata.getVersion(
++                                existingGame.path,
++                                true
++                            )
++                            GameIconUtils.refreshGameIcon(existingGame)
++                        }
++                    }
++                }
++            }
++        }
++    }
++
+     private fun mountExternalContentDirectories(mountedContainerUris: MutableSet<String>) {
+         val uniqueExternalContentDirs = linkedSetOf<String>()
+         NativeConfig.getExternalContentDirs().forEach { externalDir ->
+@@ -232,9 +310,9 @@ object GameHelper {
+ 
+             val extension = sibling.extension.lowercase()
+             if (externalContentExtensions.contains(extension)) {
+-                val containerUri = Uri.fromFile(sibling).toString()
+-                if (mountedContainerUris.add(containerUri)) {
+-                    NativeLibrary.addGameFolderFileToFilesystemProvider(containerUri)
++                val containerPath = sibling.absolutePath
++                if (mountedContainerUris.add(containerPath)) {
++                    NativeLibrary.addGameFolderFileToFilesystemProvider(containerPath)
+                 }
+             }
+         }
+diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
+index 6510c06..662593c 100644
+--- a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
++++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
+@@ -3,6 +3,10 @@
+ 
+ package org.yuzu.yuzu_emu.fragments
+ 
++import android.Manifest
++import android.app.Activity
++import android.net.Uri
++import android.os.Build
+ import android.os.Bundle
+ import android.view.LayoutInflater
+ import android.view.View
+@@ -14,9 +18,11 @@ import androidx.core.view.WindowInsetsCompat
+ import androidx.core.view.updatePadding
+ import androidx.fragment.app.Fragment
+ import androidx.fragment.app.activityViewModels
++import androidx.lifecycle.lifecycleScope
+ import androidx.recyclerview.widget.GridLayoutManager
+ import com.google.android.material.transition.MaterialSharedAxis
+ import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.launch
+ import kotlinx.coroutines.withContext
+ import org.yuzu.yuzu_emu.NativeLibrary
+ import org.yuzu.yuzu_emu.R
+@@ -29,9 +35,13 @@ import org.yuzu.yuzu_emu.model.GamesViewModel
+ import org.yuzu.yuzu_emu.model.HomeViewModel
+ import org.yuzu.yuzu_emu.model.Installable
+ import org.yuzu.yuzu_emu.model.TaskState
++import org.yuzu.yuzu_emu.ui.chooseAutoSearchCandidate
++import org.yuzu.yuzu_emu.ui.kuroDocumentPickerIntent
++import org.yuzu.yuzu_emu.ui.main.MainActivity
+ import org.yuzu.yuzu_emu.utils.FileUtil
+ import org.yuzu.yuzu_emu.utils.InstallableActions
+ import org.yuzu.yuzu_emu.utils.NativeConfig
++import org.yuzu.yuzu_emu.utils.StorageAutoFinder
+ import org.yuzu.yuzu_emu.utils.ViewUtils.updateMargins
+ import org.yuzu.yuzu_emu.utils.collect
+ import java.io.BufferedOutputStream
+@@ -82,6 +92,11 @@ class InstallableFragment : Fragment() {
+         }
+ 
+         val installables = listOf(
++            Installable(
++                R.string.kuro_auto_search,
++                R.string.kuro_auto_search_description,
++                install = { requestAutoSearch() }
++            ),
+             Installable(
+                 R.string.user_data,
+                 R.string.user_data_description,
+@@ -133,7 +148,11 @@ class InstallableFragment : Fragment() {
+             Installable(
+                 R.string.install_firmware,
+                 R.string.install_firmware_description,
+-                install = { getFirmwareLauncher.launch(arrayOf("application/zip")) }
++                install = {
++                    getFirmwareLauncher.launch(
++                        kuroDocumentPickerIntent(arrayOf("application/zip"))
++                    )
++                }
+             ),
+             Installable(
+                 R.string.uninstall_firmware,
+@@ -149,12 +168,16 @@ class InstallableFragment : Fragment() {
+             Installable(
+                 R.string.install_prod_keys,
+                 R.string.install_prod_keys_description,
+-                install = { getProdKeyLauncher.launch(arrayOf("*/*")) }
++                install = {
++                    getProdKeyLauncher.launch(kuroDocumentPickerIntent(arrayOf("*/*")))
++                }
+             ),
+             Installable(
+                 R.string.install_amiibo_keys,
+                 R.string.install_amiibo_keys_description,
+-                install = { getAmiiboKeyLauncher.launch(arrayOf("*/*")) }
++                install = {
++                    getAmiiboKeyLauncher.launch(kuroDocumentPickerIntent(arrayOf("*/*")))
++                }
+             )
+         )
+ 
+@@ -187,40 +210,194 @@ class InstallableFragment : Fragment() {
+             windowInsets
+         }
+ 
++    private val autoSearchPermissionLauncher =
++        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
++            if (!isAdded) return@registerForActivityResult
++            if (StorageAutoFinder.hasAllFilesAccess(requireContext())) {
++                startAutoSearch()
++            } else {
++                Toast.makeText(
++                    requireContext(),
++                    R.string.kuro_auto_search_permission_required,
++                    Toast.LENGTH_LONG
++                ).show()
++            }
++        }
++
++    private val autoSearchReadPermissionLauncher =
++        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
++            if (!isAdded) return@registerForActivityResult
++            if (granted) {
++                startAutoSearch()
++            } else {
++                Toast.makeText(
++                    requireContext(),
++                    R.string.kuro_auto_search_permission_required,
++                    Toast.LENGTH_LONG
++                ).show()
++            }
++        }
++
++    private fun requestAutoSearch() {
++        val ctx = requireContext()
++        if (StorageAutoFinder.hasAllFilesAccess(ctx)) {
++            startAutoSearch()
++            return
++        }
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
++            runCatching {
++                autoSearchPermissionLauncher.launch(
++                    StorageAutoFinder.allFilesPermissionIntent(ctx)
++                )
++            }.onFailure {
++                Toast.makeText(
++                    ctx,
++                    R.string.kuro_auto_search_permission_required,
++                    Toast.LENGTH_LONG
++                ).show()
++            }
++        } else {
++            autoSearchReadPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
++        }
++    }
++
++    private fun startAutoSearch() {
++        if (!isAdded) return
++        val ctx = requireContext()
++        Toast.makeText(ctx, R.string.kuro_auto_search_running, Toast.LENGTH_SHORT).show()
++        viewLifecycleOwner.lifecycleScope.launch {
++            val appContext = ctx.applicationContext
++            val scanResult = withContext(Dispatchers.IO) {
++                runCatching { StorageAutoFinder.scan(appContext) }.getOrNull()
++            }
++            if (!isAdded) return@launch
++            if (scanResult == null) {
++                Toast.makeText(
++                    requireContext(),
++                    R.string.kuro_auto_search_nothing_found,
++                    Toast.LENGTH_LONG
++                ).show()
++                return@launch
++            }
++            val romFoldersAdded = withContext(Dispatchers.IO) {
++                runCatching { StorageAutoFinder.addRomFolders(scanResult) }.getOrDefault(0)
++            }
++            if (romFoldersAdded > 0) {
++                gamesViewModel.syncFoldersFromNativeConfig()
++                gamesViewModel.reloadGames(directoriesChanged = true)
++            }
++
++            val keysNeeded = withContext(Dispatchers.IO) { !NativeLibrary.areKeysPresent() }
++            var keysInstalled = false
++            if (keysNeeded && scanResult.keysCandidates.isNotEmpty()) {
++                val chosenKeys = if (scanResult.keysCandidates.size == 1) {
++                    scanResult.keysCandidates[0]
++                } else {
++                    chooseAutoSearchCandidate(
++                        requireActivity(),
++                        R.string.kuro_choose_keys_title,
++                        scanResult.keysCandidates
++                    )
++                }
++                if (!isAdded) return@launch
++                if (chosenKeys != null) {
++                    keysInstalled = withContext(Dispatchers.IO) {
++                        StorageAutoFinder.installKeys(chosenKeys)
++                    }
++                }
++            }
++
++            val firmwareNeeded =
++                withContext(Dispatchers.IO) { !NativeLibrary.isFirmwareAvailable() }
++            val firmwareFile = if (firmwareNeeded && scanResult.firmwareCandidates.isNotEmpty()) {
++                if (scanResult.firmwareCandidates.size == 1) {
++                    scanResult.firmwareCandidates[0]
++                } else {
++                    chooseAutoSearchCandidate(
++                        requireActivity(),
++                        R.string.kuro_choose_firmware_title,
++                        scanResult.firmwareCandidates
++                    )
++                }
++            } else {
++                null
++            }
++            if (!isAdded) return@launch
++            val shouldInstallFirmware = firmwareFile != null && firmwareNeeded
++
++            val parts = mutableListOf<String>()
++            if (keysInstalled) {
++                parts.add(getString(R.string.kuro_auto_search_found_keys))
++            }
++            if (shouldInstallFirmware) {
++                parts.add(getString(R.string.kuro_auto_search_found_firmware))
++            }
++            if (romFoldersAdded > 0) {
++                parts.add(
++                    getString(
++                        R.string.kuro_auto_search_found_roms,
++                        romFoldersAdded
++                    )
++                )
++            }
++            if (parts.isEmpty()) {
++                Toast.makeText(
++                    requireContext(),
++                    R.string.kuro_auto_search_nothing_found,
++                    Toast.LENGTH_LONG
++                ).show()
++            } else {
++                Toast.makeText(
++                    requireContext(),
++                    getString(R.string.kuro_auto_search_done, parts.joinToString(", ")),
++                    Toast.LENGTH_LONG
++                ).show()
++            }
++            if (shouldInstallFirmware) {
++                (requireActivity() as MainActivity).processFirmware(
++                    Uri.parse(firmwareFile!!.absolutePath)
++                )
++            }
++        }
++    }
++
+     private val getProdKeyLauncher =
+-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { result ->
+-            if (result != null) {
++        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
++            val uri = result.data?.data
++            if (result.resultCode == Activity.RESULT_OK && uri != null) {
+                 InstallableActions.processKey(
+                     activity = requireActivity(),
+                     fragmentManager = parentFragmentManager,
+                     gamesViewModel = gamesViewModel,
+-                    result = result,
++                    result = uri,
+                     extension = "keys"
+                 )
+             }
+         }
+ 
+     private val getAmiiboKeyLauncher =
+-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { result ->
+-            if (result != null) {
++        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
++            val uri = result.data?.data
++            if (result.resultCode == Activity.RESULT_OK && uri != null) {
+                 InstallableActions.processKey(
+                     activity = requireActivity(),
+                     fragmentManager = parentFragmentManager,
+                     gamesViewModel = gamesViewModel,
+-                    result = result,
++                    result = uri,
+                     extension = "bin"
+                 )
+             }
+         }
+ 
+     private val getFirmwareLauncher =
+-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { result ->
+-            if (result != null) {
++        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
++            val uri = result.data?.data
++            if (result.resultCode == Activity.RESULT_OK && uri != null) {
+                 InstallableActions.processFirmware(
+                     activity = requireActivity(),
+                     fragmentManager = parentFragmentManager,
+                     homeViewModel = homeViewModel,
+-                    result = result
++                    result = uri
+                 )
+             }
+         }
+diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFinder.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFinder.kt
+new file mode 100644
+index 0000000..eb52306
+--- /dev/null
++++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFinder.kt
+@@ -0,0 +1,378 @@
++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++package org.yuzu.yuzu_emu.utils
++
++import android.Manifest
++import android.content.Context
++import android.content.Intent
++import android.content.pm.PackageManager
++import android.net.Uri
++import android.os.Build
++import android.os.Environment
++import android.provider.DocumentsContract
++import android.provider.Settings
++import androidx.core.content.ContextCompat
++import java.io.File
++import java.util.zip.ZipFile
++import org.yuzu.yuzu_emu.NativeLibrary
++import org.yuzu.yuzu_emu.model.DirectoryType
++import org.yuzu.yuzu_emu.model.Game
++import org.yuzu.yuzu_emu.model.GameDir
++
++/**
++ * Finds prod.keys, a firmware ZIP and ROM folders on all shared storage volumes
++ * (internal storage and removable SD cards) without asking the user to navigate
++ * to a specific folder.
++ */
++object StorageAutoFinder {
++    private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
++    private const val MAX_SCAN_DEPTH = 12
++    private const val MAX_ZIP_INSPECTIONS = 200
++    private const val MAX_ROM_FOLDERS = 50
++    private const val MIN_UNNAMED_FIRMWARE_ZIP_SIZE = 10L * 1024L * 1024L
++    private const val MIN_FIRMWARE_NCA_COUNT = 20
++    private const val MAX_CANDIDATES = 20
++
++    data class ScanResult(
++        val roots: List<File> = emptyList(),
++        val keysCandidates: List<File> = emptyList(),
++        val firmwareCandidates: List<File> = emptyList(),
++        val romFolders: List<File> = emptyList()
++    )
++
++    fun hasAllFilesAccess(context: Context): Boolean {
++        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
++            Environment.isExternalStorageManager()
++        } else {
++            ContextCompat.checkSelfPermission(
++                context,
++                Manifest.permission.READ_EXTERNAL_STORAGE
++            ) == PackageManager.PERMISSION_GRANTED
++        }
++    }
++
++    fun allFilesPermissionIntent(context: Context): Intent {
++        val appIntent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
++            data = Uri.parse("package:${context.packageName}")
++        }
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && appIntent.resolveActivity(context.packageManager) != null) {
++            return appIntent
++        }
++        return Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
++    }
++
++    fun storageRoots(context: Context): List<File> {
++        val paths = linkedSetOf<String>()
++
++        runCatching { Environment.getExternalStorageDirectory()?.absolutePath }
++            .getOrNull()
++            ?.takeIf { it.isNotBlank() }
++            ?.let { paths.add(it) }
++
++        runCatching {
++            context.getExternalFilesDirs(null).filterNotNull().forEach { dir ->
++                val path = dir.absolutePath
++                val androidMarker = path.indexOf("/Android/")
++                if (androidMarker > 0) {
++                    paths.add(path.substring(0, androidMarker))
++                }
++            }
++        }
++
++        return paths
++            .map { it.trimEnd('/') }
++            .distinct()
++            .map { File(it) }
++            .filter { it.exists() && it.isDirectory && it.canRead() }
++            .distinctBy { runCatching { it.canonicalPath }.getOrDefault(it.absolutePath) }
++    }
++
++    fun scan(context: Context): ScanResult {
++        val roots = storageRoots(context)
++        val keysCandidates = mutableListOf<File>()
++        val zipCandidates = mutableListOf<File>()
++        val gameDirectories = mutableListOf<File>()
++        val visited = HashSet<String>()
++        val queue = ArrayDeque<Pair<File, Int>>()
++
++        roots.forEach { queue.addLast(it to 0) }
++
++        while (queue.isNotEmpty()) {
++            val (directory, depth) = queue.removeFirst()
++            val canonicalPath = runCatching { directory.canonicalPath }
++                .getOrDefault(directory.absolutePath)
++            if (!visited.add(canonicalPath)) {
++                continue
++            }
++
++            val children = runCatching { directory.listFiles() }.getOrNull() ?: continue
++            var hasGameFile = false
++
++            children.forEach { child ->
++                val name = child.name
++                if (child.isDirectory) {
++                    if (name.startsWith(".")) {
++                        return@forEach
++                    }
++                    if (depth == 0 && name.equals("Android", ignoreCase = true)) {
++                        return@forEach
++                    }
++                    if (name.equals("LOST.DIR", ignoreCase = true) ||
++                        name.equals("\$RECYCLE.BIN", ignoreCase = true) ||
++                        name.equals("System Volume Information", ignoreCase = true)
++                    ) {
++                        return@forEach
++                    }
++                    if (depth < MAX_SCAN_DEPTH) {
++                        queue.addLast(child to depth + 1)
++                    }
++                } else if (child.isFile) {
++                    val lowerName = name.lowercase()
++                    if (lowerName == "prod.keys") {
++                        keysCandidates.add(child)
++                    } else if (lowerName.endsWith(".zip")) {
++                        zipCandidates.add(child)
++                    }
++
++                    val extension = lowerName.substringAfterLast('.', "")
++                    if (Game.extensions.contains(extension)) {
++                        hasGameFile = true
++                    }
++                }
++            }
++
++            if (hasGameFile) {
++                gameDirectories.add(directory)
++            }
++        }
++
++        val sortedKeys = keysCandidates.sortedWith(
++            compareByDescending<File> { it.lastModified() }
++                .thenBy { it.absolutePath.count { c -> c == File.separatorChar } }
++                .thenBy { it.absolutePath }
++        ).take(MAX_CANDIDATES)
++        val firmwareCandidates = findFirmwareZips(zipCandidates)
++        val romFolders = selectRomFolders(gameDirectories)
++
++        Log.info(
++            "[StorageAutoFinder] roots=${roots.map { it.absolutePath }} " +
++                "keys=${sortedKeys.map { it.absolutePath }} " +
++                "firmware=${firmwareCandidates.map { it.absolutePath }} " +
++                "romDirs=${romFolders.map { it.absolutePath }}"
++        )
++
++        return ScanResult(
++            roots = roots,
++            keysCandidates = sortedKeys,
++            firmwareCandidates = firmwareCandidates,
++            romFolders = romFolders
++        )
++    }
++
++    fun installKeys(keysFile: File?): Boolean {
++        if (keysFile == null) {
++            return false
++        }
++        val resultCode = runCatching {
++            NativeLibrary.installKeys(Uri.fromFile(keysFile).toString(), "keys")
++        }.getOrDefault(-1)
++        if (resultCode == 0) {
++            runCatching { NativeLibrary.reloadKeys() }
++            Log.info("[StorageAutoFinder] Installed keys from ${keysFile.absolutePath}")
++            return true
++        }
++        Log.error(
++            "[StorageAutoFinder] Could not install keys from " +
++                "${keysFile.absolutePath} (code $resultCode)"
++        )
++        return false
++    }
++
++    fun addRomFolders(scanResult: ScanResult): Int {
++        return addRomFolders(scanResult.roots, scanResult.romFolders)
++    }
++
++    fun candidateLabel(file: File): String {
++        val date = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault())
++            .format(java.util.Date(file.lastModified()))
++        val size = if (file.length() >= 1024L * 1024L) {
++            String.format(
++                java.util.Locale.US,
++                "%.1f MB",
++                file.length() / (1024.0 * 1024.0)
++            )
++        } else {
++            "${file.length()} B"
++        }
++        return "${file.name}\n${file.parent} · $size · $date"
++    }
++
++    private fun findFirmwareZips(zipCandidates: List<File>): List<File> {
++        val orderedZips = zipCandidates.sortedWith(
++            compareByDescending<File> { it.name.contains("firmware", ignoreCase = true) }
++                .thenByDescending { it.lastModified() }
++                .thenBy { it.absolutePath }
++        )
++
++        val matches = mutableListOf<File>()
++        var inspected = 0
++        for (zip in orderedZips) {
++            val namedFirmware = zip.name.contains("firmware", ignoreCase = true)
++            if (!namedFirmware && zip.length() < MIN_UNNAMED_FIRMWARE_ZIP_SIZE) {
++                continue
++            }
++            if (inspected >= MAX_ZIP_INSPECTIONS || matches.size >= MAX_CANDIDATES) {
++                break
++            }
++            inspected++
++            if (looksLikeFirmwareZip(zip, namedFirmware)) {
++                matches.add(zip)
++            }
++        }
++        return matches
++    }
++
++    private fun looksLikeFirmwareZip(zip: File, namedFirmware: Boolean): Boolean {
++        return runCatching {
++            ZipFile(zip).use { archive ->
++                var ncaCount = 0
++                var hasRegisteredPath = false
++                val entries = archive.entries()
++                while (entries.hasMoreElements()) {
++                    val entry = entries.nextElement()
++                    if (entry.isDirectory) {
++                        continue
++                    }
++                    val entryName = entry.name
++                    if (entryName.endsWith(".nca", ignoreCase = true)) {
++                        ncaCount++
++                    }
++                    if (entryName.contains("Contents/registered", ignoreCase = true)) {
++                        hasRegisteredPath = true
++                    }
++                    if (hasRegisteredPath || ncaCount >= MIN_FIRMWARE_NCA_COUNT) {
++                        return@use true
++                    }
++                }
++                hasRegisteredPath || (namedFirmware && ncaCount > 0)
++            }
++        }.getOrDefault(false)
++    }
++
++    private fun selectRomFolders(directories: List<File>): List<File> {
++        val directoriesByDepth = directories.sortedWith(
++            compareBy<File> { it.absolutePath.length }.thenBy { it.absolutePath }
++        )
++        val selected = mutableListOf<File>()
++
++        for (directory in directoriesByDepth) {
++            if (selected.size >= MAX_ROM_FOLDERS) {
++                break
++            }
++            val coveredByParent = selected.any { parent ->
++                val parentPath = parent.absolutePath.trimEnd('/') + File.separator
++                if (!directory.absolutePath.startsWith(parentPath)) {
++                    return@any false
++                }
++                val relativePath = directory.absolutePath.removePrefix(parentPath)
++                val depth = relativePath.count { it == File.separatorChar } + 1
++                depth <= 5
++            }
++            if (!coveredByParent) {
++                selected.add(directory)
++            }
++        }
++
++        return selected
++    }
++
++    private fun addRomFolders(roots: List<File>, folders: List<File>): Int {
++        if (roots.isEmpty() || folders.isEmpty()) {
++            return 0
++        }
++
++        val existingDirs = NativeConfig.getGameDirs().toList()
++        val existingUris = existingDirs.map { it.uriString }.toMutableSet()
++        var added = 0
++
++        folders.forEach { folder ->
++            if (!folder.exists() || !folder.isDirectory || !folder.canRead()) {
++                return@forEach
++            }
++            val folderPath = folder.absolutePath
++            if (existingUris.contains(folderPath) || isCoveredByExistingFolder(folder, roots, existingDirs)) {
++                return@forEach
++            }
++            NativeConfig.addGameDir(GameDir(folderPath, deepScan = true))
++            existingUris.add(folderPath)
++            added++
++            Log.info("[StorageAutoFinder] Added ROM folder: $folderPath")
++        }
++
++        if (added > 0) {
++            NativeConfig.saveGlobalConfig()
++        }
++        return added
++    }
++
++    private fun isCoveredByExistingFolder(
++        folder: File,
++        roots: List<File>,
++        existingDirs: List<GameDir>
++    ): Boolean {
++        val folderPath = folder.absolutePath.trimEnd('/')
++        return existingDirs.any { gameDir ->
++            if (gameDir.type != DirectoryType.GAME) {
++                return@any false
++            }
++            val existingFolder = if (gameDir.uriString.startsWith("content://")) {
++                fileForTreeUri(gameDir.uriString, roots)
++            } else {
++                File(gameDir.uriString)
++            } ?: return@any false
++            val existingPath = existingFolder.absolutePath.trimEnd('/')
++            if (folderPath == existingPath) {
++                return@any true
++            }
++            if (!folderPath.startsWith(existingPath + File.separator)) {
++                return@any false
++            }
++            val relativePath = folderPath.removePrefix(existingPath + File.separator)
++            val depth = relativePath.count { it == File.separatorChar } + 1
++            val scanDepth = if (gameDir.deepScan) 5 else 1
++            depth <= scanDepth
++        }
++    }
++
++    private fun fileForTreeUri(uriString: String, roots: List<File>): File? {
++        val treeUri = Uri.parse(uriString)
++        if (treeUri.scheme != "content" ||
++            treeUri.authority != EXTERNAL_STORAGE_AUTHORITY ||
++            !DocumentsContract.isTreeUri(treeUri)
++        ) {
++            return null
++        }
++        val documentId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
++            ?: return null
++        val volumeId = documentId.substringBefore(':')
++        val relativePath = documentId.substringAfter(':', "").trim('/')
++
++        val root = if (volumeId == "primary") {
++            val primaryPath = runCatching {
++                Environment.getExternalStorageDirectory()?.absolutePath?.trimEnd('/')
++            }.getOrNull()
++            roots.firstOrNull { it.absolutePath.trimEnd('/') == primaryPath }
++                ?: roots.firstOrNull()
++        } else {
++            roots.firstOrNull { it.name == volumeId }
++        } ?: return null
++
++        return if (relativePath.isEmpty()) {
++            root
++        } else {
++            File(root, relativePath)
++        }
++    }
++
++}
+diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/FileUtil.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/FileUtil.kt
+index 1deba1a..e93be74 100644
+--- a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/FileUtil.kt
++++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/FileUtil.kt
+@@ -200,7 +200,7 @@ object FileUtil {
+      * @return String display name
+      */
+     fun getFilename(uri: Uri): String {
+-        if (uri.scheme == "file") {
++        if (uri.scheme == "file" || uri.scheme == null) {
+             return uri.lastPathSegment?.takeIf { it.isNotEmpty() } ?: throw IOException(
+                 "Invalid file URI: $uri"
+             )
+diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/StorageAutoPicker.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/StorageAutoPicker.kt
+new file mode 100644
+index 0000000..b15a158
+--- /dev/null
++++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/StorageAutoPicker.kt
+@@ -0,0 +1,51 @@
++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++package org.yuzu.yuzu_emu.ui
++
++import androidx.annotation.StringRes
++import androidx.appcompat.app.AlertDialog
++import androidx.fragment.app.FragmentActivity
++import com.google.android.material.dialog.MaterialAlertDialogBuilder
++import java.io.File
++import kotlin.coroutines.resume
++import kotlinx.coroutines.suspendCancellableCoroutine
++import org.yuzu.yuzu_emu.utils.StorageAutoFinder
++
++/**
++ * Shows a list of files found by the automatic search so the user can choose
++ * which prod.keys or firmware to install. Returns null if the user cancels.
++ */
++internal suspend fun chooseAutoSearchCandidate(
++    activity: FragmentActivity,
++    @StringRes titleRes: Int,
++    candidates: List<File>
++): File? = suspendCancellableCoroutine { continuation ->
++    var dialog: AlertDialog? = null
++    var answered = false
++
++    fun complete(choice: File?) {
++        if (answered) {
++            return
++        }
++        answered = true
++        if (continuation.isActive) {
++            continuation.resume(choice)
++        }
++    }
++
++    val labels = candidates.map { StorageAutoFinder.candidateLabel(it) }.toTypedArray()
++    dialog = MaterialAlertDialogBuilder(activity)
++        .setTitle(titleRes)
++        .setItems(labels) { _, which -> complete(candidates.getOrNull(which)) }
++        .setNegativeButton(android.R.string.cancel) { _, _ -> complete(null) }
++        .setOnCancelListener { complete(null) }
++        .show()
++
++    continuation.invokeOnCancellation {
++        if (!answered) {
++            answered = true
++            dialog?.dismiss()
++        }
++    }
++}
