@@ -2,17 +2,7 @@
 
 Kuro es un emulador de Nintendo Switch para Android basado en Eden/yuzu, con una interfaz propia inspirada en Nintendo Switch.
 
-![Inicio de Kuro](android/docs/capturas-kuro/inicio.png)
-
-## Capturas
-
-| Ajustes | Gráficos |
-| --- | --- |
-| ![Ajustes de Kuro](android/docs/capturas-kuro/ajustes.png) | ![Ajustes de gráficos de Kuro](android/docs/capturas-kuro/graficos.png) |
-
-| Perfil del dispositivo | Gestor de controladores de la GPU |
-| --- | --- |
-| ![Perfil del dispositivo de Kuro](android/docs/capturas-kuro/perfil-dispositivo.png) | ![Gestor de controladores de la GPU de Kuro](android/docs/capturas-kuro/controladores-gpu.png) |
+**Español** | [English](README.en.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
 ## Características
 
@@ -62,8 +52,6 @@ El APK queda en `vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Ku
 - `android/switchui/`: biblioteca Compose con las pantallas de la interfaz de Kuro.
 - `android/switchui-demo/`: demo de la interfaz con datos de ejemplo.
 - `android/hid-probe/`: herramienta de diagnóstico para mandos HID.
-- `android/docs/capturas-kuro/`: capturas de pantalla de la app.
-- `android/docs/capturas-switchui/`: capturas de la biblioteca `switchui`.
 - `vendor/eden/`: checkout local de Eden, repositorio separado no versionado en este repo.
 
 ## Créditos y licencia
