@@ -23,4 +23,15 @@ internal val switchStringExtraTranslations: Map<SwitchLanguage, Map<String, Stri
             "Background" to "Позадина",
             "Animation" to "Анимација",
         ),
+        SwitchLanguage.TH to mapOf(
+            "Battery" to "แบตเตอรี่",
+            "Collapse" to "ย่อ",
+            "Expand" to "ขยาย",
+            "Theme" to "ธีม",
+            "Bottom bar" to "แถบด้านล่าง",
+            "Game covers" to "ปกเกม",
+            "Background" to "พื้นหลัง",
+            "Animation" to "แอนิเมชัน",
+            "Cast" to "การฉายภาพ",
+        ),
     )
