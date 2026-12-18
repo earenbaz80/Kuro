@@ -28,7 +28,7 @@ Kuro — эмулятор Nintendo Switch для Android на основе Eden/
 
 ## Сборка
 
-Полная инструкция по сборке APK Kuro находится в [`android/BUILD_KURO_APK.md`](android/BUILD_KURO_APK.md).
+Полная инструкция по сборке APK Kuro находится в [`android/BUILD_KURO_APK.ru.md`](android/BUILD_KURO_APK.ru.md).
 
 Быстрый старт:
 
@@ -46,7 +46,7 @@ APK сохраняется в `vendor/eden/src/android/app/build/outputs/apk/mai
 
 ## Структура
 
-- `android/BUILD_KURO_APK.md`: полное руководство по сборке APK.
+- `android/BUILD_KURO_APK.ru.md`: полное руководство по сборке APK.
 - `android/patches/kuro/`: патчи сборки и производительности для Eden.
 - `android/scripts/`: скрипты применения патчей и сборки APK.
 - `android/switchui/`: библиотека Compose с интерфейсом Kuro.

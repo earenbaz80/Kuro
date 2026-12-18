@@ -1,5 +1,7 @@
 # SwitchOS Android (Kotlin + Jetpack Compose + C++17 NDK)
 
+**Español** | [English](README.en.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
+
 Proyecto nativo de Android Studio generado junto al prototipo web.
 
 ## Eden

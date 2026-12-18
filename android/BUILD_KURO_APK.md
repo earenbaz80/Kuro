@@ -1,5 +1,7 @@
 # Compilar el APK de Kuro desde cero
 
+**Español** | [English](BUILD_KURO_APK.en.md) | [Deutsch](BUILD_KURO_APK.de.md) | [Français](BUILD_KURO_APK.fr.md) | [Italiano](BUILD_KURO_APK.it.md) | [Português (Brasil)](BUILD_KURO_APK.pt-BR.md) | [Русский](BUILD_KURO_APK.ru.md) | [日本語](BUILD_KURO_APK.ja.md) | [한국어](BUILD_KURO_APK.ko.md) | [简体中文](BUILD_KURO_APK.zh-CN.md)
+
 Pasos completos para armar el APK de Kuro con nuestra Home Menu en otra máquina. Sirve para Windows,
 Linux y macOS. Los comandos van en bash.
 

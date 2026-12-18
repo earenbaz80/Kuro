@@ -1,5 +1,7 @@
 # Parches de build para Kuro
 
+**Español** | [English](README.en.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
+
 Eden necesita varios arreglos para compilar y funcionar bien en Android en esta máquina. Los parches
 0001 y 0002 son de build y diagnóstico; 0003, 0004, 0005, 0007 y 0008 tocan rendimiento, nombre de
 perfil, capa nativa y optimización. `0009-kuro-app.patch` agrega la app Kuro completa sobre Eden.

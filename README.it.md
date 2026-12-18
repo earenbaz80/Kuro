@@ -28,7 +28,7 @@ Scarica l'APK più recente dalla sezione [Releases](https://github.com/earenbaz8
 
 ## Compilazione
 
-Le istruzioni complete per compilare l'APK di Kuro sono in [`android/BUILD_KURO_APK.md`](android/BUILD_KURO_APK.md).
+Le istruzioni complete per compilare l'APK di Kuro sono in [`android/BUILD_KURO_APK.it.md`](android/BUILD_KURO_APK.it.md).
 
 Avvio rapido:
 
@@ -46,7 +46,7 @@ L'APK viene salvato in `vendor/eden/src/android/app/build/outputs/apk/mainline/r
 
 ## Struttura
 
-- `android/BUILD_KURO_APK.md`: guida completa alla compilazione dell'APK.
+- `android/BUILD_KURO_APK.it.md`: guida completa alla compilazione dell'APK.
 - `android/patches/kuro/`: patch di build e prestazioni per Eden.
 - `android/scripts/`: script per applicare le patch e compilare l'APK.
 - `android/switchui/`: libreria Compose con le schermate di Kuro.
