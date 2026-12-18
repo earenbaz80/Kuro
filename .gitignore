@@ -35,3 +35,13 @@ tests/fixtures/manifest.txt
 # Roadmaps y planes de trabajo: no publicar en GitHub
 **/ROADMAP*
 **/PLAN*
+
+# Local temp files and editor/tool folders
+.tmp-device/
+.aistudio/
+.cloud-attachments/
+.freebuff/
+download (1).jpg
+
+# Generated bundle from npm run build
+server.js
