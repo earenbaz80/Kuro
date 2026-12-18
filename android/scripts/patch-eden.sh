@@ -13,13 +13,9 @@
 #   - native.cpp, acc.cpp, profile_manager.cpp: default profile name "Kuro".
 #   - native.cpp, native_input.cpp, AndroidManifest.xml, res/xml: native layer robustness,
 #     ANativeWindow/JNI cleanup, cached Vulkan queries and disabled sensitive backups.
-#   - fiber.cpp, core_timing.cpp/.h, arm_interface.h, arm_dynarmic_64.cpp: smaller fiber stacks,
-#     indexed CoreTiming unscheduling and condition-based Dynarmic stall waiting.
 #   - sdl3_sink.cpp, vk_pipeline_cache.cpp, vulkan_device.cpp, android_settings.h, texture cache
 #     files: AAudio output, Vulkan pipeline cache memory/loading, Android texture memory limits.
 #   - build.gradle.kts: native Debug builds use -O2 instead of -O0.
-#   - android.cpp/.h, native_input.cpp: Joy-Con left/right detection, correct per-half mappings,
-#     both Joy-Con halves combined for Pro/Dual/Handheld and the full controller-type list.
 #
 # Usage: android/scripts/patch-eden.sh [ruta-de-eden]
 set -euo pipefail

@@ -58,15 +58,6 @@ abria la gestión de perfiles. Ahora las cuatro llamadas que crean el perfil por
 5. `AndroidManifest.xml` y reglas de backup: se desactiva el backup y se excluyen todos los
    dominios de copia/transferencia, porque incluyen claves, perfiles, partidas y configuración.
 
-## `0006-eden-core-perf.patch` — rendimiento del núcleo
-
-1. `common/thread/fiber.cpp`: la pila de cada fibra de hilo baja de 2 MiB a 512 KiB, se elimina
-   la segunda pila de rebobinado que no se usaba y se reserva sin poner en cero toda la memoria.
-2. `core/core_timing.cpp/.h`: se indexan los eventos por tipo para que `UnscheduleEvent` borre
-   solo los suyos en vez de recorrer toda la cola; también se limpian eventos de tipo destruido.
-3. `core/arm/arm_interface.h` y `arm_dynarmic_64.cpp`: `StallGate` usa espera con condición y
-   notificación en vez de girar en un bucle activo durante la compilación JIT de Dynarmic.
-
 ## `0007-eden-media-android-perf.patch` — shaders, texturas y audio en Android
 
 1. `audio_core/sink/sdl3_sink.cpp`: en Android se usa el conductor AAudio de SDL3 (con rol de
@@ -89,17 +80,8 @@ compilaba el código C++ sin optimizar (`-O0`). Ahora pasa `-DCMAKE_CXX_FLAGS_DE
 `-DCMAKE_C_FLAGS_DEBUG=-O2` a CMake. Con `-O0`, Rabbids corría a 5 FPS y Zelda se cerraba con
 SIGSEGV a los ~60 s; con `-O2`, Rabbids llega a 30 FPS y Zelda pasa del logo sin cerrarse.
 
-## `0009-joycon-support.patch` — Joy-Con izquierdo/derecho y modo combinado
-
-1. `input_common/drivers/android.h` y `android.cpp`: se reconoce el Joy-Con izquierdo (`057e:2006`)
-   y el derecho (`057e:2007`) por su GUID. El auto-mapeo usa los botones, gatillos, SL/SR, stick,
-   Home y Captura correctos para cada mitad, invierte X/Y en mandos Nintendo y agrega Home/Captura a
-   los botones detectados.
-2. `android/app/src/main/jni/native_input.cpp`: el tipo de mando ofrece siempre las opciones
-   estándar (Pro, Joycons duales, Joy-Con izquierdo, Joy-Con derecho, Portátil y GameCube) en vez
-   de ocultarlas según el último juego ejecutado. Al auto-mapear un Joy-Con en modo Pro, Dual o
-   Portátil, se combinan las dos mitades conectadas en el mismo jugador; en los modos de un solo
-   Joy-Con se usa solo la mitad correspondiente.
+Los cambios de rendimiento del núcleo (pilas de fibras, `CoreTiming` y espera de Dynarmic) y el
+soporte de Joy-Con ya están integrados en `vendor/eden`, así que no tienen parche aparte.
 
 ## Cómo se aplica
 
