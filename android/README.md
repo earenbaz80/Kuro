@@ -6,9 +6,9 @@ Proyecto nativo de Android Studio generado junto al prototipo web.
 
 - `switchui/`: nuestras pantallas Switch en Compose (Home Menu y Ajustes).
 - `switchui-demo/`: app mínima para ver esas pantallas con datos de ejemplo.
-- `patches/eden/`: parches de build que Eden necesita (Boost y `CPMUtil.cmake`).
-- `scripts/`: `patch-eden.sh` aplica los parches y `build-eden-apk.sh` arma el APK de Eden.
-- `BUILD_EDEN_APK.md`: pasos completos para compilar el APK de Eden desde cero.
+- `patches/kuro/`: parches de build que necesita el emulador (Boost y `CPMUtil.cmake`).
+- `scripts/`: `patch-kuro.sh` aplica los parches y `build-kuro-apk.sh` arma el APK de Kuro.
+- `BUILD_KURO_APK.md`: pasos completos para compilar el APK de Kuro desde cero.
 
 ## Compilar el demo de la UI (`switchui-demo`)
 

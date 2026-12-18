@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds a diagnostic APK of Eden: same app, plus a signal handler that prints
+# Builds a diagnostic APK of Kuro: same app, plus a signal handler that prints
 # the native crash trace to logcat (no root needed).
 #
 # The handler lives in the Eden checkout as
@@ -8,7 +8,7 @@
 #
 # Env vars, all optional: EDEN_DIR, GLSLANG_DIR, JAVA_HOME, ANDROID_HOME.
 #
-# Usage: android/scripts/build-eden-diagnostic.sh
+# Usage: android/scripts/build-kuro-diagnostic.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -48,7 +48,7 @@ elif [ -x "${ROOT}/tools/glslang/bin/glslangValidator" ]; then
     PATH="${ROOT}/tools/glslang/bin:${PATH}"
 fi
 if ! command -v glslangValidator >/dev/null 2>&1; then
-    echo "No encuentro glslangValidator. Mirá android/BUILD_EDEN_APK.md, paso 4." >&2
+    echo "No encuentro glslangValidator. Mirá android/BUILD_KURO_APK.md, paso 4." >&2
     exit 1
 fi
 
@@ -64,11 +64,11 @@ if [ ! -d "${ANDROID_HOME}/platform-tools" ]; then
 fi
 
 if [ ! -d "${EDEN}/src/android" ]; then
-    echo "No existe ${EDEN}. Corré android/scripts/build-eden-apk.sh primero." >&2
+    echo "No existe ${EDEN}. Corré android/scripts/build-kuro-apk.sh primero." >&2
     exit 1
 fi
 
-"${ROOT}/android/scripts/patch-eden.sh" "${EDEN}"
+"${ROOT}/android/scripts/patch-kuro.sh" "${EDEN}"
 
 export JAVA_HOME
 export ANDROID_HOME

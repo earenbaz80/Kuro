@@ -1,4 +1,4 @@
-# Parches de build para Eden
+# Parches de build para Kuro
 
 Eden no compila en esta máquina sin dos arreglos. Los dos son de configuración de build; ninguno
 toca el código de emulación.
@@ -15,7 +15,7 @@ toca el código de emulación.
 ## `0002-crash-handler.patch` — APK de diagnóstico
 
 No hace falta para el APK normal: el manejador queda apagado si no se compila con
-`-DKURO_CRASH_HANDLER=ON` (lo activa `android/scripts/build-eden-diagnostic.sh`). El arreglo de
+`-DKURO_CRASH_HANDLER=ON` (lo activa `android/scripts/build-kuro-diagnostic.sh`). El arreglo de
 `arm_nce.cpp` es la excepción: se compila siempre.
 
 1. `src/android/app/src/main/jni/crash_handler.cpp` (archivo nuevo): manejador de señales que escribe
@@ -45,7 +45,7 @@ En una instalación nueva, el código nativo creaba el perfil con el nombre `Ede
 abria la gestión de perfiles. Ahora las cuatro llamadas que crean el perfil por defecto
 (`native.cpp`, `acc/profile_manager.cpp` y `acc/acc.cpp`) usan `Kuro`. Se compila siempre.
 
-## `0005-eden-native-fixes.patch` — robustez de la capa Android
+## `0005-kuro-native-fixes.patch` — robustez de la capa Android
 
 1. `native.cpp`: al renombrar un perfil se copian como máximo 32 bytes UTF-8 en
    `profile.username`, sin desbordar el arreglo.
@@ -58,7 +58,7 @@ abria la gestión de perfiles. Ahora las cuatro llamadas que crean el perfil por
 5. `AndroidManifest.xml` y reglas de backup: se desactiva el backup y se excluyen todos los
    dominios de copia/transferencia, porque incluyen claves, perfiles, partidas y configuración.
 
-## `0007-eden-media-android-perf.patch` — shaders, texturas y audio en Android
+## `0007-kuro-media-android-perf.patch` — shaders, texturas y audio en Android
 
 1. `audio_core/sink/sdl3_sink.cpp`: en Android se usa el conductor AAudio de SDL3 (con rol de
    juego) y se conserva OpenSL ES y el conductor por defecto como respaldos.
@@ -86,13 +86,13 @@ soporte de Joy-Con ya están integrados en `vendor/eden`, así que no tienen par
 ## Cómo se aplica
 
 ```bash
-android/scripts/patch-eden.sh              # usa vendor/eden
-android/scripts/patch-eden.sh /otra/ruta   # o un checkout en otra carpeta
+android/scripts/patch-kuro.sh              # usa vendor/eden
+android/scripts/patch-kuro.sh /otra/ruta   # o un checkout en otra carpeta
 ```
 
 El script salta el parche si ya está aplicado, así que se puede correr las veces que haga falta.
 
-`android/scripts/build-eden-apk.sh` clona Eden si falta, aplica estos parches y compila el APK con las
+`android/scripts/build-kuro-apk.sh` clona Eden si falta, aplica estos parches y compila el APK con las
 otras dos cosas que hacen falta en esta máquina: `glslangValidator` en el `PATH` y
 `-DYUZU_DOWNLOAD_ANDROID_VVL=OFF` para saltear las capas de validación, que no se descargan.
 

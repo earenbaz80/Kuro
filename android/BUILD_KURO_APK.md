@@ -1,6 +1,6 @@
-# Compilar el APK de Eden desde cero
+# Compilar el APK de Kuro desde cero
 
-Pasos completos para armar el APK de Eden con nuestra Home Menu en otra máquina. Sirve para Windows,
+Pasos completos para armar el APK de Kuro con nuestra Home Menu en otra máquina. Sirve para Windows,
 Linux y macOS. Los comandos van en bash.
 
 ## 1. Requisitos
@@ -50,10 +50,10 @@ nuestro.
 ## 3. Aplicar los parches
 
 ```bash
-android/scripts/patch-eden.sh
+android/scripts/patch-kuro.sh
 ```
 
-El script aplica `android/patches/eden/0001-build-fixes.patch` y salta lo que ya está aplicado. El
+El script aplica `android/patches/kuro/0001-build-fixes.patch` y salta lo que ya está aplicado. El
 parche arregla dos cosas del build, no del emulador:
 
 - Protege cuatro líneas de opciones de Boost con `if (TARGET ...)`.
@@ -102,7 +102,7 @@ Las capas son solo una ayuda para depurar. Apagarlas no cambia el emulador.
 Todo junto:
 
 ```bash
-android/scripts/build-eden-apk.sh
+android/scripts/build-kuro-apk.sh
 ```
 
 El script clona Eden si falta, aplica los parches, escribe `local.properties` con la ruta del SDK,
@@ -206,7 +206,7 @@ Sirve para ver dónde muere Eden en un fallo nativo (por ejemplo, al salir de un
 sin root. Es el mismo APK con un manejador de señales extra, apagado en el build normal.
 
 ```bash
-GLSLANG_DIR=/g/tools/glslang/bin android/scripts/build-eden-diagnostic.sh
+GLSLANG_DIR=/g/tools/glslang/bin android/scripts/build-kuro-diagnostic.sh
 adb install -r vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro-diagnostico.apk
 ```
 
@@ -226,8 +226,8 @@ Para pasar las direcciones (`libyuzu-android.so+0x...`) a nombres de función:
 android/scripts/symbolize-crash.sh crash.txt
 ```
 
-El parche se aplica solo con `android/scripts/patch-eden.sh` (está en
-`android/patches/eden/0002-crash-handler.patch`). Además del manejador, el parche corrige una línea de
+El parche se aplica solo con `android/scripts/patch-kuro.sh` (está en
+`android/patches/kuro/0002-crash-handler.patch`). Además del manejador, el parche corrige una línea de
 `arm_nce.cpp`: el manejador de fallos de alineación de Eden guarda ahora la acción anterior de
 `SIGBUS` (antes la llamaba con un puntero nulo y el proceso moría). Ese arreglo también se compila en
 el APK normal.

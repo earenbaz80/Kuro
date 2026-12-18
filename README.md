@@ -31,6 +31,6 @@ El puerto se puede cambiar con `PORT=4000 npm run dev` o `PORT=4000 npm start`. 
 - `src/`: interfaz y lógica de la app web.
 - `server.ts` y `serverZip.ts`: servidor local y generador del ZIP de Android.
 - `public/`: recursos estáticos.
-- `android/`: app Android nativa (Kotlin + Jetpack Compose + C++17 NDK), biblioteca SwitchUI, demo, parches y scripts de Eden.
+- `android/`: app Android nativa (Kotlin + Jetpack Compose + C++17 NDK), biblioteca SwitchUI, demo, parches y scripts de compilación.
 - `tests/fixtures/`: documentación de fixtures locales de prueba.
 - `vendor/eden/`: checkout del emulador Eden en un repositorio separado; no se versiona en este repo.

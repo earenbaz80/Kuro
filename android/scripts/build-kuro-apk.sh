@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Builds Eden's debug APK with the settings this project needs.
+# Builds Kuro's debug APK with the settings this project needs.
 #
 # 1. glslangValidator must be on the PATH or in tools/glslang/bin. Use the Vulkan
 #    SDK, or the Khronos release with a copy named glslangValidator
-#    (see android/BUILD_EDEN_APK.md).
+#    (see android/BUILD_KURO_APK.md).
 # 2. Vulkan validation layers are turned off: the bundled package does not
 #    download, and the layers are only a debugging aid.
-# 3. The patches in android/patches/eden are applied first.
+# 3. The patches in android/patches/kuro are applied first.
 #
 # Env vars, all optional:
 #   EDEN_DIR        checkout of Eden (default: vendor/eden)
@@ -14,7 +14,7 @@
 #   JAVA_HOME       JDK 21 (default: vendor/jdk21/jdk-*, then the current one)
 #   ANDROID_HOME    Android SDK (default: common per-OS locations)
 #
-# Usage: android/scripts/build-eden-apk.sh
+# Usage: android/scripts/build-kuro-apk.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -64,7 +64,7 @@ elif [ -x "${ROOT}/tools/glslang/bin/glslangValidator" ]; then
     PATH="${ROOT}/tools/glslang/bin:${PATH}"
 fi
 if ! command -v glslangValidator >/dev/null 2>&1; then
-    echo "No encuentro glslangValidator. Mirá android/BUILD_EDEN_APK.md, paso 4." >&2
+    echo "No encuentro glslangValidator. Mirá android/BUILD_KURO_APK.md, paso 4." >&2
     exit 1
 fi
 
@@ -90,7 +90,7 @@ if [ ! -d "${EDEN}/src/android" ]; then
     echo "Clonando Eden en ${EDEN}..."
     git clone --depth 1 https://git.eden-emu.dev/eden-emu/eden.git "${EDEN}"
 fi
-"${ROOT}/android/scripts/patch-eden.sh" "${EDEN}"
+"${ROOT}/android/scripts/patch-kuro.sh" "${EDEN}"
 
 export JAVA_HOME
 export ANDROID_HOME
