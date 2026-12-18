@@ -8,7 +8,6 @@
 
 - 已编译 `tests/fixtures/Cpp-Snake-NX.nro` 和 `tests/fixtures/hello-world.nro`。
 - `tests/fixtures/EXPECTED.txt` 包含哈希、版本和日期。
-- `android/docs/capturas-f0/` 中有三张截图。
 - `.nro` 不放入 APK，也不提交到仓库。
 
 ## 1. 安装 devkitPro
@@ -89,7 +88,7 @@ libnx=<salida de pacman -Q libnx>
 
 哈希来自该工具链。如果 devkitA64 或 libnx 的版本变化，`.nro` 可能改变：重新编译并用新版本更新 `EXPECTED.txt`。
 
-## 5. 在 Eden 中截取参考截图
+## 5. 在 Eden 中检查 fixtures
 
 Eden 已经安装：`E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`，版本 v0.2.1，固件 22.1.0。
 
@@ -97,15 +96,6 @@ Eden 已经安装：`E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`，�
 2. `File` → `Add New Game Directory...`，选择 `G:\Proyectos AI\switchjs-emulator-&-os\tests\fixtures`。
 3. 运行 `hello-world.nro`。应显示控制台文本，并用 Plus 键退出。
 4. 运行 `Cpp-Snake-NX.nro`。应显示带 `#` 的棋盘、蛇 `O` 和水果 `F`。用方向键移动。故意失败以查看 `Game over!`。
-5. 用 `Win+Shift+S` 将截图保存到 `android/docs/capturas-f0/`，格式为 PNG：
-
-   | 文件 | 应看到的内容 |
-   | --- | --- |
-   | `hello-world.png` | 控制台文本，没有乱码或反色 |
-   | `snake-01-tablero.png` | 80x45 棋盘，带 `#` 边框、绿色蛇和水果 |
-   | `snake-02-game-over.png` | `Game over!`、分数以及 Plus/Minus 行 |
-
-这三张截图会被提交：它们是我们比较核心的参考。
 
 ## 6. 让 .nro 不进入 APK 和提交
 
@@ -139,11 +129,10 @@ git status --short          # 不应列出任何 .nro
 - [ ] `pacman -Q libnx` 返回版本号。
 - [ ] `tests/fixtures/` 中存在两个 `.nro`。
 - [ ] `EXPECTED.txt` 包含两个哈希和版本。
-- [ ] `android/docs/capturas-f0/` 中有三张截图。
 - [ ] `git status` 不显示 `.nro`。
 - [ ] APK 的 `unzip -l` 不显示 `.nro`。
 
-提交：`EXPECTED.txt`、三张截图和本文档。`.nro` 留在 PC 上。
+提交：`EXPECTED.txt` 和本文档。`.nro` 留在 PC 上。
 
 ## 8. 如果出错
 

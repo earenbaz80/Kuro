@@ -9,7 +9,6 @@ Erwartetes Ergebnis am Ende:
 
 - `tests/fixtures/Cpp-Snake-NX.nro` und `tests/fixtures/hello-world.nro` kompiliert.
 - `tests/fixtures/EXPECTED.txt` mit Hashes, Versionen und Datum.
-- Drei Aufnahmen in `android/docs/capturas-f0/`.
 - Die `.nro` außerhalb der APK und außerhalb des Commits.
 
 ## 1. devkitPro installieren
@@ -97,7 +96,7 @@ libnx=<Ausgabe von pacman -Q libnx>
 Die Hashes stammen von dieser Toolchain. Wenn sich die Version von devkitA64 oder libnx ändert, kann sich die
 `.nro` ändern: Neu kompilieren und `EXPECTED.txt` mit der neuen Version aktualisieren.
 
-## 5. Referenzaufnahmen in Eden
+## 5. Die Fixtures in Eden prüfen
 
 Eden ist bereits installiert: `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`, Version v0.2.1,
 Firmware 22.1.0.
@@ -108,15 +107,6 @@ Firmware 22.1.0.
 3. `hello-world.nro` ausführen. Es muss den Text in der Konsole zeigen und mit Plus beendet werden.
 4. `Cpp-Snake-NX.nro` ausführen. Es muss das Spielfeld mit `#`, die Schlange `O` und die Frucht `F` zeigen.
    Mit dem D-Pad bewegen. Absichtlich verlieren, um `Game over!` zu sehen.
-5. Aufnahmen mit `Win+Shift+S` in `android/docs/capturas-f0/` als PNG speichern:
-
-   | Datei | Was zu sehen sein muss |
-   | --- | --- |
-   | `hello-world.png` | der Text der Konsole, ohne Müll und ohne invertierte Farben |
-   | `snake-01-tablero.png` | Spielfeld 80x45 mit Rahmen aus `#`, grüner Schlange und Frucht |
-   | `snake-02-game-over.png` | `Game over!`, die Punktzahl und die Zeile Plus/Minus |
-
-Die drei Aufnahmen werden committet: Sie sind die Referenz, mit der wir den Kern vergleichen.
 
 ## 6. Die .nro aus der APK und aus dem Commit heraushalten
 
@@ -152,11 +142,10 @@ Für die APK: Die Fixtures liegen in `tests/fixtures`, außerhalb von `android/`
 - [ ] `pacman -Q libnx` antwortet mit einer Version.
 - [ ] Die beiden `.nro` liegen in `tests/fixtures/`.
 - [ ] `EXPECTED.txt` enthält die beiden Hashes und die Versionen.
-- [ ] Die drei Aufnahmen liegen in `android/docs/capturas-f0/`.
 - [ ] `git status` zeigt keine `.nro`.
 - [ ] `unzip -l` der APK zeigt keine `.nro`.
 
-Committet werden: `EXPECTED.txt`, die drei Aufnahmen und dieses Dokument. Die `.nro` bleiben auf dem PC.
+Committet werden: `EXPECTED.txt` und dieses Dokument. Die `.nro` bleiben auf dem PC.
 
 ## 8. Wenn etwas schiefgeht
 

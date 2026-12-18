@@ -54,6 +54,16 @@ APK сохраняется в `vendor/eden/src/android/app/build/outputs/apk/mai
 - `android/hid-probe/`: диагностический инструмент для HID-контроллеров.
 - `vendor/eden/`: локальная копия Eden, отдельный репозиторий, не отслеживаемый в этом репо.
 
+## Документация
+
+- [Документация Android](android/README.ru.md)
+- [Руководство по сборке APK](android/BUILD_KURO_APK.ru.md)
+- [Патчи сборки для Kuro](android/patches/kuro/README.ru.md)
+- [HID-проба Kuro](android/hid-probe/README.ru.md)
+- [Реальный rumble в Joy-Con из Android](android/docs/RUMBLE_JOYCON_ANDROID.ru.md)
+- [Стенд тестирования F0](android/docs/F0_BANCO_DE_PRUEBAS.ru.md)
+- [Fixtures F0](tests/fixtures/README.ru.md)
+
 ## Авторы и лицензия
 
 Kuro распространяется под лицензией **GPL-3.0**. Сохраняются лицензии и указания авторов Eden/yuzu и open-source проектов, благодаря которым работает эмулятор.

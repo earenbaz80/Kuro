@@ -54,6 +54,16 @@ APK 输出到 `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Ku
 - `android/hid-probe/`：HID 手柄诊断工具。
 - `vendor/eden/`：本地 Eden 检出目录，是独立仓库，不由本仓库管理。
 
+## 文档
+
+- [Android 文档](android/README.zh-CN.md)
+- [Kuro APK 构建指南](android/BUILD_KURO_APK.zh-CN.md)
+- [Kuro 构建补丁](android/patches/kuro/README.zh-CN.md)
+- [Kuro HID probe](android/hid-probe/README.zh-CN.md)
+- [在 Android 上实现 Joy-Con 真实震动](android/docs/RUMBLE_JOYCON_ANDROID.zh-CN.md)
+- [F0 测试台](android/docs/F0_BANCO_DE_PRUEBAS.zh-CN.md)
+- [F0 fixtures](tests/fixtures/README.zh-CN.md)
+
 ## 致谢与许可
 
 Kuro 根据 **GPL-3.0** 许可证分发，并保留 Eden/yuzu 及使模拟器成为可能的各种开源项目的许可证和致谢信息。

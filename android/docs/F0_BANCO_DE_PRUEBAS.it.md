@@ -8,7 +8,6 @@ Risultato atteso alla fine:
 
 - `tests/fixtures/Cpp-Snake-NX.nro` e `tests/fixtures/hello-world.nro` compilati.
 - `tests/fixtures/EXPECTED.txt` con hash, versioni e data.
-- Tre screenshot in `android/docs/capturas-f0/`.
 - I `.nro` fuori dall'APK e fuori dal commit.
 
 ## 1. Installare devkitPro
@@ -89,7 +88,7 @@ libnx=<output di pacman -Q libnx>
 
 Gli hash sono di questo toolchain. Se cambia la versione di devkitA64 o di libnx, il `.nro` può cambiare: si ricompila e si aggiorna `EXPECTED.txt` con la versione nuova.
 
-## 5. Screenshot di riferimento in Eden
+## 5. Verificare i fixture in Eden
 
 Eden è già installato: `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`, versione v0.2.1, firmware 22.1.0.
 
@@ -97,15 +96,6 @@ Eden è già installato: `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`
 2. `File` → `Add New Game Directory...` e scegliere `G:\Proyectos AI\switchjs-emulator-&-os\tests\fixtures`.
 3. Eseguire `hello-world.nro`. Deve mostrare il testo nella console e uscire con Plus.
 4. Eseguire `Cpp-Snake-NX.nro`. Deve mostrare il tabellone con `#`, il serpente `O` e la frutta `F`. Muoversi con il D-pad. Perdere apposta per vedere `Game over!`.
-5. Salvare gli screenshot con `Win+Shift+S` in `android/docs/capturas-f0/`, come PNG:
-
-   | File | Cosa deve vedersi |
-   | --- | --- |
-   | `hello-world.png` | il testo della console, senza schifezze né colori invertiti |
-   | `snake-01-tablero.png` | tabellone 80x45 con bordo di `#`, serpente verde e frutta |
-   | `snake-02-game-over.png` | `Game over!`, il punteggio e la riga Plus/Minus |
-
-I tre screenshot si committano: sono il riferimento con cui confrontiamo il nucleo.
 
 ## 6. Tenere i .nro fuori dall'APK e dal commit
 
@@ -139,11 +129,10 @@ Per l'APK: i fixture sono in `tests/fixtures`, fuori da `android/`. Gradle impac
 - [ ] `pacman -Q libnx` risponde con una versione.
 - [ ] I due `.nro` esistono in `tests/fixtures/`.
 - [ ] `EXPECTED.txt` ha i due hash e le versioni.
-- [ ] I tre screenshot sono in `android/docs/capturas-f0/`.
 - [ ] `git status` non mostra `.nro`.
 - [ ] `unzip -l` dell'APK non mostra `.nro`.
 
-Si committano: `EXPECTED.txt`, i tre screenshot e questo documento. I `.nro` restano sul PC.
+Si committano: `EXPECTED.txt` e questo documento. I `.nro` restano sul PC.
 
 ## 8. Se qualcosa non funziona
 

@@ -8,7 +8,6 @@ Resultado esperado al final:
 
 - `tests/fixtures/Cpp-Snake-NX.nro` y `tests/fixtures/hello-world.nro` compilados.
 - `tests/fixtures/EXPECTED.txt` con hashes, versiones y fecha.
-- Tres capturas en `android/docs/capturas-f0/`.
 - Los `.nro` fuera del APK y fuera del commit.
 
 ## 1. Instalar devkitPro
@@ -95,7 +94,7 @@ libnx=<salida de pacman -Q libnx>
 Los hashes son de este toolchain. Si cambia la versión de devkitA64 o de libnx, el `.nro` puede
 cambiar: se vuelve a compilar y se actualiza `EXPECTED.txt` con la versión nueva.
 
-## 5. Capturas de referencia en Eden
+## 5. Comprobar los fixtures en Eden
 
 Eden ya está instalado: `E:\NS\Eden-Windows-v0.2.1-amd64-gcc-standard\eden.exe`, versión v0.2.1,
 firmware 22.1.0.
@@ -106,15 +105,6 @@ firmware 22.1.0.
 3. Ejecutar `hello-world.nro`. Debe mostrar el texto en la consola y salir con Plus.
 4. Ejecutar `Cpp-Snake-NX.nro`. Debe mostrar el tablero con `#`, la serpiente `O` y la fruta `F`.
    Mover con el D-pad. Perder a propósito para ver `Game over!`.
-5. Guardar las capturas con `Win+Shift+S` en `android/docs/capturas-f0/`, como PNG:
-
-   | Archivo | Qué tiene que verse |
-   | --- | --- |
-   | `hello-world.png` | el texto de la consola, sin basura ni colores invertidos |
-   | `snake-01-tablero.png` | tablero 80x45 con marco de `#`, serpiente verde y fruta |
-   | `snake-02-game-over.png` | `Game over!`, el puntaje y la línea de Plus/Minus |
-
-Las tres capturas se commitean: son la referencia contra la que comparamos el núcleo.
 
 ## 6. Mantener los .nro fuera del APK y del commit
 
@@ -150,11 +140,10 @@ Para el APK: las fixtures están en `tests/fixtures`, fuera de `android/`. Gradl
 - [ ] `pacman -Q libnx` responde con una versión.
 - [ ] Los dos `.nro` existen en `tests/fixtures/`.
 - [ ] `EXPECTED.txt` tiene los dos hashes y las versiones.
-- [ ] Las tres capturas están en `android/docs/capturas-f0/`.
 - [ ] `git status` no muestra `.nro`.
 - [ ] `unzip -l` del APK no muestra `.nro`.
 
-Se commitean: `EXPECTED.txt`, las tres capturas y este documento. Los `.nro` quedan en la PC.
+Se commitean: `EXPECTED.txt` y este documento. Los `.nro` quedan en la PC.
 
 ## 8. Si algo falla
 
