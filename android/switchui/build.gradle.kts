@@ -33,6 +33,16 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    buildTypes {
+        getByName("release") {
+            matchingFallbacks += listOf("release")
+        }
+        create("relWithDebInfo") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+        }
+    }
 }
 
 dependencies {
