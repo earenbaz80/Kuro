@@ -16,6 +16,11 @@
 #   - sdl3_sink.cpp, vk_pipeline_cache.cpp, vulkan_device.cpp, android_settings.h, texture cache
 #     files: AAudio output, Vulkan pipeline cache memory/loading, Android texture memory limits.
 #   - build.gradle.kts: native Debug builds use -O2 instead of -O0.
+#   - 0009-kuro-app.patch: full Kuro Android app changes on top of Eden bdfc5a1,
+#     including Home Menu, Compose settings, profiles, gallery, onboarding,
+#     controllers, translations, overlays and app performance fixes.
+#
+# The patches are built for Eden commit bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6.
 #
 # Usage: android/scripts/patch-kuro.sh [ruta-de-eden]
 set -euo pipefail
