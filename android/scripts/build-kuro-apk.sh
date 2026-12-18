@@ -57,11 +57,14 @@ if [ -z "${ANDROID_HOME:-}" ]; then
     done
 fi
 
-# glslang: explicit folder, then the copy this guide makes in tools/glslang, then the PATH.
+# glslang: explicit folder, then the copy this guide makes in tools/glslang, then the
+# Android SDK emulator copy, then the PATH.
 if [ -n "${GLSLANG_DIR:-}" ]; then
     PATH="${GLSLANG_DIR}:${PATH}"
-elif [ -x "${ROOT}/tools/glslang/bin/glslangValidator" ]; then
+elif [ -x "${ROOT}/tools/glslang/bin/glslangValidator" ] || [ -x "${ROOT}/tools/glslang/bin/glslangValidator.exe" ]; then
     PATH="${ROOT}/tools/glslang/bin:${PATH}"
+elif [ -n "${ANDROID_HOME:-}" ] && { [ -x "${ANDROID_HOME}/emulator/lib64/vulkan/glslangValidator" ] || [ -x "${ANDROID_HOME}/emulator/lib64/vulkan/glslangValidator.exe" ]; }; then
+    PATH="${ANDROID_HOME}/emulator/lib64/vulkan:${PATH}"
 fi
 if ! command -v glslangValidator >/dev/null 2>&1; then
     echo "No encuentro glslangValidator. Mirá android/BUILD_KURO_APK.md, paso 4." >&2
@@ -107,9 +110,15 @@ printf 'sdk.dir=%s\n' "$(to_host_path "${ANDROID_HOME}")" > local.properties
 # app-mainline-debug.apk after the module; this copy does not change that.
 APK_DIR="${EDEN}/src/android/app/build/outputs/apk/mainline/debug"
 APK="$(find "${APK_DIR}" -maxdepth 1 -name 'app-mainline-debug.apk' -print -quit 2>/dev/null || true)"
+APK_ENTRIES=""
 if [ -n "${APK}" ]; then
-    cp -f "${APK}" "${APK_DIR}/Kuro.apk"
+    APK_ENTRIES="$(unzip -Z1 "${APK}")"
 fi
+if [ -z "${APK}" ] || [[ "${APK_ENTRIES}" != *"lib/arm64-v8a/libyuzu-android.so"* ]]; then
+    echo "El APK no contiene lib/arm64-v8a/libyuzu-android.so. No lo instales." >&2
+    exit 1
+fi
+cp -f "${APK}" "${APK_DIR}/Kuro.apk"
 
 echo
 echo "APK:"

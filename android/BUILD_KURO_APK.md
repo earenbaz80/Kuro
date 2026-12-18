@@ -140,6 +140,24 @@ El APK queda en:
 vendor/eden/src/android/app/build/outputs/apk/mainline/debug/app-mainline-debug.apk
 ```
 
+### Build rápido reutilizando las librerías nativas
+
+Si ya compilaste C++ al menos una vez y solo cambiaste Kotlin, Compose o recursos, podés usar:
+
+```bash
+android/scripts/build-kuro-apk-fast.sh
+```
+
+Este script no recompila C++. Copia las librerías de
+`vendor/eden/src/android/app/build/intermediates/cmake/mainlineDebug/obj/arm64-v8a/` al APK y
+verifica que `libyuzu-android.so` esté incluida antes de terminar. Si esa carpeta no existe, corta y
+pide correr `build-kuro-apk.sh`.
+
+No uses `-x buildCMakeDebug` a mano con `assembleMainlineDebug`: Gradle deja un APK sin
+`libyuzu-android.so` que crashea al abrir. Si lo hacés, recién después hay que copiar las
+librerías, correr `stripMainlineDebugDebugSymbols` y `packageMainlineDebug`; el script rápido ya
+hace todo eso y valida el resultado.
+
 Al lado queda una copia con el nombre de la app, `Kuro.apk`. Es el mismo archivo: Gradle lo
 nombra por el módulo y el script lo copia al final. Si compilás a mano, la copia no sale;
 hacela vos con `cp app-mainline-debug.apk Kuro.apk`.

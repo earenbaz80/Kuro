@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,12 +62,12 @@ internal fun SettingActionRow(
                 feedback.click()
                 onClick()
             }
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(9.dp))
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
                 .background(iconTint.copy(alpha = 0.14f * alpha)),
             contentAlignment = Alignment.Center
         ) {
@@ -74,32 +75,32 @@ internal fun SettingActionRow(
                 actionIcon(action.id, category),
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(21.dp)
             )
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = action.title,
                 color = palette.textPrimary.copy(alpha = alpha),
                 fontWeight = FontWeight.Bold,
-                fontSize = 13.sp
+                fontSize = 15.sp
             )
             if (action.description.isNotBlank()) {
                 Text(
                     text = action.description,
                     color = palette.textSecondary.copy(alpha = alpha),
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 1.dp)
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
             if (!action.detail.isNullOrBlank()) {
                 Text(
                     text = action.detail,
                     color = palette.selectionCyan.copy(alpha = alpha),
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -109,7 +110,7 @@ internal fun SettingActionRow(
             Icons.Default.ChevronRight,
             contentDescription = null,
             tint = palette.textSecondary.copy(alpha = alpha),
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(22.dp)
         )
     }
 }
@@ -131,16 +132,16 @@ internal fun ChoiceButton(
         ),
         shape = RoundedCornerShape(12.dp),
         contentPadding = if (compact) {
-            PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+            PaddingValues(horizontal = 14.dp, vertical = 8.dp)
         } else {
-            PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            PaddingValues(horizontal = 18.dp, vertical = 10.dp)
         }
     ) {
         Text(
             text = label,
             color = if (selected) Color.Black else palette.textPrimary,
             fontWeight = FontWeight.Bold,
-            fontSize = if (compact) 12.sp else 13.sp
+            fontSize = if (compact) 14.sp else 15.sp
         )
     }
 }
@@ -159,7 +160,7 @@ internal fun SettingLabel(palette: SwitchPalette, text: String) {
         text = text,
         color = palette.textSecondary,
         fontWeight = FontWeight.Bold,
-        fontSize = 11.sp,
+        fontSize = 13.sp,
         modifier = Modifier.padding(top = 4.dp)
     )
 }
@@ -174,14 +175,22 @@ internal fun InfoRow(palette: SwitchPalette, label: String, value: String) {
             .clip(RoundedCornerShape(12.dp))
             .background(palette.surfaceAlt)
             .border(1.dp, palette.border, RoundedCornerShape(12.dp))
-            .padding(horizontal = 14.dp, vertical = 9.dp)
+            .padding(horizontal = 16.dp, vertical = 11.dp)
     ) {
         Text(
             label,
             color = palette.textPrimary,
             fontWeight = FontWeight.Bold,
-            fontSize = 13.sp
+            fontSize = 15.sp
         )
-        Text(value, color = palette.textSecondary, fontSize = 12.sp)
+        Text(
+            value,
+            color = palette.textSecondary,
+            fontSize = 14.sp,
+            textAlign = TextAlign.End,
+            modifier = Modifier
+                .padding(start = 12.dp)
+                .weight(1f)
+        )
     }
 }

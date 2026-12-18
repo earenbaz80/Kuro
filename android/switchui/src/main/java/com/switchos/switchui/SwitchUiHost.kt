@@ -163,30 +163,34 @@ fun SwitchUiHost(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                SwitchUiScreen.SETTINGS -> SwitchSettingsScreen(
-                    themeMode = themeMode,
-                    lang = lang,
-                    followSystemLang = followSystemLang,
-                    onSetFollowSystemLang = onSetFollowSystemLang,
-                    system = system,
-                    onSetTheme = onSetTheme,
-                    onSetLang = onSetLang,
-                    onBack = { screen = SwitchUiScreen.HOME },
-                    onOpenEmulationSettings = onOpenEmulationSettings,
-                    systemActions = systemActions,
-                    settingsGroups = settingsGroups,
-                    onSettingsAction = onSettingsAction,
-                    homeBackgroundMode = homeBackgroundMode,
-                    homeBackgroundVideo = homeBackgroundVideo,
-                    onSetHomeBackgroundMode = onSetHomeBackgroundMode,
-                    onSetHomeBackgroundVideo = onSetHomeBackgroundVideo,
-                    onPickHomeBackgroundImage = onPickHomeBackgroundImage,
-                    coverMode = coverMode,
-                    onSetCoverMode = onSetCoverMode,
-                    barStyle = barStyle,
-                    onSetBarStyle = onSetBarStyle,
-                    modifier = Modifier.fillMaxSize()
-                )
+                SwitchUiScreen.SETTINGS -> CompositionLocalProvider(
+                    LocalDensity provides baseDensity
+                ) {
+                    SwitchSettingsScreen(
+                        themeMode = themeMode,
+                        lang = lang,
+                        followSystemLang = followSystemLang,
+                        onSetFollowSystemLang = onSetFollowSystemLang,
+                        system = system,
+                        onSetTheme = onSetTheme,
+                        onSetLang = onSetLang,
+                        onBack = { screen = SwitchUiScreen.HOME },
+                        onOpenEmulationSettings = onOpenEmulationSettings,
+                        systemActions = systemActions,
+                        settingsGroups = settingsGroups,
+                        onSettingsAction = onSettingsAction,
+                        homeBackgroundMode = homeBackgroundMode,
+                        homeBackgroundVideo = homeBackgroundVideo,
+                        onSetHomeBackgroundMode = onSetHomeBackgroundMode,
+                        onSetHomeBackgroundVideo = onSetHomeBackgroundVideo,
+                        onPickHomeBackgroundImage = onPickHomeBackgroundImage,
+                        coverMode = coverMode,
+                        onSetCoverMode = onSetCoverMode,
+                        barStyle = barStyle,
+                        onSetBarStyle = onSetBarStyle,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
         }

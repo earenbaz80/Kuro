@@ -1,7 +1,8 @@
 # Parches de build para Kuro
 
-Eden no compila en esta máquina sin dos arreglos. Los dos son de configuración de build; ninguno
-toca el código de emulación.
+Eden necesita varios arreglos para compilar y funcionar bien en Android en esta máquina. Los parches
+0001 y 0002 son de build y diagnóstico; 0003, 0004, 0005, 0007 y 0008 tocan rendimiento, nombre de
+perfil, capa nativa y optimización.
 
 ## `0001-build-fixes.patch`
 

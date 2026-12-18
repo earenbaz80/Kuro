@@ -1,36 +1,73 @@
-# SwitchJS Emulator & OS
+# Kuro
 
-Aplicación web con interfaz estilo Nintendo Switch, hecha con React, TypeScript, Vite y Tailwind CSS. Incluye Home, Ajustes, Álbum, eShop/ROMs, mandos y giroscopio, inspector de ROM y varios juegos jugables (plataformas, carreras, puzzle, pelea, aventura y CHIP-8).
+Kuro es un emulador de Nintendo Switch para Android basado en Eden/yuzu, con una interfaz propia inspirada en Nintendo Switch.
 
-El inspector analiza cabeceras y metadatos de archivos NRO/NSP/XCI. No incluye ROMs, claves ni binarios comerciales.
+![Inicio de Kuro](android/docs/capturas-kuro/inicio.png)
+
+## Capturas
+
+| Ajustes | Gráficos |
+| --- | --- |
+| ![Ajustes de Kuro](android/docs/capturas-kuro/ajustes.png) | ![Ajustes de gráficos de Kuro](android/docs/capturas-kuro/graficos.png) |
+
+| Perfil del dispositivo | Gestor de controladores de la GPU |
+| --- | --- |
+| ![Perfil del dispositivo de Kuro](android/docs/capturas-kuro/perfil-dispositivo.png) | ![Gestor de controladores de la GPU de Kuro](android/docs/capturas-kuro/controladores-gpu.png) |
+
+## Características
+
+- Home Menu propio con carrusel de juegos, controles de mando y accesos rápidos.
+- Ajustes en estilo Nintendo Switch: apariencia, idioma, controles, emulación, gráficos, audio y datos.
+- Perfiles de dispositivo para optimizar automáticamente el rendimiento según el teléfono.
+- Gestión de controladores de la GPU, incluido soporte para Turnip en GPU Adreno.
+- Ajustes de gráficos: precisión de la GPU, resolución, filtros de escalado, FSR/SGSR, antialiasing y caché de shaders.
+- Soporte para mandos y Joy-Con, vibración, giroscopio y superposición de entrada.
+- Superposición de rendimiento, efectos de posprocesado, generación de frames y escalado.
+- Galería integrada para ver las capturas guardadas por Kuro.
+- Traducciones en español, alemán, inglés y otros idiomas.
 
 ## Requisitos
 
-- Node.js
-- npm
+- Android 13 o superior.
+- Dispositivo `arm64-v8a`.
+- Tus propios archivos `prod.keys` y firmware de Nintendo Switch. Kuro no incluye claves, firmware ni juegos.
 
-## Uso
+## Instalación
+
+Descarga el APK más reciente desde la sección [Releases](https://github.com/earenbaz80/Kuro/releases/latest) e instálalo en tu teléfono.
+
+## Compilación
+
+Los pasos completos para compilar el APK de Kuro están en [`android/BUILD_KURO_APK.md`](android/BUILD_KURO_APK.md).
+
+Resumen:
 
 ```bash
-npm install      # instalar dependencias
-npm run dev      # servidor de desarrollo con Vite
-npm run build    # compilar la web a dist/ y el servidor a server.js
-npm start        # servir dist/ en localhost (por defecto puerto 3000)
-npm run lint     # comprobar tipos con TypeScript
-npm run clean    # borrar dist/ y server.js
+android/scripts/build-kuro-apk.sh
 ```
 
-El puerto se puede cambiar con `PORT=4000 npm run dev` o `PORT=4000 npm start`. El servidor escucha solo en `127.0.0.1`.
+Si ya compilaste las librerías nativas y solo cambiaste Kotlin, recursos o la interfaz:
 
-## Exportación Android
+```bash
+android/scripts/build-kuro-apk-fast.sh
+```
 
-`GET /api/export-android` devuelve un ZIP con una lista blanca de archivos del proyecto Android (`app/`, `switchui/`, `switchui-demo/` y archivos base de Gradle). Excluye documentación interna, parches, scripts, builds y archivos sensibles.
+El APK queda en `vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk`.
 
 ## Estructura
 
-- `src/`: interfaz y lógica de la app web.
-- `server.ts` y `serverZip.ts`: servidor local y generador del ZIP de Android.
-- `public/`: recursos estáticos.
-- `android/`: app Android nativa (Kotlin + Jetpack Compose + C++17 NDK), biblioteca SwitchUI, demo, parches y scripts de compilación.
-- `tests/fixtures/`: documentación de fixtures locales de prueba.
-- `vendor/eden/`: checkout del emulador Eden en un repositorio separado; no se versiona en este repo.
+- `android/BUILD_KURO_APK.md`: guía de compilación del APK completo.
+- `android/patches/kuro/`: parches de build y rendimiento para Eden.
+- `android/scripts/`: scripts para aplicar los parches y compilar el APK.
+- `android/switchui/`: biblioteca Compose con las pantallas de la interfaz de Kuro.
+- `android/switchui-demo/`: demo de la interfaz con datos de ejemplo.
+- `android/hid-probe/`: herramienta de diagnóstico para mandos HID.
+- `android/docs/capturas-kuro/`: capturas de pantalla de la app.
+- `android/docs/capturas-switchui/`: capturas de la biblioteca `switchui`.
+- `vendor/eden/`: checkout local de Eden, repositorio separado no versionado en este repo.
+
+## Créditos y licencia
+
+Kuro se distribuye bajo la licencia **GPL-3.0**. Conserva las licencias y créditos de Eden/yuzu y de los proyectos de código abierto que hacen posible el emulador.
+
+Consulta [`LICENSE`](LICENSE) para el texto completo de la licencia.

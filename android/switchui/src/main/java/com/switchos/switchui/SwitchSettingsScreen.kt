@@ -53,7 +53,6 @@ import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -152,6 +151,11 @@ fun SwitchSettingsScreen(
         "rain" -> t(lang, "Lluvia", "Rain")
         else -> "Aurora"
     }
+    val backgroundSummary = if (homeBackgroundMode == "video") {
+        "$backgroundLabel · $backgroundVideoLabel"
+    } else {
+        backgroundLabel
+    }
     val langLabel = if (followSystemLang) {
         t(lang, "Sistema", "Follow system")
     } else {
@@ -164,7 +168,7 @@ fun SwitchSettingsScreen(
                 key = "appearance",
                 icon = Icons.Default.Palette,
                 title = t(lang, "Apariencia", "Appearance"),
-                summary = "$themeLabel · $barsLabel · $coversLabel",
+                summary = "$themeLabel · $barsLabel · $coversLabel · $backgroundSummary",
                 accent = palette.selectionCyan
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -234,24 +238,7 @@ fun SwitchSettingsScreen(
                             onClick = { onSetCoverMode("carousel") }
                         )
                     }
-                }
-            }
-        )
-
-        add(
-            SettingsSectionSpec(
-                key = "background",
-                icon = Icons.Default.Wallpaper,
-                title = t(lang, "Fondo del home", "Home background"),
-                summary = if (homeBackgroundMode == "video") {
-                    "$backgroundLabel · $backgroundVideoLabel"
-                } else {
-                    backgroundLabel
-                },
-                accent = Color(0xFFEC4899)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingLabel(palette, t(lang, "Fondo", "Background"))
+                    SettingLabel(palette, t(lang, "Fondo del home", "Home background"))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -324,7 +311,7 @@ fun SwitchSettingsScreen(
                                 t(lang, "Elegir imagen de fondo", "Choose background image"),
                                 color = Color.Black,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp
+                                fontSize = 15.sp
                             )
                         }
                     }
@@ -365,27 +352,6 @@ fun SwitchSettingsScreen(
                 }
             }
         )
-
-        val profiles = settingsGroups.firstOrNull { it.category == "profiles" }
-        if (profiles != null) {
-            add(
-                SettingsSectionSpec(
-                    key = "group_profiles",
-                    icon = Icons.Default.Person,
-                    title = t(lang, "Perfiles", "Profiles"),
-                    summary = profiles.actions.joinToString(" · ") { it.title },
-                    accent = Color(0xFF14B8A6)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        profiles.actions.forEach { action ->
-                            SettingActionRow(palette, action, "profiles") {
-                                onSettingsAction(action.id)
-                            }
-                        }
-                    }
-                }
-            )
-        }
 
         val controls = settingsGroups.firstOrNull { it.category == "controls" }
         if (controls != null) {
@@ -443,6 +409,27 @@ fun SwitchSettingsScreen(
                                     color = Color.Black,
                                     fontWeight = FontWeight.Bold
                                 )
+                            }
+                        }
+                    }
+                }
+            )
+        }
+
+        val extras = settingsGroups.firstOrNull { it.category == "extras" }
+        if (extras != null) {
+            add(
+                SettingsSectionSpec(
+                    key = "group_extras",
+                    icon = Icons.Default.AutoAwesome,
+                    title = t(lang, "Extras", "Extras"),
+                    summary = extras.actions.take(3).joinToString(" · ") { it.title },
+                    accent = Color(0xFFF97316)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        extras.actions.forEach { action ->
+                            SettingActionRow(palette, action, "extras") {
+                                onSettingsAction(action.id)
                             }
                         }
                     }
@@ -523,10 +510,14 @@ fun SwitchSettingsScreen(
             .background(palette.background)
     ) {
         val twoColumns = maxWidth >= 1000.dp
+        val compactWidth = maxWidth < 600.dp
+        val horizontalPadding = if (compactWidth) 14.dp else 24.dp
+        val verticalPadding = if (compactWidth) 10.dp else 18.dp
+        val sectionSpacing = if (compactWidth) 10.dp else 12.dp
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 18.dp)
+                .padding(horizontal = horizontalPadding, vertical = verticalPadding)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -550,7 +541,7 @@ fun SwitchSettingsScreen(
                     t(lang, "Ajustes", "Settings"),
                     color = palette.textPrimary,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp
+                    fontSize = 24.sp
                 )
             }
 
@@ -562,7 +553,7 @@ fun SwitchSettingsScreen(
                         .filter { it.isNotBlank() }
                         .joinToString(" "),
                     color = palette.textSecondary,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp)
                 )
             }
@@ -579,7 +570,7 @@ fun SwitchSettingsScreen(
                 ) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(sectionSpacing)
                     ) {
                         sections.take(split).forEachIndexed { index, section ->
                             SettingsSectionCard(
@@ -592,7 +583,7 @@ fun SwitchSettingsScreen(
                     }
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(sectionSpacing)
                     ) {
                         sections.drop(split).forEach { section ->
                             SettingsSectionCard(palette, section, lang)
@@ -607,7 +598,7 @@ fun SwitchSettingsScreen(
                         .fillMaxWidth()
                         .weight(1f)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(sectionSpacing)
                 ) {
                     sections.forEachIndexed { index, section ->
                         SettingsSectionCard(
@@ -667,12 +658,12 @@ private fun SettingsSectionCard(
                     feedback.click()
                     expanded = !expanded
                 }
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(11.dp))
                     .background(section.accent.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -680,22 +671,22 @@ private fun SettingsSectionCard(
                     section.icon,
                     contentDescription = null,
                     tint = section.accent,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(23.dp)
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     section.title,
                     color = palette.textPrimary,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+                    fontSize = 17.sp
                 )
                 if (section.summary.isNotBlank()) {
                     Text(
                         section.summary,
                         color = palette.textSecondary,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -709,14 +700,14 @@ private fun SettingsSectionCard(
                     t(lang, "Desplegar", "Expand")
                 },
                 tint = palette.textSecondary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(26.dp)
             )
         }
         if (expanded) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 14.dp, end = 14.dp, bottom = 14.dp)
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
             ) {
                 section.content()
             }
