@@ -160,7 +160,7 @@ index 4f6fa67..4430572 100644
  
  fun runGitCommand(command: List<String>): String {
 diff --git a/src/android/app/src/main/AndroidManifest.xml b/src/android/app/src/main/AndroidManifest.xml
-index abdc834..e150e65 100644
+index 3ad3f1c..b91aeb6 100644
 --- a/src/android/app/src/main/AndroidManifest.xml
 +++ b/src/android/app/src/main/AndroidManifest.xml
 @@ -31,6 +31,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
@@ -171,7 +171,17 @@ index abdc834..e150e65 100644
      <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
  
      <application
-@@ -80,6 +81,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
+@@ -38,7 +39,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
+         android:label="${appNameBase}${appNameSuffix}"
+         android:icon="@mipmap/ic_launcher"
+         android:roundIcon="@mipmap/ic_launcher_round"
+-        android:allowBackup="true"
++        android:allowBackup="false"
++        android:requestLegacyExternalStorage="true"
+         android:hasFragileUserData="false"
+         android:supportsRtl="true"
+         android:isGame="true"
+@@ -80,6 +82,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
              android:exported="false"
              android:windowSoftInputMode="adjustResize"/>
  
@@ -196,7 +206,7 @@ index abdc834..e150e65 100644
          <activity
              android:name="org.yuzu.yuzu_emu.features.settings.ui.SettingsSubscreenActivity"
              android:theme="@style/Theme.Yuzu.Main"
-@@ -103,6 +122,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
+@@ -103,6 +123,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
                  <data android:mimeType="application/octet-stream" android:scheme="content"/>
              </intent-filter>
              <intent-filter>
@@ -5860,10 +5870,10 @@ index 0000000..9eba10b
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt
 new file mode 100644
-index 0000000..995bb72
+index 0000000..a7fe26a
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt
-@@ -0,0 +1,1228 @@
+@@ -0,0 +1,1238 @@
 +// SPDX-FileCopyrightText: Copyright 2026 SwitchOS UI authors
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -6173,11 +6183,21 @@ index 0000000..995bb72
 +                val needsSetup = withContext(Dispatchers.IO) { readFirstRunStep() != null }
 +                if (!needsSetup) return@LaunchedEffect
 +                val appContext = context.applicationContext
++                if (StorageAutoFinder.isScopedStorageBlocking(appContext)) {
++                    autoPermissionNeeded = false
++                    autoScanMessage = context.getString(R.string.kuro_setup_auto_unavailable)
++                    return@LaunchedEffect
++                }
 +                if (!StorageAutoFinder.hasAllFilesAccess(appContext)) {
 +                    autoPermissionNeeded = true
 +                    if (!autoPermissionRequested) {
 +                        requestAutoPermission()
 +                    }
++                    return@LaunchedEffect
++                }
++                if (!StorageAutoFinder.canScanRawStorage(appContext)) {
++                    autoPermissionNeeded = false
++                    autoScanMessage = context.getString(R.string.kuro_setup_auto_unavailable)
 +                    return@LaunchedEffect
 +                }
 +                autoPermissionNeeded = false
@@ -6187,8 +6207,8 @@ index 0000000..995bb72
 +                    runCatching { StorageAutoFinder.scan(appContext) }.getOrNull()
 +                }
 +                autoScanning = false
-+                if (scanResult == null) {
-+                    autoScanMessage = context.getString(R.string.kuro_setup_auto_found_none)
++                if (scanResult == null || scanResult.roots.isEmpty()) {
++                    autoScanMessage = context.getString(R.string.kuro_setup_auto_unavailable)
 +                    return@LaunchedEffect
 +                }
 +                val romFoldersAdded = withContext(Dispatchers.IO) {
@@ -187474,7 +187494,7 @@ index 0000000..3b868ca
 +    </integer-array>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-es/strings.xml b/src/android/app/src/main/res/values-es/strings.xml
-index da367df..563e087 100644
+index da367df..f6a01cf 100644
 --- a/src/android/app/src/main/res/values-es/strings.xml
 +++ b/src/android/app/src/main/res/values-es/strings.xml
 @@ -4,8 +4,8 @@
@@ -187607,7 +187627,7 @@ index da367df..563e087 100644
  
      <string name="uninstall_firmware">Desinstalar firmware</string>
      <string name="uninstall_firmware_description">Desinstalar el firmware lo eliminará del dispositivo y puede afectar a la compatibilidad de los juegos.</string>
-@@ -411,9 +424,44 @@
+@@ -411,9 +424,46 @@
      <string name="applets_description">Ejecutar applets del sistema usando el firmware instalado</string>
      <string name="applets_error_firmware">El firmware no está instalado</string>
      <string name="applets_error_applet">Applet no disponible</string>
@@ -187640,6 +187660,8 @@ index da367df..563e087 100644
 +    <string name="kuro_setup_auto_found_firmware">Se encontró firmware. Instalando…</string>
 +    <string name="kuro_setup_auto_found_roms">Carpetas de ROMs encontradas: %1$d.</string>
 +    <string name="kuro_setup_auto_found_none">No se encontraron archivos automáticamente. Usá los botones de abajo.</string>
++    <string name="kuro_setup_auto_unavailable">La búsqueda automática no está disponible en este dispositivo. Usá los botones manuales de abajo.</string>
++    <string name="kuro_auto_search_unavailable">La búsqueda automática no está disponible en este dispositivo. Usá los selectores manuales.</string>
 +    <string name="kuro_choose_keys_title">Elegí prod.keys</string>
 +    <string name="kuro_choose_firmware_title">Elegí firmware</string>
 +    <string name="kuro_auto_search">Buscar archivos automáticamente</string>
@@ -187654,7 +187676,7 @@ index da367df..563e087 100644
      <string name="mii_edit_applet">Editor de Mii</string>
      <string name="mii_edit_applet_description">Ver y editar los Miis con el editor del sistema</string>
      <string name="cabinet_applet">Cabinet</string>
-@@ -428,15 +476,17 @@
+@@ -428,15 +478,17 @@
      <string name="gaia_is_not_real">Gaia no es real</string>
      <string name="copied_to_clipboard">Copiado al portapapeles</string>
      <string name="about_app_description">Un emulador de Switch de código abierto</string>
@@ -187675,7 +187697,7 @@ index da367df..563e087 100644
      <string name="user_data_export_success">Datos de usuario exportados con éxito</string>
      <string name="user_data_import_success">Datos de usuario importados con éxito</string>
      <string name="user_data_export_cancelled">Exportación cancelada</string>
-@@ -521,7 +571,7 @@
+@@ -521,7 +573,7 @@
      <string name="use_optimized_vertex_buffers">Búferes de vértices optimizados</string>
      <string name="use_optimized_vertex_buffers_description">Permite la optimización del enlace del búfer de vértices para un mejor rendimiento. Requiere controladores Mesa 26.0+ Turnip/ controladores QCOM. Fallará con controladores Turnip más antiguos (versión 25.3 o inferior).</string>
  
@@ -187684,7 +187706,7 @@ index da367df..563e087 100644
  
      <string name="fast_gpu_time">Relojes de la GPU</string>
      <string name="skip_cpu_inner_invalidation">Omitir invalidación interna de la CPU</string>
-@@ -562,7 +612,7 @@
+@@ -562,7 +614,7 @@
      <string name="renderer_screen_layout">Orientación</string>
      <string name="renderer_aspect_ratio">Relación de aspecto</string>
      <string name="vertical_alignment">Alineación vertical</string>
@@ -187693,7 +187715,7 @@ index da367df..563e087 100644
      <string name="picture_in_picture_description">Minimizar la ventana cuando esté en segundo plano</string>
  
      <string name="warning_resolution">Escalar la resolución a 2x o más puede causar problemas y ralentizar significativamente su dispositivo.</string>
-@@ -577,7 +627,7 @@
+@@ -577,7 +629,7 @@
      <string name="renderer_api">API</string>
      <string name="renderer_debug">Depuración de gráficos</string>
      <string name="renderer_debug_description">Configura la API gráfica a un modo de depuración lento.</string>
@@ -187702,7 +187724,7 @@ index da367df..563e087 100644
      <string name="patch_old_qcom_drivers_description">Anular la detección automática del formato de textura BCn en las GPU Adreno. Normalmente se detectan automáticamente según la versión de Android (activado en la API 28+). </string>
      <string name="fastmem">Fastmem</string>
  
-@@ -585,7 +635,7 @@
+@@ -585,7 +637,7 @@
      <string name="flush_by_line">Vaciar los registros de depuración por línea</string>
      <string name="flush_by_line_description">Vacía los registros de depuración en cada línea escrita, facilitando la depuración en casos de bloqueos o congelamientos.</string>
      <string name="log_filter">Filtro de registros</string>
@@ -187711,7 +187733,7 @@ index da367df..563e087 100644
  
      <!-- GPU Logging strings -->
      <string name="gpu_logging_header">Registros de la GPU</string>
-@@ -618,9 +668,9 @@
+@@ -618,9 +670,9 @@
      <string name="buttons">Botones</string>
      <string name="button_plus">Más</string>
      <string name="button_minus">Menos</string>
@@ -187723,7 +187745,7 @@ index da367df..563e087 100644
      <string name="dpad">Cruceta</string>
      <string name="up">Arriba</string>
      <string name="down">Abajo</string>
-@@ -651,7 +701,7 @@
+@@ -651,7 +703,7 @@
      <string name="input_mapping_filter">Filtro de asignación de entrada</string>
      <string name="input_mapping_filter_description">Seleccione un dispositivo para filtrar las entradas de asignación</string>
      <string name="auto_map">Asignar automáticamente el mando</string>
@@ -187732,7 +187754,7 @@ index da367df..563e087 100644
      <string name="attempted_auto_map">Intento de asignación automática con %1$s</string>
      <string name="controller_type">Tipo de mando</string>
      <string name="pro_controller">Mando Pro</string>
-@@ -702,7 +752,7 @@
+@@ -702,7 +754,7 @@
      <string name="settings_reset">Reiniciar ajustes</string>
      <string name="close">Cerrar</string>
      <string name="learn_more">Saber más</string>
@@ -187741,7 +187763,7 @@ index da367df..563e087 100644
      <string name="submit">Enviar</string>
      <string name="string_null">Nulo</string>
      <string name="string_import">Importar</string>
-@@ -716,7 +766,7 @@
+@@ -716,7 +768,7 @@
      <string name="edit">Editar</string>
      <string name="import_success">Importado exitosamente</string>
      <string name="export_success">Exportado correctamente</string>
@@ -187750,7 +187772,7 @@ index da367df..563e087 100644
      <string name="global">Global</string>
      <string name="custom">Perzonalizado</string>
      <string name="import_complete">La importación se completó</string>
-@@ -825,7 +875,7 @@
+@@ -825,7 +877,7 @@
      <string name="clear_shader_cache_warning_description">Experimentará más tirones mientras se regenera la caché de los sombreadores</string>
      <string name="cleared_shaders_successfully">Sombreadores limpiados con éxito</string>
      <string name="driver_shader_wipe_dialog_title">Sombreadores limpiados</string>
@@ -187759,7 +187781,7 @@ index da367df..563e087 100644
      <string name="addons_game">Complementos: %1$s</string>
      <string name="save_data">Datos de guardado</string>
      <string name="save_data_description">Gestiona los datos de guardado de este juego</string>
-@@ -863,10 +913,12 @@
+@@ -863,10 +915,12 @@
  
      <!-- ROM loading errors -->
      <string name="loader_error_encrypted">Su ROM está encriptada</string>
@@ -187774,7 +187796,7 @@ index da367df..563e087 100644
      <string name="loader_error_file_not_found">Archivo ROM no existe</string>
  
      <string name="loader_requires_firmware">El juego requiere firmware</string>
-@@ -1037,7 +1089,7 @@
+@@ -1037,7 +1091,7 @@
      <string name="renderer_vsync_immediate">Inmediata (Desactivado)</string>
      <string name="renderer_vsync_mailbox">Mailbox</string>
      <string name="renderer_vsync_fifo">FIFO (Activado)</string>
@@ -187783,7 +187805,7 @@ index da367df..563e087 100644
  
      <!-- Anti-Aliasing -->
      <string name="anti_aliasing_none">Ninguno</string>
-@@ -1051,6 +1103,7 @@
+@@ -1051,6 +1105,7 @@
      <string name="screen_layout_reverse_portrait">Retrato inverso</string>
  
      <string name="ratio_stretch">Ajustar a la ventana</string>
@@ -187791,7 +187813,7 @@ index da367df..563e087 100644
  
      <!-- CPU Accuracy -->
      <string name="cpu_accuracy_accurate">Preciso</string>
-@@ -1084,7 +1137,7 @@
+@@ -1084,7 +1139,7 @@
      <string name="gamepad_d_pad">Cruceta</string>
      <string name="gamepad_left_stick">Palanca izquierda</string>
      <string name="gamepad_right_stick">Palanca derecha</string>
@@ -187800,7 +187822,7 @@ index da367df..563e087 100644
      <string name="gamepad_screenshot">Captura de pantalla</string>
  
      <!-- Disk shader cache -->
-@@ -1095,6 +1148,9 @@
+@@ -1095,6 +1150,9 @@
      <string name="theme_default">Predeterminado</string>
      <string name="theme_material_you">Material You</string>
      <string name="app_settings">Configuración de la aplicación</string>
@@ -187810,7 +187832,7 @@ index da367df..563e087 100644
      <string name="theme_and_color">Tema y color</string>
      <string name="fullscreen_mode">Modo pantalla completa</string>
      <string name="fullscreen_mode_description">Ocultar las barras del sistema de Android. Desliza la pantalla desde una esquina para mostrarlas temporalmente.</string>
-@@ -1121,7 +1177,7 @@
+@@ -1121,7 +1179,7 @@
      <string name="app_language_system">Igual al del sistema</string>
      <!-- Static Themes -->
      <string name="static_theme_color">Color del tema</string>
@@ -187819,7 +187841,7 @@ index da367df..563e087 100644
      <string name="violet">Violeta</string>
      <string name="blue">Azul</string>
      <string name="cyan">Cian</string>
-@@ -1133,7 +1189,7 @@
+@@ -1133,7 +1191,7 @@
      <string name="gray">Gris</string>
  
      <!-- Picture-In-Picture -->
@@ -187828,7 +187850,7 @@ index da367df..563e087 100644
      <string name="play">Jugar</string>
      <string name="mute">Silenciar</string>
      <string name="unmute">Desilenciar</string>
-@@ -1144,7 +1200,7 @@
+@@ -1144,7 +1202,7 @@
      <string name="bottom">Abajo</string>
  
      <!-- Applet Modes -->
@@ -187837,7 +187859,7 @@ index da367df..563e087 100644
      <string name="applets_menu_description">Cambiar la interfaz y ajustes del applet</string>
  
      <string name="applet_hle">Frontend personalizado</string>
-@@ -1194,4 +1250,249 @@
+@@ -1194,4 +1252,249 @@
      <string name="add_folders">Añadir carpeta</string>
      <string name="percent">%1$d%%</string>
  
@@ -195907,7 +195929,7 @@ index faa6ff9..05d4008 100644
 -<?xml version='1.0' encoding='utf-8'?><resources><color name='ic_launcher_background'>#0a1628</color></resources>
 +<?xml version='1.0' encoding='utf-8'?><resources><color name='ic_launcher_background'>#ffffff</color></resources>
 diff --git a/src/android/app/src/main/res/values/strings.xml b/src/android/app/src/main/res/values/strings.xml
-index 9a2aeb0..93532b7 100644
+index 9a2aeb0..8ece319 100644
 --- a/src/android/app/src/main/res/values/strings.xml
 +++ b/src/android/app/src/main/res/values/strings.xml
 @@ -2,16 +2,16 @@
@@ -196082,7 +196104,7 @@ index 9a2aeb0..93532b7 100644
  
      <string name="uninstall_firmware">Uninstall firmware</string>
      <string name="uninstall_firmware_description">Uninstalling the firmware will remove it from the device and may affect game compatibility.</string>
-@@ -516,9 +529,44 @@
+@@ -516,9 +529,46 @@
      <string name="applets_description">Launch system applets using installed firmware</string>
      <string name="applets_error_firmware">Firmware not installed</string>
      <string name="applets_error_applet">Applet not available</string>
@@ -196115,6 +196137,8 @@ index 9a2aeb0..93532b7 100644
 +    <string name="kuro_setup_auto_found_firmware">Found firmware. Installing…</string>
 +    <string name="kuro_setup_auto_found_roms">Found ROM folders: %1$d.</string>
 +    <string name="kuro_setup_auto_found_none">No files found automatically. Use the buttons below.</string>
++    <string name="kuro_setup_auto_unavailable">Automatic search is not available on this device. Use the manual buttons below.</string>
++    <string name="kuro_auto_search_unavailable">Automatic search is not available on this device. Use the manual selectors.</string>
 +    <string name="kuro_choose_keys_title">Choose prod.keys</string>
 +    <string name="kuro_choose_firmware_title">Choose firmware</string>
 +    <string name="kuro_auto_search">Search files automatically</string>
@@ -196129,7 +196153,7 @@ index 9a2aeb0..93532b7 100644
      <string name="mii_edit_applet">Mii edit</string>
      <string name="mii_edit_applet_description">View and edit Miis with the system editor</string>
      <string name="cabinet_applet">Cabinet</string>
-@@ -533,25 +581,29 @@
+@@ -533,25 +583,29 @@
      <string name="gaia_is_not_real">Gaia isn\'t real</string>
      <string name="copied_to_clipboard">Copied to clipboard</string>
      <string name="about_app_description">An open-source Switch emulator</string>
@@ -196167,7 +196191,7 @@ index 9a2aeb0..93532b7 100644
  
      <!-- General settings strings -->
      <string name="frame_limit_enable">Limit speed</string>
-@@ -704,7 +756,7 @@
+@@ -704,7 +758,7 @@
      <string name="extended_logging">Enable extended logging</string>
      <string name="extended_logging_description">Increases the maximum log file size from 100 MiB to 1 GiB.</string>
      <string name="log_filter">Log filter</string>
@@ -196176,7 +196200,7 @@ index 9a2aeb0..93532b7 100644
  
      <!-- GPU Logging strings -->
      <string name="gpu_logging_header">GPU Logging</string>
-@@ -779,7 +831,7 @@
+@@ -779,7 +833,7 @@
      <string name="input_mapping_filter">Input mapping filter</string>
      <string name="input_mapping_filter_description">Select a device to filter mapping inputs</string>
      <string name="auto_map">Auto-map a controller</string>
@@ -196185,7 +196209,7 @@ index 9a2aeb0..93532b7 100644
      <string name="attempted_auto_map">Attempted auto-map with %1$s</string>
      <string name="controller_type">Controller type</string>
      <string name="pro_controller">Pro Controller</string>
-@@ -961,7 +1013,7 @@
+@@ -961,7 +1015,7 @@
      <string name="clear_shader_cache_warning_description">You will experience more stuttering as the shader cache regenerates</string>
      <string name="cleared_shaders_successfully">Cleared shaders successfully</string>
      <string name="driver_shader_wipe_dialog_title">Shaders Cleared</string>
@@ -196194,7 +196218,7 @@ index 9a2aeb0..93532b7 100644
      <string name="addons_game">Addons: %1$s</string>
      <string name="save_data">Save data</string>
      <string name="save_data_description">Manage save data specific to this game</string>
-@@ -999,10 +1051,12 @@
+@@ -999,10 +1053,12 @@
  
      <!-- ROM loading errors -->
      <string name="loader_error_encrypted">Your ROM is encrypted</string>
@@ -196209,7 +196233,7 @@ index 9a2aeb0..93532b7 100644
      <string name="loader_error_file_not_found">ROM file does not exist</string>
  
      <string name="loader_requires_firmware">Game Requires Firmware</string>
-@@ -1255,6 +1309,7 @@
+@@ -1255,6 +1311,7 @@
      <string name="ratio_force_twenty_one_nine" translatable="false">21:9</string>
      <string name="ratio_force_sixteen_ten" translatable="false">16:10</string>
      <string name="ratio_stretch">Stretch to window</string>
@@ -196217,7 +196241,7 @@ index 9a2aeb0..93532b7 100644
  
      <!-- CPU Backend -->
      <string name="cpu_backend_dynarmic" translatable="false">Dynarmic (JIT)</string>
-@@ -1303,6 +1358,9 @@
+@@ -1303,6 +1360,9 @@
      <string name="theme_default">Default</string>
      <string name="theme_material_you">Material You</string>
      <string name="app_settings">App Settings</string>
@@ -196227,7 +196251,7 @@ index 9a2aeb0..93532b7 100644
      <string name="theme_and_color">Theme And Color</string>
      <string name="fullscreen_mode">Fullscreen mode</string>
      <string name="fullscreen_mode_description">Hide Android system bars across app screens. Swipe from an edge to reveal them temporarily.</string>
-@@ -1365,7 +1423,7 @@
+@@ -1365,7 +1425,7 @@
  
      <!-- Static Themes -->
      <string name="static_theme_color">Theme Color</string>
@@ -196236,7 +196260,7 @@ index 9a2aeb0..93532b7 100644
      <string name="violet">Violet</string>
      <string name="blue">Blue</string>
      <string name="cyan">Cyan</string>
-@@ -1475,7 +1533,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+@@ -1475,7 +1535,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
      </string>
      <string name="license_dynarmic" translatable="false">Dynarmic</string>
      <string name="license_dynarmic_description" translatable="false">An ARM dynamic recompiler</string>
@@ -196245,7 +196269,7 @@ index 9a2aeb0..93532b7 100644
      <string name="license_dynarmic_copyright" translatable="false">Copyright © 2017 merryhime</string>
      <string name="license_dynarmic_text" translatable="false">
  Permission to use, copy, modify, and/or distribute this software for
-@@ -1942,4 +2000,66 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+@@ -1942,4 +2002,66 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
      <string name="add_folders">Add Folder</string>
      <string name="percent">%1$d%%</string>
  
@@ -197774,7 +197798,7 @@ index cb2da8a..9b155f5 100644
              }
          }
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
-index 6510c06..662593c 100644
+index 6510c06..fa93ee0 100644
 --- a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
 @@ -3,6 +3,10 @@
@@ -197858,15 +197882,28 @@ index 6510c06..662593c 100644
              )
          )
  
-@@ -187,40 +210,194 @@ class InstallableFragment : Fragment() {
+@@ -187,40 +210,219 @@ class InstallableFragment : Fragment() {
              windowInsets
          }
  
++    private fun showAutoSearchUnavailable() {
++        if (!isAdded) return
++        Toast.makeText(
++            requireContext(),
++            R.string.kuro_auto_search_unavailable,
++            Toast.LENGTH_LONG
++        ).show()
++    }
++
 +    private val autoSearchPermissionLauncher =
 +        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
 +            if (!isAdded) return@registerForActivityResult
 +            if (StorageAutoFinder.hasAllFilesAccess(requireContext())) {
-+                startAutoSearch()
++                if (StorageAutoFinder.canScanRawStorage(requireContext())) {
++                    startAutoSearch()
++                } else {
++                    showAutoSearchUnavailable()
++                }
 +            } else {
 +                Toast.makeText(
 +                    requireContext(),
@@ -197880,7 +197917,11 @@ index 6510c06..662593c 100644
 +        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
 +            if (!isAdded) return@registerForActivityResult
 +            if (granted) {
-+                startAutoSearch()
++                if (StorageAutoFinder.canScanRawStorage(requireContext())) {
++                    startAutoSearch()
++                } else {
++                    showAutoSearchUnavailable()
++                }
 +            } else {
 +                Toast.makeText(
 +                    requireContext(),
@@ -197892,8 +197933,16 @@ index 6510c06..662593c 100644
 +
 +    private fun requestAutoSearch() {
 +        val ctx = requireContext()
++        if (StorageAutoFinder.isScopedStorageBlocking(ctx)) {
++            showAutoSearchUnavailable()
++            return
++        }
 +        if (StorageAutoFinder.hasAllFilesAccess(ctx)) {
-+            startAutoSearch()
++            if (StorageAutoFinder.canScanRawStorage(ctx)) {
++                startAutoSearch()
++            } else {
++                showAutoSearchUnavailable()
++            }
 +            return
 +        }
 +        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -197916,6 +197965,10 @@ index 6510c06..662593c 100644
 +    private fun startAutoSearch() {
 +        if (!isAdded) return
 +        val ctx = requireContext()
++        if (!StorageAutoFinder.canScanRawStorage(ctx)) {
++            showAutoSearchUnavailable()
++            return
++        }
 +        Toast.makeText(ctx, R.string.kuro_auto_search_running, Toast.LENGTH_SHORT).show()
 +        viewLifecycleOwner.lifecycleScope.launch {
 +            val appContext = ctx.applicationContext
@@ -197923,12 +197976,8 @@ index 6510c06..662593c 100644
 +                runCatching { StorageAutoFinder.scan(appContext) }.getOrNull()
 +            }
 +            if (!isAdded) return@launch
-+            if (scanResult == null) {
-+                Toast.makeText(
-+                    requireContext(),
-+                    R.string.kuro_auto_search_nothing_found,
-+                    Toast.LENGTH_LONG
-+                ).show()
++            if (scanResult == null || scanResult.roots.isEmpty()) {
++                showAutoSearchUnavailable()
 +                return@launch
 +            }
 +            val romFoldersAdded = withContext(Dispatchers.IO) {
@@ -198064,10 +198113,10 @@ index 6510c06..662593c 100644
          }
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFinder.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFinder.kt
 new file mode 100644
-index 0000000..eb52306
+index 0000000..cc997c6
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFinder.kt
-@@ -0,0 +1,378 @@
+@@ -0,0 +1,405 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -198122,6 +198171,29 @@ index 0000000..eb52306
 +        }
 +    }
 +
++    fun isScopedStorageBlocking(context: Context): Boolean {
++        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
++            return false
++        }
++        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.Q) {
++            return false
++        }
++        return !Environment.isExternalStorageLegacy()
++    }
++
++    fun canScanRawStorage(context: Context): Boolean {
++        if (!hasAllFilesAccess(context) || isScopedStorageBlocking(context)) {
++            return false
++        }
++        val roots = storageRoots(context)
++        if (roots.isEmpty()) {
++            return false
++        }
++        return roots.any { root ->
++            runCatching { root.listFiles() }.getOrNull() != null
++        }
++    }
++
 +    fun allFilesPermissionIntent(context: Context): Intent {
 +        val appIntent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
 +            data = Uri.parse("package:${context.packageName}")
@@ -198159,6 +198231,10 @@ index 0000000..eb52306
 +    }
 +
 +    fun scan(context: Context): ScanResult {
++        if (!canScanRawStorage(context)) {
++            Log.info("[StorageAutoFinder] Raw storage scan is not available")
++            return ScanResult()
++        }
 +        val roots = storageRoots(context)
 +        val keysCandidates = mutableListOf<File>()
 +        val zipCandidates = mutableListOf<File>()
