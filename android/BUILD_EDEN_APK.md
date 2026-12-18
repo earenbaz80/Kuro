@@ -1,0 +1,233 @@
+# Compilar el APK de Eden desde cero
+
+Pasos completos para armar el APK de Eden con nuestra Home Menu en otra máquina. Sirve para Windows,
+Linux y macOS. Los comandos van en bash.
+
+## 1. Requisitos
+
+| Cosa | Versión | Nota |
+| --- | --- | --- |
+| JDK | 21 | El Gradle de Eden rechaza Java 25 y 26. Corta con la versión como mensaje. |
+| Android SDK | `platforms;android-36` | Es el `compileSdk` del proyecto. |
+| Android build-tools | `36.0.0` | |
+| NDK | `30.0.16248370` | Es el que pide `app/build.gradle.kts`. |
+| CMake | `3.31.6` | Lo pide `app/build.gradle.kts`. |
+| glslangValidator | cualquiera reciente | Ver el paso 4. |
+| Disco | unos 20 GB | El clon, las dependencias y el build nativo pesan. |
+
+Instalación de los paquetes del SDK. `sdkmanager` está en `cmdline-tools/latest/bin` del SDK:
+
+```bash
+sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" \
+    "ndk;30.0.16248370" "cmake;3.31.6"
+sdkmanager --licenses    # una sola vez; aceptá todas
+```
+
+JDK 21 con Temurin. Bajá el zip de tu sistema desde Adoptium y descomprimilo en `vendor/jdk21`:
+
+```bash
+# Windows
+curl -sSL -o jdk21.zip "https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jdk/hotspot/normal/eclipse"
+# Linux
+curl -sSL -o jdk21.zip "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse"
+# macOS (Apple Silicon)
+curl -sSL -o jdk21.zip "https://api.adoptium.net/v3/binary/latest/21/ga/mac/aarch64/jdk/hotspot/normal/eclipse"
+
+mkdir -p vendor/jdk21 && unzip -q jdk21.zip -d vendor/jdk21
+```
+
+Queda en `vendor/jdk21/jdk-21.../`. El `.gitignore` ya lo excluye.
+
+## 2. Clonar Eden
+
+```bash
+git clone --depth 1 https://git.eden-emu.dev/eden-emu/eden.git vendor/eden
+```
+
+La carpeta `vendor/` está en el `.gitignore` del proyecto: es otro repositorio y no se mezcla con el
+nuestro.
+
+## 3. Aplicar los parches
+
+```bash
+android/scripts/patch-eden.sh
+```
+
+El script aplica `android/patches/eden/0001-build-fixes.patch` y salta lo que ya está aplicado. El
+parche arregla dos cosas del build, no del emulador:
+
+- Protege cuatro líneas de opciones de Boost con `if (TARGET ...)`.
+- Cambia un `RENAME` de carpeta por una copia en `CMakeModules/CPMUtil.cmake`. En Windows ese
+  renombrado falla con `Access is denied` y el paquete queda vacío.
+
+Si el parche no entra, el script corta sin dejar el checkout a medias. Eso pasa cuando Eden cambió:
+hay que rehacer el parche sobre el Eden nuevo.
+
+## 4. Instalar glslang
+
+CMake compila los shaders de Vulkan con `glslangValidator`, y lo busca en el `PATH`. Hay dos caminos:
+
+**A. Vulkan SDK.** Instalalo desde LunarG. Trae `glslangValidator` y lo deja en el `PATH`.
+
+**B. Solo los binarios.** Bajá la release 16.7.0 de Khronos y descomprimila en `tools/glslang`, desde la
+raíz del proyecto. El script de build busca ahí si no está en el `PATH`.
+
+```bash
+mkdir -p tools/glslang && cd tools/glslang
+curl -sSL -o glslang.zip \
+  "https://github.com/KhronosGroup/glslang/releases/download/16.7.0/glslang-16.7.0-windows-x86_64-release.zip"
+unzip -q glslang.zip
+cp bin/glslang.exe bin/glslangValidator.exe
+```
+
+La release trae el programa como `glslang` (o `glslang.exe`). Eden lo llama `glslangValidator`, por eso
+la copia. En Linux o macOS bajá `...-linux-x86_64-release.zip` o `...-macos-universal-release.zip` y
+hacé la misma copia sin el `.exe`.
+
+## 5. Opción de CMake obligatoria
+
+El paquete de capas de validación de Vulkan no se descarga bien y CMake corta al copiarlo. Se saltea
+con esta opción, que va como argumento de Gradle:
+
+```
+-DYUZU_DOWNLOAD_ANDROID_VVL=OFF
+```
+
+Se pasa así: `-PYUZU_ANDROID_ARGS=-DYUZU_DOWNLOAD_ANDROID_VVL=OFF`.
+
+Las capas son solo una ayuda para depurar. Apagarlas no cambia el emulador.
+
+## 6. Compilar
+
+Todo junto:
+
+```bash
+android/scripts/build-eden-apk.sh
+```
+
+El script clona Eden si falta, aplica los parches, escribe `local.properties` con la ruta del SDK,
+busca glslang, el JDK 21 y el SDK, y compila. Acepta `EDEN_DIR`, `GLSLANG_DIR`, `JAVA_HOME` y
+`ANDROID_HOME` si las rutas no son las habituales.
+
+A mano es así:
+
+```bash
+cd vendor/eden/src/android          # cuatro niveles debajo de la raíz
+export PATH="$(pwd)/../../../../tools/glslang/bin:$PATH"
+export JAVA_HOME=$(echo "$(pwd)/../../../../vendor/jdk21/jdk-"*)
+export ANDROID_HOME="$HOME/Android/Sdk"
+printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+./gradlew :app:assembleMainlineDebug --no-daemon \
+    "-PYUZU_ANDROID_ARGS=-DYUZU_DOWNLOAD_ANDROID_VVL=OFF"
+```
+
+En Windows, si `ANDROID_HOME` está como ruta de Git Bash (`/c/...`), pasala con `cygpath -m` al
+escribir `local.properties`. Gradle no entiende esa forma.
+
+Usá `assembleMainlineDebug` y no `assembleDebug`. `assembleDebug` arma los cuatro sabores de
+Eden, y uno es `chromeOS`, que es x86_64. Ese sabor falla al enlazar la librería `core` y corta todo
+el build.
+
+El parche `0008-debug-native-optimization.patch` hace que el build Debug compile C++ con `-O2`.
+Sin ese parche el APK Debug queda muy lento y Zelda se cierra a los ~60 s. La primera compilación
+con `-O2` recompila todos los archivos C++ y tarda unos 20 minutos.
+
+Compila unos 3000 archivos C++. La primera vez tarda entre 40 y 90 minutos según la máquina.
+
+El APK queda en:
+
+```
+vendor/eden/src/android/app/build/outputs/apk/mainline/debug/app-mainline-debug.apk
+```
+
+Al lado queda una copia con el nombre de la app, `Kuro.apk`. Es el mismo archivo: Gradle lo
+nombra por el módulo y el script lo copia al final. Si compilás a mano, la copia no sale;
+hacela vos con `cp app-mainline-debug.apk Kuro.apk`.
+
+Rutas de los dos archivos, desde la raíz del proyecto:
+
+```
+vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk
+vendor/eden/src/android/app/build/outputs/apk/mainline/debug/app-mainline-debug.apk
+```
+
+## 7. Instalar
+
+```bash
+adb install -r vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk
+```
+
+`adb` es el de `platform-tools` del SDK. Si no está en el `PATH`, usá su ruta completa.
+
+El APK es solo `arm64-v8a` y pide Android 13 o más (`minSdk 33` del flavor `mainline`). No incluye
+firmware ni claves.
+
+**Tiempo de carga de Police Stories.** Con el arreglo de subidas del parche
+`0003-upload-subblock.patch`, al abrir el juego aparecen los logos y el menú de título a unos 60 FPS
+en unos 20 segundos desde que tocás Start (medido en un teléfono con Adreno 840). Antes tardaba
+entre 1,5 y 2 minutos. Durante la carga la pantalla puede quedar negra unos segundos: esperá sin
+cerrar la app ni tocar la pantalla.
+
+**Fallo intermitente de audio (0x1a80a).** A veces el juego aborta solo a los ~95 s, antes de que
+aparezca el título, con el error `0x1a80a` (`InvalidCmifOutHeader`: módulo 10, descripción 212). Vuelve
+a la pantalla de inicio de Eden. Para capturar la traza cuando pasa, instalá el APK de diagnóstico y
+leé estos dos archivos:
+
+```bash
+adb logcat -c
+# abrir el juego y esperar el fallo
+adb logcat -d -s KuroCrash > crash.txt
+adb shell run-as dev.eden.eden_emulator.debug cat kuro_crash.log > kuro_crash.txt
+```
+
+La traza del abort (`SetTerminateResult: result=0x1a80a`, `Break: Userspace PANIC!` y las direcciones
+de `nnSdk`) queda también en `files/log/eden_log.txt`, dentro de
+`/storage/emulated/0/Android/data/dev.eden.eden_emulator.debug/`.
+
+## 8. Si algo falla
+
+- **Error del compilador de Compose en `:switchui`**: `app/build.gradle.kts` fija
+  `kotlinCompilerExtensionVersion = "1.5.14"`. No lo cambies solo: el compilador de Compose tiene que
+  coincidir con la versión de Kotlin.
+- **`Cannot specify compile options for target "boost_..."`**: el parche del paso 3 no está aplicado.
+- **`CMake Error ... file COPY cannot find ... libVkLayer_khronos_validation.so`**: falta la opción
+  del paso 5.
+- **`Required program glslangValidator not found`**: no está en el `PATH` ni en `tools/glslang/bin`,
+  o el archivo no se llama así.
+- **`El JDK de ... es Java 26. Eden necesita Java 21.`**: cambiá `JAVA_HOME`.
+- **`llvm-ar.exe: error: ... No such file or directory`**: estás compilando el sabor `chromeOS`.
+  Usá `assembleMainlineDebug`.
+- **Un paquete queda vacío en `vendor/eden/.cache/cpm/`**: borrá esa carpeta del paquete y volvé a
+  compilar para que se descargue otra vez.
+
+## 9. APK de diagnóstico (traza de fallos nativos sin root)
+
+Sirve para ver dónde muere Eden en un fallo nativo (por ejemplo, al salir de un juego) en un teléfono
+sin root. Es el mismo APK con un manejador de señales extra, apagado en el build normal.
+
+```bash
+GLSLANG_DIR=/g/tools/glslang/bin android/scripts/build-eden-diagnostic.sh
+adb install -r vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro-diagnostico.apk
+```
+
+El manejador se instala al cargar `libyuzu-android.so` y escribe cada fallo en logcat con la etiqueta
+`KuroCrash` y en `kuro_crash.log`, dentro de la carpeta de datos de la app:
+
+```bash
+adb logcat -c
+# abrir el juego, salir, etc.
+adb logcat -d -s KuroCrash > crash.txt
+adb shell run-as dev.eden.eden_emulator.debug cat kuro_crash.log
+```
+
+Para pasar las direcciones (`libyuzu-android.so+0x...`) a nombres de función:
+
+```bash
+android/scripts/symbolize-crash.sh crash.txt
+```
+
+El parche se aplica solo con `android/scripts/patch-eden.sh` (está en
+`android/patches/eden/0002-crash-handler.patch`). Además del manejador, el parche corrige una línea de
+`arm_nce.cpp`: el manejador de fallos de alineación de Eden guarda ahora la acción anterior de
+`SIGBUS` (antes la llamaba con un puntero nulo y el proceso moría). Ese arreglo también se compila en
+el APK normal.

@@ -1,0 +1,273 @@
+diff --git a/src/common/thread/fiber.cpp b/src/common/thread/fiber.cpp
+--- a/src/common/thread/fiber.cpp
++++ b/src/common/thread/fiber.cpp
+@@ -23,19 +23,16 @@
+ 
+ namespace Common {
+ 
+-#ifdef __OPENORBIS__
++// Fiber host stack: the guest stack lives in emulated memory, so the host side only
++// needs room for HLE call frames. Keep it small and do not zero the whole allocation.
+ constexpr size_t DEFAULT_STACK_SIZE = 128 * 4096;
+-#else
+-constexpr size_t DEFAULT_STACK_SIZE = 512 * 4096;
+-#endif
+ constexpr u32 CANARY_VALUE = 0xDEADBEEF;
+ 
+ struct Fiber::FiberImpl {
+     FiberImpl() {}
+ 
+     u32 canary_1 = CANARY_VALUE;
+-    std::array<u8, DEFAULT_STACK_SIZE> stack{};
+-    std::array<u8, DEFAULT_STACK_SIZE> rewind_stack{};
++    std::unique_ptr<u8[]> stack;
+     u32 canary_2 = CANARY_VALUE;
+ 
+     boost::context::detail::fcontext_t context{};
+@@ -47,7 +44,6 @@
+     std::shared_ptr<Fiber> previous_fiber;
+ 
+     u8* stack_limit = nullptr;
+-    u8* rewind_stack_limit = nullptr;
+     bool is_thread_fiber = false;
+     bool released = false;
+ };
+@@ -58,10 +54,10 @@
+ 
+ Fiber::Fiber(std::function<void()>&& entry_point_func) : impl{std::make_unique<FiberImpl>()} {
+     impl->entry_point = std::move(entry_point_func);
+-    impl->stack_limit = impl->stack.data();
+-    impl->rewind_stack_limit = impl->rewind_stack.data();
++    impl->stack.reset(new u8[DEFAULT_STACK_SIZE]);
++    impl->stack_limit = impl->stack.get();
+     u8* stack_base = impl->stack_limit + DEFAULT_STACK_SIZE;
+-    impl->context = boost::context::detail::make_fcontext(stack_base, impl->stack.size(), [](boost::context::detail::transfer_t transfer) -> void {
++    impl->context = boost::context::detail::make_fcontext(stack_base, DEFAULT_STACK_SIZE, [](boost::context::detail::transfer_t transfer) -> void {
+         auto* fiber = static_cast<Fiber*>(transfer.data);
+         ASSERT(fiber && fiber->impl && fiber->impl->previous_fiber && fiber->impl->previous_fiber->impl);
+         ASSERT(fiber->impl->canary_1 == CANARY_VALUE);
+diff --git a/src/core/core_timing.h b/src/core/core_timing.h
+--- a/src/core/core_timing.h
++++ b/src/core/core_timing.h
+@@ -14,6 +14,8 @@
+ #include <optional>
+ #include <string>
+ #include <thread>
++#include <unordered_map>
++#include <vector>
+ 
+ #include <boost/heap/fibonacci_heap.hpp>
+ 
+@@ -144,6 +146,9 @@
+ 
+     using heap_t = boost::heap::fibonacci_heap<CoreTiming::Event, boost::heap::compare<std::greater<>>>;
+     heap_t event_queue;
++    std::unordered_map<const EventType*, std::vector<heap_t::handle_type>> event_handles;
++    void RegisterEventHandle(const Event& event);
++    void UnregisterEventHandle(const Event& event);
+     s64 global_timer = 0;
+ #ifdef _WIN32
+     s64 timer_resolution_ns;
+diff --git a/src/core/core_timing.cpp b/src/core/core_timing.cpp
+--- a/src/core/core_timing.cpp
++++ b/src/core/core_timing.cpp
+@@ -46,6 +46,7 @@
+     s64 time;
+     u64 fifo_order;
+     std::weak_ptr<EventType> type;
++    const EventType* type_key{};
+     s64 reschedule_time;
+     heap_t::handle_type handle{};
+ 
+@@ -65,6 +66,32 @@
+     Reset();
+ }
+ 
++void CoreTiming::RegisterEventHandle(const Event& event) {
++    if (event.type_key == nullptr) {
++        return;
++    }
++    event_handles[event.type_key].push_back(event.handle);
++}
++
++void CoreTiming::UnregisterEventHandle(const Event& event) {
++    if (event.type_key == nullptr) {
++        return;
++    }
++    auto it = event_handles.find(event.type_key);
++    if (it == event_handles.end()) {
++        return;
++    }
++    auto& handles = it->second;
++    const auto pos = std::find(handles.begin(), handles.end(), event.handle);
++    if (pos != handles.end()) {
++        *pos = handles.back();
++        handles.pop_back();
++    }
++    if (handles.empty()) {
++        event_handles.erase(it);
++    }
++}
++
+ void CoreTiming::Initialize(std::function<void()>&& on_thread_init_) {
+     Reset();
+     on_thread_init = std::move(on_thread_init_);
+@@ -106,6 +133,7 @@
+ void CoreTiming::ClearPendingEvents() {
+     std::scoped_lock lock{advance_lock, basic_lock};
+     event_queue.clear();
++    event_handles.clear();
+     event.Set();
+ }
+ 
+@@ -153,8 +181,10 @@
+         std::scoped_lock scope{basic_lock};
+         const auto next_time{absolute_time ? ns_into_future : GetGlobalTimeNs() + ns_into_future};
+ 
+-        auto h{event_queue.emplace(Event{next_time.count(), event_fifo_id++, event_type, 0})};
++        auto h{event_queue.emplace(
++            Event{next_time.count(), event_fifo_id++, event_type, event_type.get(), 0})};
+         (*h).handle = h;
++        RegisterEventHandle(*h);
+     }
+ 
+     event.Set();
+@@ -168,9 +198,10 @@
+         std::scoped_lock scope{basic_lock};
+         const auto next_time{absolute_time ? start_time : GetGlobalTimeNs() + start_time};
+ 
+-        auto h{event_queue.emplace(
+-            Event{next_time.count(), event_fifo_id++, event_type, resched_time.count()})};
++        auto h{event_queue.emplace(Event{next_time.count(), event_fifo_id++, event_type,
++                                         event_type.get(), resched_time.count()})};
+         (*h).handle = h;
++        RegisterEventHandle(*h);
+     }
+ 
+     event.Set();
+@@ -181,16 +212,11 @@
+     {
+         std::scoped_lock lk{basic_lock};
+ 
+-        std::vector<heap_t::handle_type> to_remove;
+-        for (auto itr = event_queue.begin(); itr != event_queue.end(); itr++) {
+-            const Event& e = *itr;
+-            if (e.type.lock().get() == event_type.get()) {
+-                to_remove.push_back(itr->handle);
++        if (auto it = event_handles.find(event_type.get()); it != event_handles.end()) {
++            for (const auto& handle : it->second) {
++                event_queue.erase(handle);
+             }
+-        }
+-
+-        for (auto& h : to_remove) {
+-            event_queue.erase(h);
++            event_handles.erase(it);
+         }
+ 
+         event_type->sequence_number++;
+@@ -248,13 +274,14 @@
+     global_timer = GetGlobalTimeNs().count();
+ 
+     while (!event_queue.empty() && event_queue.top().time <= global_timer) {
+-        const Event& evt = event_queue.top();
++        Event evt = event_queue.top();
+ 
+         if (const auto event_type{evt.type.lock()}) {
+             const auto evt_time = evt.time;
+             const auto evt_sequence_num = event_type->sequence_number;
+ 
+             if (evt.reschedule_time == 0) {
++                UnregisterEventHandle(evt);
+                 event_queue.pop();
+ 
+                 basic_lock.unlock();
+@@ -288,8 +315,12 @@
+                 }
+ 
+                 event_queue.update(evt.handle, Event{next_time, event_fifo_id++, evt.type,
+-                                                     next_schedule_time, evt.handle});
++                                                     evt.type_key, next_schedule_time, evt.handle});
+             }
++        } else {
++            // Drop events whose EventType has already been destroyed.
++            UnregisterEventHandle(evt);
++            event_queue.pop();
+         }
+ 
+         global_timer = GetGlobalTimeNs().count();
+diff --git a/src/core/arm/arm_interface.h b/src/core/arm/arm_interface.h
+--- a/src/core/arm/arm_interface.h
++++ b/src/core/arm/arm_interface.h
+@@ -8,6 +8,8 @@
+ 
+ #include <array>
+ #include <atomic>
++#include <condition_variable>
++#include <mutex>
+ #include <span>
+ #include <string>
+ #include <vector>
+@@ -48,7 +50,28 @@
+ 
+ /// Generic ARMv8 CPU interface
+ struct StallGate {
++    void Begin() {
++        stalls.fetch_add(1, std::memory_order_acq_rel);
++    }
++
++    void End() {
++        if (stalls.fetch_sub(1, std::memory_order_acq_rel) == 1) {
++            std::lock_guard lock{mutex};
++            cv.notify_all();
++        }
++    }
++
++    void Wait() {
++        if (stalls.load(std::memory_order_acquire) == 0) {
++            return;
++        }
++        std::unique_lock lock{mutex};
++        cv.wait(lock, [this] { return stalls.load(std::memory_order_acquire) == 0; });
++    }
++
+     std::atomic<u32> stalls{0};
++    std::mutex mutex;
++    std::condition_variable cv;
+ };
+ 
+ class ArmInterface : Common::NonCopyable, Common::NonMoveable {
+diff --git a/src/core/arm/dynarmic/arm_dynarmic_64.cpp b/src/core/arm/dynarmic/arm_dynarmic_64.cpp
+--- a/src/core/arm/dynarmic/arm_dynarmic_64.cpp
++++ b/src/core/arm/dynarmic/arm_dynarmic_64.cpp
+@@ -360,11 +360,7 @@
+         return TranslateHaltReason(m_jit->Run());
+     }
+     while (true) {
+-        while (m_gate->stalls.load(std::memory_order_acquire) != 0) {
+-#if defined(__x86_64__) || defined(_M_X64)
+-            _mm_pause();
+-#endif
+-        }
++        m_gate->Wait();
+         const Dynarmic::HaltReason hr = m_jit->Run();
+         if (hr != StallHalt) {
+             return TranslateHaltReason(hr & ~StallHalt);
+@@ -377,7 +373,7 @@
+     if (gate == nullptr) {
+         return;
+     }
+-    gate->stalls.fetch_add(1, std::memory_order_acq_rel);
++    gate->Begin();
+     for (std::size_t core = 0; core < Core::Hardware::NUM_CPU_CORES; ++core) {
+         if (core != m_parent.m_core_index) {
+             if (auto* arm = m_process->GetArmInterface(core)) {
+@@ -389,7 +385,7 @@
+ 
+ void DynarmicCallbacks64::CompileEnd() {
+     if (StallGate* gate = m_parent.m_gate) {
+-        gate->stalls.fetch_sub(1, std::memory_order_acq_rel);
++        gate->End();
+     }
+ }
+ 
