@@ -197342,3 +197342,14 @@ index 167bb98..da5be2c 100644
  constexpr size_t VULKAN_CACHE_FLUSH_PIPELINES = 128;
  constexpr size_t VULKAN_CACHE_FLUSH_MIN_SECONDS = 30;
  constexpr std::array<char, 8> VULKAN_CACHE_MAGIC_NUMBER{'y', 'u', 'z', 'u', 'v', 'k', 'c', 'h'};
+diff --git a/src/android/app/proguard-rules.pro b/src/android/app/proguard-rules.pro
+index 91f63bb..2edb9fd 100644
+--- a/src/android/app/proguard-rules.pro
++++ b/src/android/app/proguard-rules.pro
+@@ -25,3 +25,6 @@
+ -dontwarn java.beans.Introspector
+ -dontwarn java.beans.VetoableChangeListener
+ -dontwarn java.beans.VetoableChangeSupport
++
++# JNI looks up this constructor and its fields by name and signature.
++-keep class org.yuzu.yuzu_emu.overlay.model.OverlayControlData { *; }
