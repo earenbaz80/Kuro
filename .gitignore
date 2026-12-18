@@ -45,3 +45,6 @@ download (1).jpg
 
 # Generated bundle from npm run build
 server.js
+
+# Local backup archives
+.backups/
