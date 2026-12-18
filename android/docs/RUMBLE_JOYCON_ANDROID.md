@@ -1,5 +1,7 @@
 # Rumble real en Joy-Con desde Android sin root en Kuro
 
+**Español** | [English](RUMBLE_JOYCON_ANDROID.en.md) | [Deutsch](RUMBLE_JOYCON_ANDROID.de.md) | [Français](RUMBLE_JOYCON_ANDROID.fr.md) | [Italiano](RUMBLE_JOYCON_ANDROID.it.md) | [Português (Brasil)](RUMBLE_JOYCON_ANDROID.pt-BR.md) | [Русский](RUMBLE_JOYCON_ANDROID.ru.md) | [日本語](RUMBLE_JOYCON_ANDROID.ja.md) | [한국어](RUMBLE_JOYCON_ANDROID.ko.md) | [简体中文](RUMBLE_JOYCON_ANDROID.zh-CN.md)
+
 Aplicación: Kuro. Fecha: 16 de diciembre de 2026. Estado: **investigación cerrada para el dispositivo actual**.
 
 ## 1. Conclusión

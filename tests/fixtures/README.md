@@ -1,5 +1,7 @@
 # Fixtures de F0
 
+**Español** | [English](README.en.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
+
 Carpeta local. Los `.nro` de prueba viven acá y **no se commitean**.
 
 - `.gitignore` de la raíz ignora `*.nro`, `*.elf`, `*.nacp`, `build/` y `manifest.txt`.

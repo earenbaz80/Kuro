@@ -28,7 +28,7 @@ Kuro 是一款基于 Eden/yuzu 的 Android 版 Nintendo Switch 模拟器，拥�
 
 ## 构建
 
-完整的 Kuro APK 构建步骤见 [`android/BUILD_KURO_APK.md`](android/BUILD_KURO_APK.md)。
+完整的 Kuro APK 构建步骤见 [`android/BUILD_KURO_APK.zh-CN.md`](android/BUILD_KURO_APK.zh-CN.md)。
 
 快速开始：
 
@@ -46,7 +46,7 @@ APK 输出到 `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Ku
 
 ## 目录结构
 
-- `android/BUILD_KURO_APK.md`：完整 APK 构建指南。
+- `android/BUILD_KURO_APK.zh-CN.md`：完整 APK 构建指南。
 - `android/patches/kuro/`：Eden 构建和性能补丁。
 - `android/scripts/`：应用补丁和构建 APK 的脚本。
 - `android/switchui/`：包含 Kuro 界面屏幕的 Compose 库。

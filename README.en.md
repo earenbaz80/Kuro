@@ -28,7 +28,7 @@ Download the latest APK from [Releases](https://github.com/earenbaz80/Kuro/relea
 
 ## Build
 
-Full instructions to build the Kuro APK are in [`android/BUILD_KURO_APK.md`](android/BUILD_KURO_APK.md).
+Full instructions to build the Kuro APK are in [`android/BUILD_KURO_APK.en.md`](android/BUILD_KURO_APK.en.md).
 
 Quick start:
 
@@ -46,7 +46,7 @@ The APK is written to `vendor/eden/src/android/app/build/outputs/apk/mainline/re
 
 ## Structure
 
-- `android/BUILD_KURO_APK.md`: complete APK build guide.
+- `android/BUILD_KURO_APK.en.md`: complete APK build guide.
 - `android/patches/kuro/`: Eden build and performance patches.
 - `android/scripts/`: scripts to apply the patches and build the APK.
 - `android/switchui/`: Compose library with Kuro's interface screens.

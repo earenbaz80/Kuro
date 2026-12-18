@@ -1,5 +1,7 @@
 # F0: banco de pruebas con devkitPro y Eden
 
+**Español** | [English](F0_BANCO_DE_PRUEBAS.en.md) | [Deutsch](F0_BANCO_DE_PRUEBAS.de.md) | [Français](F0_BANCO_DE_PRUEBAS.fr.md) | [Italiano](F0_BANCO_DE_PRUEBAS.it.md) | [Português (Brasil)](F0_BANCO_DE_PRUEBAS.pt-BR.md) | [Русский](F0_BANCO_DE_PRUEBAS.ru.md) | [日本語](F0_BANCO_DE_PRUEBAS.ja.md) | [한국어](F0_BANCO_DE_PRUEBAS.ko.md) | [简体中文](F0_BANCO_DE_PRUEBAS.zh-CN.md)
+
 Runbook de la fase F0 del plan (`PLAN_NUCLEO_SWITCH.md`). Todo se hace en esta PC, con Windows.
 
 Resultado esperado al final:

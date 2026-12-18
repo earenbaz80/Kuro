@@ -28,7 +28,7 @@ Kuro は Eden/yuzu をベースにした Android 向け Nintendo Switch エミ�
 
 ## ビルド
 
-Kuro APK の詳しいビルド手順は [`android/BUILD_KURO_APK.md`](android/BUILD_KURO_APK.md) にあります。
+Kuro APK の詳しいビルド手順は [`android/BUILD_KURO_APK.ja.md`](android/BUILD_KURO_APK.ja.md) にあります。
 
 クイックスタート:
 
@@ -46,7 +46,7 @@ APK は `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk
 
 ## 構成
 
-- `android/BUILD_KURO_APK.md`: APK の完全なビルドガイド。
+- `android/BUILD_KURO_APK.ja.md`: APK の完全なビルドガイド。
 - `android/patches/kuro/`: Eden のビルド・パフォーマンス用パッチ。
 - `android/scripts/`: パッチ適用と APK ビルド用スクリプト。
 - `android/switchui/`: Kuro の画面を収めた Compose ライブラリ。

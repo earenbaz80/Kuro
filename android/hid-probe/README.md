@@ -1,5 +1,7 @@
 # Kuro HID probe
 
+**Español** | [English](README.en.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
+
 Sonda Android mínima y aislada para validar en Android 17 QPR1 (API 37.1):
 
 - `android.hardware.hid.HidManager`, `HidDevice` y `Report`.
