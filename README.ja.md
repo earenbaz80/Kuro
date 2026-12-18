@@ -1,0 +1,61 @@
+# Kuro
+
+Kuro は Eden/yuzu をベースにした Android 向け Nintendo Switch エミュレーターで、Nintendo Switch 風の独自インターフェースを備えています。
+
+[Español](README.md) | [English](README.en.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | **日本語** | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
+
+## 機能
+
+- ゲームのカルーセル、コントローラー表示、クイックショートカットを備えた独自ホームメニュー。
+- Nintendo Switch 風の設定: 外観、言語、コントローラー、エミュレーション、グラフィック、オーディオ、データ。
+- スマートフォンに合わせてパフォーマンスを自動最適化するデバイスプロファイル。
+- Adreno GPU の Turnip に対応した GPU ドライバー管理。
+- グラフィック設定: GPU 精度、解像度、スケーリングフィルター、FSR/SGSR、アンチエイリアス、シェーダーキャッシュ。
+- コントローラーと Joy-Con、振動、ジャイロ、入力オーバーレイに対応。
+- パフォーマンスオーバーレイ、ポストプロセス効果、フレーム生成、アップスケーリング。
+- Kuro が保存したスクリーンショット用の内蔵ギャラリー。
+- スペイン語、ドイツ語、英語などの多言語翻訳。
+
+## 要件
+
+- Android 13 以上。
+- `arm64-v8a` 端末。
+- ご自身の `prod.keys` と Nintendo Switch ファームウェア。Kuro にキー、ファームウェア、ゲームは含まれません。
+
+## インストール
+
+[Releases](https://github.com/earenbaz80/Kuro/releases/latest) から最新の APK をダウンロードして、スマートフォンにインストールしてください。
+
+## ビルド
+
+Kuro APK の詳しいビルド手順は [`android/BUILD_KURO_APK.md`](android/BUILD_KURO_APK.md) にあります。
+
+クイックスタート:
+
+```bash
+android/scripts/build-kuro-apk.sh
+```
+
+ネイティブライブラリが既にビルド済みで、Kotlin、リソース、インターフェースだけを変更した場合:
+
+```bash
+android/scripts/build-kuro-apk-fast.sh
+```
+
+APK は `vendor/eden/src/android/app/build/outputs/apk/mainline/debug/Kuro.apk` に出力されます。
+
+## 構成
+
+- `android/BUILD_KURO_APK.md`: APK の完全なビルドガイド。
+- `android/patches/kuro/`: Eden のビルド・パフォーマンス用パッチ。
+- `android/scripts/`: パッチ適用と APK ビルド用スクリプト。
+- `android/switchui/`: Kuro の画面を収めた Compose ライブラリ。
+- `android/switchui-demo/`: サンプルデータを使った UI デモ。
+- `android/hid-probe/`: HID コントローラー用の診断ツール。
+- `vendor/eden/`: ローカルの Eden チェックアウト。このリポジトリでは管理されない別リポジトリです。
+
+## クレジットとライセンス
+
+Kuro は **GPL-3.0** ライセンスで配布されています。Eden/yuzu およびエミュレーターを支えるオープンソースプロジェクトのライセンスとクレジットを保持します。
+
+ライセンス全文は [`LICENSE`](LICENSE) を参照してください。
