@@ -1,0 +1,68 @@
+diff --git a/src/video_core/engines/engine_upload.cpp b/src/video_core/engines/engine_upload.cpp
+index 0ef6071..885042d 100644
+--- a/src/video_core/engines/engine_upload.cpp
++++ b/src/video_core/engines/engine_upload.cpp
+@@ -70,18 +70,58 @@ void State::ProcessData(std::span<const u8> read_buffer) {
+         x_elements >>= bpp_shift;
+         x_offset >>= bpp_shift;
+         const u32 bytes_per_pixel = 1U << bpp_shift;
++        const u32 block_height = regs.dest.BlockHeight();
++        const u32 block_depth = regs.dest.BlockDepth();
++        const u32 height = regs.dest.height;
++
++        // Only read and write the tiled blocks touched by these lines. Reading the whole surface
++        // for a small upload turns a row-by-row upload of a large texture into gigabytes of copies.
++        if (regs.dest.depth == 1 && block_depth == 0 && height != 0) {
++            const u32 rows_per_block = Tegra::Texture::GOB_SIZE_Y << block_height;
++            const std::size_t block_size = Tegra::Texture::CalculateSize(
++                true, bytes_per_pixel, width, rows_per_block, 1, block_height, 0);
++            const u32 y0 = (std::min)(regs.dest.y, height);
++            const u32 lines = (std::min)(regs.line_count, height - y0);
++            if (lines == 0) {
++                return;
++            }
++            const u32 first_block = y0 / rows_per_block;
++            const u32 last_block = (y0 + lines - 1) / rows_per_block;
++            for (u32 block = first_block; block <= last_block; ++block) {
++                const u32 block_y0 = block * rows_per_block;
++                const u32 in_y0 = (std::max)(y0, block_y0);
++                const u32 in_y1 = (std::min)(y0 + lines, block_y0 + rows_per_block);
++                const u32 in_lines = in_y1 - in_y0;
++                const std::size_t in_off =
++                    static_cast<std::size_t>(in_y0 - y0) * regs.line_length_in;
++                const std::size_t in_len =
++                    static_cast<std::size_t>(in_lines) * regs.line_length_in;
++                if (in_off + in_len > read_buffer.size()) {
++                    break;
++                }
++                Tegra::Memory::GpuGuestMemoryScoped<
++                    u8, Tegra::Memory::GuestMemoryFlags::SafeReadCachedWrite>
++                    tmp(memory_manager, address + static_cast<u64>(block) * block_size,
++                        block_size, &tmp_buffer);
++                Tegra::Texture::SwizzleSubrect(tmp, read_buffer.subspan(in_off, in_len),
++                                               bytes_per_pixel, width, rows_per_block, 1,
++                                               x_offset, in_y0 - block_y0, x_elements, in_lines,
++                                               block_height, 0, regs.line_length_in);
++            }
++            return;
++        }
++
+         const std::size_t dst_size = Tegra::Texture::CalculateSize(
+-            true, bytes_per_pixel, width, regs.dest.height, regs.dest.depth,
+-            regs.dest.BlockHeight(), regs.dest.BlockDepth());
++            true, bytes_per_pixel, width, height, regs.dest.depth, block_height, block_depth);
+ 
+         Tegra::Memory::GpuGuestMemoryScoped<u8,
+                                             Tegra::Memory::GuestMemoryFlags::SafeReadCachedWrite>
+             tmp(memory_manager, address, dst_size, &tmp_buffer);
+ 
+-        Tegra::Texture::SwizzleSubrect(tmp, read_buffer, bytes_per_pixel, width, regs.dest.height,
++        Tegra::Texture::SwizzleSubrect(tmp, read_buffer, bytes_per_pixel, width, height,
+                                        regs.dest.depth, x_offset, regs.dest.y, x_elements,
+-                                       regs.line_count, regs.dest.BlockHeight(),
+-                                       regs.dest.BlockDepth(), regs.line_length_in);
++                                       regs.line_count, block_height, block_depth,
++                                       regs.line_length_in);
+     }
+ }
+ 
