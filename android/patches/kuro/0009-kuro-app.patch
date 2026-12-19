@@ -190715,7 +190715,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/src/android/app/src/main/res/values-ar/strings.xml b/src/android/app/src/main/res/values-ar/strings.xml
-index 0128500..9d835d4 100644
+index 0128500..4e377ce 100644
 --- a/src/android/app/src/main/res/values-ar/strings.xml
 +++ b/src/android/app/src/main/res/values-ar/strings.xml
 @@ -1,12 +1,12 @@
@@ -191055,11 +191055,11 @@ index 0128500..9d835d4 100644
 +    <string name="device_profile_soc">نظام الرقاقة: %1$s</string>
 +    <string name="device_profile_ram">ذاكرة الوصول العشوائي: %1$s</string>
 +    <string name="loader_error_switch2">ألعاب Nintendo Switch 2 غير مدعومة بعد</string>
-+    <string name="loader_error_switch2_description">يستطيع Kuro قراءة حزمة Switch 2 هذه، لكن إصدار Eden هذا لا يمكنه تشغيل ألعاب Switch 2 بعد. استخدم لعبة Nintendo Switch بدلاً من ذلك.</string>
++    <string name="loader_error_switch2_description">يستطيع Kuro قراءة حزمة Switch 2 هذه، لكن إصدار Kuro هذا لا يمكنه تشغيل ألعاب Switch 2 بعد. استخدم لعبة Nintendo Switch بدلاً من ذلك.</string>
 +    <string name="cast_unavailable">البث غير متاح على هذا الجهاز</string>
  </resources>
 diff --git a/src/android/app/src/main/res/values-ckb/strings.xml b/src/android/app/src/main/res/values-ckb/strings.xml
-index 96b83f3..fa50074 100644
+index 96b83f3..0d5fb18 100644
 --- a/src/android/app/src/main/res/values-ckb/strings.xml
 +++ b/src/android/app/src/main/res/values-ckb/strings.xml
 @@ -52,7 +52,7 @@
@@ -191248,7 +191248,7 @@ index 96b83f3..fa50074 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">یارییەکانی Nintendo Switch 2 هێشتا پشتگیری نەکراون</string>
-+    <string name="loader_error_switch2_description">Kuro دەتوانێت ئەم پاکێجەی Switch 2 بخوێنێتەوە، بەڵام ئەم وەشانی Eden هێشتا ناتوانێت یارییەکانی Switch 2 جێبەجێ بکات. لە جیاتی ئەوە یارییەکی Nintendo Switch بەکاربهێنە.</string>
++    <string name="loader_error_switch2_description">Kuro دەتوانێت ئەم پاکێجەی Switch 2 بخوێنێتەوە، بەڵام ئەم وەشانی Kuro هێشتا ناتوانێت یارییەکانی Switch 2 جێبەجێ بکات. لە جیاتی ئەوە یارییەکی Nintendo Switch بەکاربهێنە.</string>
 +    <string name="cast_unavailable">پەخشکردن لەسەر ئەم ئامێرە بەردەست نییە</string>
 +
 +    <!-- App Language -->
@@ -191257,7 +191257,7 @@ index 96b83f3..fa50074 100644
 +    <string name="app_language_system">پەیڕەوی کردنی سیستەم</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-cs/strings.xml b/src/android/app/src/main/res/values-cs/strings.xml
-index 086aac3..474a72a 100644
+index 086aac3..bccb8f6 100644
 --- a/src/android/app/src/main/res/values-cs/strings.xml
 +++ b/src/android/app/src/main/res/values-cs/strings.xml
 @@ -4,8 +4,8 @@
@@ -191533,7 +191533,7 @@ index 086aac3..474a72a 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Hry pro Nintendo Switch 2 zatím nejsou podporovány</string>
-+    <string name="loader_error_switch2_description">Kuro dokáže přečíst tento balíček Switch 2, ale tato verze Edenu zatím nedokáže spouštět hry Switch 2. Použijte místo toho hru pro Nintendo Switch.</string>
++    <string name="loader_error_switch2_description">Kuro dokáže přečíst tento balíček Switch 2, ale tato verze Kuro zatím nedokáže spouštět hry Switch 2. Použijte místo toho hru pro Nintendo Switch.</string>
 +    <string name="cast_unavailable">Vysílání není na tomto zařízení dostupné</string>
 +
 +    <!-- App Language -->
@@ -192470,7 +192470,7 @@ index 0000000..3b868ca
 +    </integer-array>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-es/strings.xml b/src/android/app/src/main/res/values-es/strings.xml
-index da367df..a3553c6 100644
+index da367df..9a19e3c 100644
 --- a/src/android/app/src/main/res/values-es/strings.xml
 +++ b/src/android/app/src/main/res/values-es/strings.xml
 @@ -4,8 +4,8 @@
@@ -192783,7 +192783,7 @@ index da367df..a3553c6 100644
      <string name="loader_error_video_core">Ocurrió un error al inicializar el núcleo de video, posiblemente debido a una incompatibilidad con el driver seleccionado</string>
      <string name="loader_error_video_core_description">Esto suele deberse a un controlador de la GPU incompatible. La instalación de un controlador de la GPU personalizado puede resolver este problema.</string>
 +    <string name="loader_error_switch2">Los juegos de Nintendo Switch 2 aún no son compatibles</string>
-+    <string name="loader_error_switch2_description">Kuro puede leer este paquete de Switch 2, pero esta versión de Eden todavía no puede ejecutar juegos de Switch 2. Usa un juego de Nintendo Switch.</string>
++    <string name="loader_error_switch2_description">Kuro puede leer este paquete de Switch 2, pero esta versión de Kuro todavía no puede ejecutar juegos de Switch 2. Usa un juego de Nintendo Switch.</string>
      <string name="loader_error_file_not_found">Archivo ROM no existe</string>
  
      <string name="loader_requires_firmware">El juego requiere firmware</string>
@@ -193110,7 +193110,7 @@ index da367df..a3553c6 100644
 +    <string name="cast_unavailable">La proyección no está disponible en este dispositivo</string>
  </resources>
 diff --git a/src/android/app/src/main/res/values-fa/strings.xml b/src/android/app/src/main/res/values-fa/strings.xml
-index f7f35a5..b73ac9c 100644
+index f7f35a5..181ec7a 100644
 --- a/src/android/app/src/main/res/values-fa/strings.xml
 +++ b/src/android/app/src/main/res/values-fa/strings.xml
 @@ -55,7 +55,7 @@
@@ -193320,7 +193320,7 @@ index f7f35a5..b73ac9c 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">رم: %1$s</string>
 +    <string name="loader_error_switch2">بازی‌های Nintendo Switch 2 هنوز پشتیبانی نمی‌شوند</string>
-+    <string name="loader_error_switch2_description">Kuro می‌تواند این بسته Switch 2 را بخواند، اما این نسخه Eden هنوز نمی‌تواند بازی‌های Switch 2 را اجرا کند. به‌جای آن از یک بازی Nintendo Switch استفاده کنید.</string>
++    <string name="loader_error_switch2_description">Kuro می‌تواند این بسته Switch 2 را بخواند، اما این نسخه Kuro هنوز نمی‌تواند بازی‌های Switch 2 را اجرا کند. به‌جای آن از یک بازی Nintendo Switch استفاده کنید.</string>
 +    <string name="cast_unavailable">پخش روی این دستگاه در دسترس نیست</string>
 +
 +    <!-- App Language -->
@@ -193329,7 +193329,7 @@ index f7f35a5..b73ac9c 100644
 +    <string name="app_language_system">پیروی از سیستم</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-fr/strings.xml b/src/android/app/src/main/res/values-fr/strings.xml
-index 51b326d..6e967a1 100644
+index 51b326d..bd5a579 100644
 --- a/src/android/app/src/main/res/values-fr/strings.xml
 +++ b/src/android/app/src/main/res/values-fr/strings.xml
 @@ -4,8 +4,8 @@
@@ -193629,11 +193629,11 @@ index 51b326d..6e967a1 100644
 +    <string name="device_profile_soc">SoC : %1$s</string>
 +    <string name="device_profile_ram">RAM : %1$s</string>
 +    <string name="loader_error_switch2">Les jeux Nintendo Switch 2 ne sont pas encore pris en charge</string>
-+    <string name="loader_error_switch2_description">Kuro peut lire ce paquet Switch 2, mais cette version d\'Eden ne peut pas encore exécuter de jeux Switch 2. Utilisez plutôt un jeu Nintendo Switch.</string>
++    <string name="loader_error_switch2_description">Kuro peut lire ce paquet Switch 2, mais cette version de Kuro ne peut pas encore exécuter de jeux Switch 2. Utilisez plutôt un jeu Nintendo Switch.</string>
 +    <string name="cast_unavailable">La diffusion n\'est pas disponible sur cet appareil</string>
  </resources>
 diff --git a/src/android/app/src/main/res/values-he/strings.xml b/src/android/app/src/main/res/values-he/strings.xml
-index 4193f0f..cb725dd 100644
+index 4193f0f..3b410c4 100644
 --- a/src/android/app/src/main/res/values-he/strings.xml
 +++ b/src/android/app/src/main/res/values-he/strings.xml
 @@ -56,7 +56,7 @@
@@ -193866,7 +193866,7 @@ index 4193f0f..cb725dd 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">משחקי Nintendo Switch 2 אינם נתמכים עדיין</string>
-+    <string name="loader_error_switch2_description">Kuro יכול לקרוא את חבילת ה-Switch 2 הזו, אבל גרסת Eden הזו עדיין לא יכולה להפעיל משחקי Switch 2. השתמשו במשחק Nintendo Switch במקום.</string>
++    <string name="loader_error_switch2_description">Kuro יכול לקרוא את חבילת ה-Switch 2 הזו, אבל גרסת Kuro הזו עדיין לא יכולה להפעיל משחקי Switch 2. השתמשו במשחק Nintendo Switch במקום.</string>
 +    <string name="cast_unavailable">שידור אינו זמין במכשיר זה</string>
 +
 +    <!-- App Language -->
@@ -193875,7 +193875,7 @@ index 4193f0f..cb725dd 100644
 +    <string name="app_language_system">עקוב אחרי המערכת</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-hu/strings.xml b/src/android/app/src/main/res/values-hu/strings.xml
-index 3613c63..e8235bc 100644
+index 3613c63..8171828 100644
 --- a/src/android/app/src/main/res/values-hu/strings.xml
 +++ b/src/android/app/src/main/res/values-hu/strings.xml
 @@ -52,7 +52,7 @@
@@ -194097,7 +194097,7 @@ index 3613c63..e8235bc 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">A Nintendo Switch 2 játékok még nem támogatottak</string>
-+    <string name="loader_error_switch2_description">A Kuro képes beolvasni ezt a Switch 2 csomagot, de ez az Eden verzió még nem tud Switch 2 játékokat futtatni. Használjon helyette Nintendo Switch játékot.</string>
++    <string name="loader_error_switch2_description">A Kuro képes beolvasni ezt a Switch 2 csomagot, de ez a Kuro verzió még nem tud Switch 2 játékokat futtatni. Használjon helyette Nintendo Switch játékot.</string>
 +    <string name="cast_unavailable">Az átvitel nem érhető el ezen az eszközön</string>
 +
 +    <!-- App Language -->
@@ -194106,7 +194106,7 @@ index 3613c63..e8235bc 100644
 +    <string name="app_language_system">Rendszerbeállítások használata</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-id/strings.xml b/src/android/app/src/main/res/values-id/strings.xml
-index 0af1685..8730652 100644
+index 0af1685..490bd26 100644
 --- a/src/android/app/src/main/res/values-id/strings.xml
 +++ b/src/android/app/src/main/res/values-id/strings.xml
 @@ -4,8 +4,8 @@
@@ -194377,7 +194377,7 @@ index 0af1685..8730652 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Game Nintendo Switch 2 belum didukung</string>
-+    <string name="loader_error_switch2_description">Kuro dapat membaca paket Switch 2 ini, tetapi versi Eden ini belum dapat menjalankan game Switch 2. Gunakan game Nintendo Switch sebagai gantinya.</string>
++    <string name="loader_error_switch2_description">Kuro dapat membaca paket Switch 2 ini, tetapi versi Kuro ini belum dapat menjalankan game Switch 2. Gunakan game Nintendo Switch sebagai gantinya.</string>
 +    <string name="cast_unavailable">Casting tidak tersedia di perangkat ini</string>
 +
 +    <!-- App Language -->
@@ -194386,7 +194386,7 @@ index 0af1685..8730652 100644
 +    <string name="app_language_system">Mengikuti Sistem</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-it/strings.xml b/src/android/app/src/main/res/values-it/strings.xml
-index 8747f88..703547b 100644
+index 8747f88..09ddc72 100644
 --- a/src/android/app/src/main/res/values-it/strings.xml
 +++ b/src/android/app/src/main/res/values-it/strings.xml
 @@ -4,8 +4,8 @@
@@ -194657,7 +194657,7 @@ index 8747f88..703547b 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">I giochi Nintendo Switch 2 non sono ancora supportati</string>
-+    <string name="loader_error_switch2_description">Kuro può leggere questo pacchetto Switch 2, ma questa versione di Eden non può ancora eseguire giochi Switch 2. Usa invece un gioco Nintendo Switch.</string>
++    <string name="loader_error_switch2_description">Kuro può leggere questo pacchetto Switch 2, ma questa versione di Kuro non può ancora eseguire giochi Switch 2. Usa invece un gioco Nintendo Switch.</string>
 +    <string name="cast_unavailable">Il casting non è disponibile su questo dispositivo</string>
 +
 +    <!-- App Language -->
@@ -194666,7 +194666,7 @@ index 8747f88..703547b 100644
 +    <string name="app_language_system">Segue il Sistema</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-ja/strings.xml b/src/android/app/src/main/res/values-ja/strings.xml
-index 98004bb..dfedb30 100644
+index 98004bb..39a790e 100644
 --- a/src/android/app/src/main/res/values-ja/strings.xml
 +++ b/src/android/app/src/main/res/values-ja/strings.xml
 @@ -52,7 +52,7 @@
@@ -194899,7 +194899,7 @@ index 98004bb..dfedb30 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Nintendo Switch 2のゲームはまだサポートされていません</string>
-+    <string name="loader_error_switch2_description">KuroはこのSwitch 2パッケージを読み取れますが、このEdenビルドではまだSwitch 2のゲームを実行できません。代わりにNintendo Switchのゲームを使用してください。</string>
++    <string name="loader_error_switch2_description">KuroはこのSwitch 2パッケージを読み取れますが、このKuroビルドではまだSwitch 2のゲームを実行できません。代わりにNintendo Switchのゲームを使用してください。</string>
 +    <string name="cast_unavailable">このデバイスではキャストを利用できません</string>
 +
 +    <!-- App Language -->
@@ -194908,7 +194908,7 @@ index 98004bb..dfedb30 100644
 +    <string name="app_language_system">システムに従う</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-ko/strings.xml b/src/android/app/src/main/res/values-ko/strings.xml
-index 3e6ab1c..4dcc9a5 100644
+index 3e6ab1c..698ad70 100644
 --- a/src/android/app/src/main/res/values-ko/strings.xml
 +++ b/src/android/app/src/main/res/values-ko/strings.xml
 @@ -52,7 +52,7 @@
@@ -195140,7 +195140,7 @@ index 3e6ab1c..4dcc9a5 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Nintendo Switch 2 게임은 아직 지원되지 않습니다</string>
-+    <string name="loader_error_switch2_description">Kuro는 이 Switch 2 패키지를 읽을 수 있지만, 이 Eden 빌드는 아직 Switch 2 게임을 실행할 수 없습니다. 대신 Nintendo Switch 게임을 사용하세요.</string>
++    <string name="loader_error_switch2_description">Kuro는 이 Switch 2 패키지를 읽을 수 있지만, 이 Kuro 빌드는 아직 Switch 2 게임을 실행할 수 없습니다. 대신 Nintendo Switch 게임을 사용하세요.</string>
 +    <string name="cast_unavailable">이 기기에서는 캐스팅을 사용할 수 없습니다</string>
 +
 +    <!-- App Language -->
@@ -195149,7 +195149,7 @@ index 3e6ab1c..4dcc9a5 100644
 +    <string name="app_language_system">시스템 값 사용</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-nb/strings.xml b/src/android/app/src/main/res/values-nb/strings.xml
-index 9292232..9731d7c 100644
+index 9292232..6de7905 100644
 --- a/src/android/app/src/main/res/values-nb/strings.xml
 +++ b/src/android/app/src/main/res/values-nb/strings.xml
 @@ -52,7 +52,7 @@
@@ -195374,7 +195374,7 @@ index 9292232..9731d7c 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Nintendo Switch 2-spill støttes ikke ennå</string>
-+    <string name="loader_error_switch2_description">Kuro kan lese denne Switch 2-pakken, men denne Eden-versjonen kan ennå ikke kjøre Switch 2-spill. Bruk et Nintendo Switch-spill i stedet.</string>
++    <string name="loader_error_switch2_description">Kuro kan lese denne Switch 2-pakken, men denne Kuro-versjonen kan ennå ikke kjøre Switch 2-spill. Bruk et Nintendo Switch-spill i stedet.</string>
 +    <string name="cast_unavailable">Overføring er ikke tilgjengelig på denne enheten</string>
 +
 +    <!-- App Language -->
@@ -195487,7 +195487,7 @@ index d39e132..3c38b0b 100644
      <!-- Common Colors Across All Themes -->
      <color name="yuzu_transparent_black">#80000000</color>
 diff --git a/src/android/app/src/main/res/values-pl/strings.xml b/src/android/app/src/main/res/values-pl/strings.xml
-index 93b3955..f3347e5 100644
+index 93b3955..3fb85a1 100644
 --- a/src/android/app/src/main/res/values-pl/strings.xml
 +++ b/src/android/app/src/main/res/values-pl/strings.xml
 @@ -4,8 +4,8 @@
@@ -195760,11 +195760,11 @@ index 93b3955..f3347e5 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Gry na Nintendo Switch 2 nie są jeszcze obsługiwane</string>
-+    <string name="loader_error_switch2_description">Kuro może odczytać ten pakiet Switch 2, ale ta wersja Eden nie może jeszcze uruchamiać gier Switch 2. Użyj zamiast tego gry na Nintendo Switch.</string>
++    <string name="loader_error_switch2_description">Kuro może odczytać ten pakiet Switch 2, ale ta wersja Kuro nie może jeszcze uruchamiać gier Switch 2. Użyj zamiast tego gry na Nintendo Switch.</string>
 +    <string name="cast_unavailable">Przesyłanie nie jest dostępne na tym urządzeniu</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-pt-rBR/strings.xml b/src/android/app/src/main/res/values-pt-rBR/strings.xml
-index b5ff47d..c6a1a44 100644
+index b5ff47d..64a5eb8 100644
 --- a/src/android/app/src/main/res/values-pt-rBR/strings.xml
 +++ b/src/android/app/src/main/res/values-pt-rBR/strings.xml
 @@ -4,8 +4,8 @@
@@ -196045,11 +196045,11 @@ index b5ff47d..c6a1a44 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Jogos de Nintendo Switch 2 ainda não são suportados</string>
-+    <string name="loader_error_switch2_description">O Kuro pode ler este pacote de Switch 2, mas esta versão do Eden ainda não consegue executar jogos de Switch 2. Use um jogo de Nintendo Switch em vez disso.</string>
++    <string name="loader_error_switch2_description">O Kuro pode ler este pacote de Switch 2, mas esta versão do Kuro ainda não consegue executar jogos de Switch 2. Use um jogo de Nintendo Switch em vez disso.</string>
 +    <string name="cast_unavailable">A transmissão não está disponível neste dispositivo</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-pt-rPT/strings.xml b/src/android/app/src/main/res/values-pt-rPT/strings.xml
-index c5e0825..792806a 100644
+index c5e0825..921e8f8 100644
 --- a/src/android/app/src/main/res/values-pt-rPT/strings.xml
 +++ b/src/android/app/src/main/res/values-pt-rPT/strings.xml
 @@ -52,7 +52,7 @@
@@ -196279,7 +196279,7 @@ index c5e0825..792806a 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Os jogos de Nintendo Switch 2 ainda não são suportados</string>
-+    <string name="loader_error_switch2_description">O Kuro pode ler este pacote de Switch 2, mas esta versão do Eden ainda não consegue executar jogos de Switch 2. Use um jogo de Nintendo Switch em vez disso.</string>
++    <string name="loader_error_switch2_description">O Kuro pode ler este pacote de Switch 2, mas esta versão do Kuro ainda não consegue executar jogos de Switch 2. Use um jogo de Nintendo Switch em vez disso.</string>
 +    <string name="cast_unavailable">A transmissão não está disponível neste dispositivo</string>
 +
 +    <!-- App Language -->
@@ -196288,7 +196288,7 @@ index c5e0825..792806a 100644
 +    <string name="app_language_system">Igual ao Sistema</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-ru/strings.xml b/src/android/app/src/main/res/values-ru/strings.xml
-index a5a7760..5c191ac 100644
+index a5a7760..dd7e254 100644
 --- a/src/android/app/src/main/res/values-ru/strings.xml
 +++ b/src/android/app/src/main/res/values-ru/strings.xml
 @@ -1,12 +1,12 @@
@@ -196628,7 +196628,7 @@ index a5a7760..5c191ac 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Игры для Nintendo Switch 2 пока не поддерживаются</string>
-+    <string name="loader_error_switch2_description">Kuro может прочитать этот пакет Switch 2, но эта сборка Eden пока не может запускать игры Switch 2. Используйте вместо этого игру для Nintendo Switch.</string>
++    <string name="loader_error_switch2_description">Kuro может прочитать этот пакет Switch 2, но эта сборка Kuro пока не может запускать игры Switch 2. Используйте вместо этого игру для Nintendo Switch.</string>
 +    <string name="cast_unavailable">Трансляция недоступна на этом устройстве</string>
  </resources>
 diff --git a/src/android/app/src/main/res/values-sr/arrays.xml b/src/android/app/src/main/res/values-sr/arrays.xml
@@ -196655,7 +196655,7 @@ index 0000000..580ff6b
 +    </string-array>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-sr/strings.xml b/src/android/app/src/main/res/values-sr/strings.xml
-index 066e033..5131f70 100644
+index 066e033..a516750 100644
 --- a/src/android/app/src/main/res/values-sr/strings.xml
 +++ b/src/android/app/src/main/res/values-sr/strings.xml
 @@ -3,6 +3,8 @@
@@ -196786,7 +196786,7 @@ index 066e033..5131f70 100644
      <string name="loader_error_video_core">Дошло је до грешке приликом иницијализације видео језгра</string>
      <string name="loader_error_video_core_description">То обично узрокује некомпатибилни ГПУ драјвер. Инсталирање прилагођеног ГПУ управљачког програма може решити овај проблем.</string>
 +    <string name="loader_error_switch2">Игре за Nintendo Switch 2 још нису подржане</string>
-+    <string name="loader_error_switch2_description">Kuro може да прочита овај Switch 2 пакет, али ова верзија Eden-а још не може да покрене игре за Switch 2. Користите игру за Nintendo Switch.</string>
++    <string name="loader_error_switch2_description">Kuro може да прочита овај Switch 2 пакет, али ова верзија Kuro-а још не може да покрене игре за Switch 2. Користите игру за Nintendo Switch.</string>
      <string name="loader_error_file_not_found">РОМ датотека не постоји</string>
  
      <string name="loader_requires_firmware">Игра захтева firmware</string>
@@ -197947,7 +197947,7 @@ index 066e033..5131f70 100644
 +</resources>
 diff --git a/src/android/app/src/main/res/values-th/strings.xml b/src/android/app/src/main/res/values-th/strings.xml
 new file mode 100644
-index 0000000..2aed5e8
+index 0000000..b6c572d
 --- /dev/null
 +++ b/src/android/app/src/main/res/values-th/strings.xml
 @@ -0,0 +1,1840 @@
@@ -198892,7 +198892,7 @@ index 0000000..2aed5e8
 +<string name="loader_error_video_core">เกิดข้อผิดพลาดในการเริ่มต้นแกนวิดีโอ</string>
 +<string name="loader_error_video_core_description">โดยทั่วไปเกิดจากไดรเวอร์ GPU ที่ไม่เข้ากัน การติดตั้งไดรเวอร์ GPU แบบกำหนดเองอาจแก้ปัญหานี้ได้</string>
 +<string name="loader_error_switch2">ยังไม่รองรับเกม Nintendo Switch 2</string>
-+<string name="loader_error_switch2_description">Kuro สามารถอ่านแพ็กเกจ Switch 2 นี้ได้ แต่บิลด์ Eden นี้ยังไม่สามารถรันเกม Switch 2 ได้ โปรดใช้เกม Nintendo Switch แทน</string>
++<string name="loader_error_switch2_description">Kuro สามารถอ่านแพ็กเกจ Switch 2 นี้ได้ แต่บิลด์ Kuro นี้ยังไม่สามารถรันเกม Switch 2 ได้ โปรดใช้เกม Nintendo Switch แทน</string>
 +<string name="loader_error_file_not_found">ไม่มีไฟล์ ROM</string>
 +<string name="loader_requires_firmware">เกมต้องใช้เฟิร์มแวร์</string>
 +<string name="loader_requires_firmware_description"><![CDATA[เกมนี้อาจต้องใช้เฟิร์มแวร์เพื่อทำงานอย่างถูกต้อง และคุณยังไม่ได้ติดตั้งเฟิร์มแวร์ใดๆ โปรดติดตั้งเฟิร์มแวร์ก่อนเริ่มเกม หรือกด \"ตกลง\" เพื่อเริ่มเกมต่อไป]]></string>
@@ -199792,7 +199792,7 @@ index 0000000..2aed5e8
 +<string name="cast_unavailable">ไม่สามารถแคสต์ได้บนอุปกรณ์นี้</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-uk/strings.xml b/src/android/app/src/main/res/values-uk/strings.xml
-index 66fbef6..83c8adc 100644
+index 66fbef6..cfdd431 100644
 --- a/src/android/app/src/main/res/values-uk/strings.xml
 +++ b/src/android/app/src/main/res/values-uk/strings.xml
 @@ -4,8 +4,8 @@
@@ -200096,11 +200096,11 @@ index 66fbef6..83c8adc 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Ігри для Nintendo Switch 2 ще не підтримуються</string>
-+    <string name="loader_error_switch2_description">Kuro може прочитати цей пакет Switch 2, але ця збірка Eden ще не може запускати ігри Switch 2. Використайте натомість гру для Nintendo Switch.</string>
++    <string name="loader_error_switch2_description">Kuro може прочитати цей пакет Switch 2, але ця збірка Kuro ще не може запускати ігри Switch 2. Використайте натомість гру для Nintendo Switch.</string>
 +    <string name="cast_unavailable">Трансляція недоступна на цьому пристрої</string>
  </resources>
 diff --git a/src/android/app/src/main/res/values-vi/strings.xml b/src/android/app/src/main/res/values-vi/strings.xml
-index 631e1c5..d7c3bbb 100644
+index 631e1c5..90678af 100644
 --- a/src/android/app/src/main/res/values-vi/strings.xml
 +++ b/src/android/app/src/main/res/values-vi/strings.xml
 @@ -52,7 +52,7 @@
@@ -200319,7 +200319,7 @@ index 631e1c5..d7c3bbb 100644
 +    <string name="device_profile_soc">SoC: %1$s</string>
 +    <string name="device_profile_ram">RAM: %1$s</string>
 +    <string name="loader_error_switch2">Trò chơi Nintendo Switch 2 chưa được hỗ trợ</string>
-+    <string name="loader_error_switch2_description">Kuro có thể đọc gói Switch 2 này, nhưng bản dựng Eden này chưa thể chạy trò chơi Switch 2. Hãy dùng trò chơi Nintendo Switch thay thế.</string>
++    <string name="loader_error_switch2_description">Kuro có thể đọc gói Switch 2 này, nhưng bản dựng Kuro này chưa thể chạy trò chơi Switch 2. Hãy dùng trò chơi Nintendo Switch thay thế.</string>
 +    <string name="cast_unavailable">Truyền phát không khả dụng trên thiết bị này</string>
 +
 +    <!-- App Language -->
@@ -200328,7 +200328,7 @@ index 631e1c5..d7c3bbb 100644
 +    <string name="app_language_system">Theo hệ thống</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values-zh-rCN/strings.xml b/src/android/app/src/main/res/values-zh-rCN/strings.xml
-index dd76519..0ecee9b 100644
+index dd76519..f2c6cd4 100644
 --- a/src/android/app/src/main/res/values-zh-rCN/strings.xml
 +++ b/src/android/app/src/main/res/values-zh-rCN/strings.xml
 @@ -1,12 +1,12 @@
@@ -200669,11 +200669,11 @@ index dd76519..0ecee9b 100644
 +    <string name="device_profile_soc">SoC：%1$s</string>
 +    <string name="device_profile_ram">RAM：%1$s</string>
 +    <string name="loader_error_switch2">尚不支持 Nintendo Switch 2 游戏</string>
-+    <string name="loader_error_switch2_description">Kuro 可以读取此 Switch 2 包，但此 Eden 版本尚无法运行 Switch 2 游戏。请改用 Nintendo Switch 游戏。</string>
++    <string name="loader_error_switch2_description">Kuro 可以读取此 Switch 2 包，但此 Kuro 版本尚无法运行 Switch 2 游戏。请改用 Nintendo Switch 游戏。</string>
 +    <string name="cast_unavailable">此设备不支持投屏</string>
  </resources>
 diff --git a/src/android/app/src/main/res/values-zh-rTW/strings.xml b/src/android/app/src/main/res/values-zh-rTW/strings.xml
-index 413d71d..07cbc02 100644
+index 413d71d..ad0457f 100644
 --- a/src/android/app/src/main/res/values-zh-rTW/strings.xml
 +++ b/src/android/app/src/main/res/values-zh-rTW/strings.xml
 @@ -1,12 +1,12 @@
@@ -201054,7 +201054,7 @@ index 413d71d..07cbc02 100644
 +    <string name="device_profile_soc">SoC：%1$s</string>
 +    <string name="device_profile_ram">RAM：%1$s</string>
 +    <string name="loader_error_switch2">尚未支援 Nintendo Switch 2 遊戲</string>
-+    <string name="loader_error_switch2_description">Kuro 可以讀取此 Switch 2 封裝，但此 Eden 版本尚無法執行 Switch 2 遊戲。請改用 Nintendo Switch 遊戲。</string>
++    <string name="loader_error_switch2_description">Kuro 可以讀取此 Switch 2 封裝，但此 Kuro 版本尚無法執行 Switch 2 遊戲。請改用 Nintendo Switch 遊戲。</string>
 +    <string name="cast_unavailable">此裝置不支援投放</string>
 +</resources>
 diff --git a/src/android/app/src/main/res/values/arrays.xml b/src/android/app/src/main/res/values/arrays.xml
@@ -201125,7 +201125,7 @@ index faa6ff9..05d4008 100644
 -<?xml version='1.0' encoding='utf-8'?><resources><color name='ic_launcher_background'>#0a1628</color></resources>
 +<?xml version='1.0' encoding='utf-8'?><resources><color name='ic_launcher_background'>#ffffff</color></resources>
 diff --git a/src/android/app/src/main/res/values/strings.xml b/src/android/app/src/main/res/values/strings.xml
-index 9a2aeb0..2ec8da6 100644
+index 9a2aeb0..ff11926 100644
 --- a/src/android/app/src/main/res/values/strings.xml
 +++ b/src/android/app/src/main/res/values/strings.xml
 @@ -2,16 +2,16 @@
@@ -201440,7 +201440,7 @@ index 9a2aeb0..2ec8da6 100644
      <string name="loader_error_video_core">An error occurred initializing the video core</string>
      <string name="loader_error_video_core_description">This is usually caused by an incompatible GPU driver. Installing a custom GPU driver may resolve this problem.</string>
 +    <string name="loader_error_switch2">Nintendo Switch 2 games are not supported yet</string>
-+    <string name="loader_error_switch2_description">Kuro can read this Switch 2 package, but this Eden build cannot execute Switch 2 games yet. Use a Nintendo Switch game instead.</string>
++    <string name="loader_error_switch2_description">Kuro can read this Switch 2 package, but this Kuro build cannot execute Switch 2 games yet. Use a Nintendo Switch game instead.</string>
      <string name="loader_error_file_not_found">ROM file does not exist</string>
  
      <string name="loader_requires_firmware">Game Requires Firmware</string>
