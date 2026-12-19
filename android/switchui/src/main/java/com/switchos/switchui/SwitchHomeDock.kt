@@ -156,7 +156,7 @@ internal fun DockButton(
     }
 }
 
-/** Search, order and folder picker. Eden had these on its games screen. */
+/** Search, order and folder picker for the Home screen. */
 @Composable
 internal fun OptionsPanel(
     palette: SwitchPalette,

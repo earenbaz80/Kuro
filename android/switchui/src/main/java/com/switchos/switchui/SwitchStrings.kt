@@ -3,7 +3,7 @@
 
 package com.switchos.switchui
 
-/** Translations of the Home Menu and Settings for every language Eden ships. */
+/** Translations of the Home Menu and Settings for every language Kuro ships. */
 internal object SwitchStrings {
     private val keys = listOf(
         "Profiles",
@@ -64,6 +64,11 @@ internal object SwitchStrings {
         "Data",
         "Application",
         "Information",
+        "Empty",
+        "Enter a value",
+        "Cancel",
+        "Save",
+        "Warning",
     )
 
     private val powerOffLabels: Map<SwitchLanguage, String> = mapOf(

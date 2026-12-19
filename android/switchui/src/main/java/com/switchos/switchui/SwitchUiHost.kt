@@ -22,7 +22,7 @@ import kotlin.math.min
 enum class SwitchUiScreen { HOME, SETTINGS }
 
 /**
- * Entry point of the module. Eden's activity calls this one composable and gives it
+ * Entry point of the module. Kuro's activity calls this one composable and gives it
  * the game list plus the actions it must run.
  *
  * ```

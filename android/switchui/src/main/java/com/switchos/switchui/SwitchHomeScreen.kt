@@ -153,7 +153,7 @@ fun SwitchHomeScreen(
     // The phone's back gesture closes the options panel.
     BackHandler(enabled = showOptions) { showOptions = false }
 
-    // Eden let you search and sort on this screen; we keep both behind the dock buttons.
+    // Search and sort stay behind the dock buttons.
     val visible = remember(games, query, sort) {
         val matching = if (query.isBlank()) {
             games

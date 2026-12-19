@@ -4,7 +4,7 @@
 
 Proyecto nativo de Android Studio generado junto al prototipo web.
 
-## Eden
+## Kuro
 
 - `switchui/`: nuestras pantallas Switch en Compose (Home Menu y Ajustes).
 - `switchui-demo/`: app mínima para ver esas pantallas con datos de ejemplo.
@@ -16,7 +16,7 @@ Proyecto nativo de Android Studio generado junto al prototipo web.
 ## Compilar el demo de la UI (`switchui-demo`)
 
 `settings.gradle.kts` de esta carpeta solo incluye `:app`. El demo tiene su propio
-build en `demo-build/`, que incluye `switchui` y `switchui-demo` sin Eden.
+build en `demo-build/`, que incluye `switchui` y `switchui-demo` sin la app principal.
 
 Comando, desde la raíz del repositorio:
 

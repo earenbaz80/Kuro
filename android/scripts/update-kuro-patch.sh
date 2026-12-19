@@ -55,8 +55,8 @@ done
 git -C "${BASE}" add -A
 git -C "${BASE}" -c user.name=Kuro -c user.email=kuro@localhost commit -qm base
 
-git -C "${BASE}" --work-tree="${EDEN_HOST}" add -N -A . 2>/dev/null || true
-git -C "${BASE}" --work-tree="${EDEN_HOST}" diff --binary > "${OUT}.tmp"
+git -C "${BASE}" --work-tree="${EDEN_HOST}" add -A .
+git -C "${BASE}" --work-tree="${EDEN_HOST}" diff --cached --binary > "${OUT}.tmp"
 mv "${OUT}.tmp" "${OUT}"
 
 # Check that the new patch applies to a clean base with 0001-0008, like patch-kuro.sh does.
