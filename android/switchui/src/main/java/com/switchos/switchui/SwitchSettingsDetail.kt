@@ -99,7 +99,8 @@ data class SwitchSettingEntry(
     val title: String,
     val description: String = "",
     val control: SwitchSettingControl,
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    val hasOptions: Boolean = false
 )
 
 /** A titled group of [SwitchSettingEntry] rows. An empty title starts the list without header. */
@@ -126,6 +127,7 @@ fun SwitchSettingsDetailScreen(
     onSlider: (String, Int) -> Unit,
     onText: (String, String) -> Unit,
     onValueClick: (String) -> Unit,
+    onOptionsClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val palette = paletteFor(themeMode)
@@ -209,7 +211,8 @@ fun SwitchSettingsDetailScreen(
                             textEntry = entry
                         },
                         onSlider = onSlider,
-                        onValueClick = onValueClick
+                        onValueClick = onValueClick,
+                        onOptionsClick = { onOptionsClick(entry.id) }
                     )
                 }
             }
@@ -260,7 +263,8 @@ private fun SwitchSettingRow(
     onChoiceClick: () -> Unit,
     onTextClick: () -> Unit,
     onSlider: (String, Int) -> Unit,
-    onValueClick: (String) -> Unit
+    onValueClick: (String) -> Unit,
+    onOptionsClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(12.dp)
     val alpha = if (entry.enabled) 1f else 0.45f
@@ -335,6 +339,23 @@ private fun SwitchSettingRow(
                 ControlValueText(palette, control.label, true)
             }
             else -> Unit
+        }
+        if (entry.hasOptions && entry.enabled) {
+            Spacer(Modifier.width(4.dp))
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onOptionsClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = SwitchIcons.Settings,
+                    contentDescription = null,
+                    tint = palette.textSecondary,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
         }
     }
 }

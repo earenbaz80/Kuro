@@ -6389,10 +6389,10 @@ index 0000000..b348c99
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt
 new file mode 100644
-index 0000000..3a2901f
+index 0000000..7e41ad7
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt
-@@ -0,0 +1,1256 @@
+@@ -0,0 +1,1826 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -6400,12 +6400,19 @@ index 0000000..3a2901f
 +
 +import android.content.Context
 +import android.os.Build
++import android.widget.Toast
 +import com.switchos.switchui.SwitchSettingChoice
 +import com.switchos.switchui.SwitchSettingControl
 +import com.switchos.switchui.SwitchSettingEntry
 +import com.switchos.switchui.SwitchSettingsSection
 +import org.yuzu.yuzu_emu.NativeLibrary
 +import org.yuzu.yuzu_emu.R
++import org.yuzu.yuzu_emu.features.input.NativeInput
++import org.yuzu.yuzu_emu.features.input.model.AnalogDirection
++import org.yuzu.yuzu_emu.features.input.model.NativeAnalog
++import org.yuzu.yuzu_emu.features.input.model.NativeButton
++import org.yuzu.yuzu_emu.features.input.model.NpadStyleIndex
++import org.yuzu.yuzu_emu.features.input.model.PlayerInput
 +import org.yuzu.yuzu_emu.features.settings.model.AbstractSetting
 +import org.yuzu.yuzu_emu.features.settings.model.BooleanSetting
 +import org.yuzu.yuzu_emu.features.settings.model.ByteSetting
@@ -6415,7 +6422,11 @@ index 0000000..3a2901f
 +import org.yuzu.yuzu_emu.features.settings.model.Settings
 +import org.yuzu.yuzu_emu.features.settings.model.ShortSetting
 +import org.yuzu.yuzu_emu.features.settings.model.StringSetting
++import org.yuzu.yuzu_emu.features.settings.model.view.AnalogInputSetting
++import org.yuzu.yuzu_emu.features.settings.model.view.ButtonInputSetting
 +import org.yuzu.yuzu_emu.features.settings.model.view.DateTimeSetting
++import org.yuzu.yuzu_emu.features.settings.model.view.InputSetting
++import org.yuzu.yuzu_emu.features.settings.model.view.ModifierInputSetting
 +import org.yuzu.yuzu_emu.features.settings.model.view.PathSetting
 +import org.yuzu.yuzu_emu.features.settings.model.view.SettingsItem
 +import org.yuzu.yuzu_emu.features.settings.model.view.SingleChoiceSetting
@@ -6426,6 +6437,7 @@ index 0000000..3a2901f
 +import org.yuzu.yuzu_emu.overlay.OverlayProfileManager
 +import org.yuzu.yuzu_emu.utils.DirectoryInitialization
 +import org.yuzu.yuzu_emu.utils.FullscreenHelper
++import org.yuzu.yuzu_emu.utils.InputHandler
 +import org.yuzu.yuzu_emu.utils.LosslessScalingHelper
 +import org.yuzu.yuzu_emu.utils.NativeConfig
 +import org.yuzu.yuzu_emu.utils.NativePostProcessing
@@ -6445,6 +6457,7 @@ index 0000000..3a2901f
 +    const val SECTION_GRAPHICS = "emu_graphics"
 +    const val SECTION_AUDIO = "emu_audio"
 +    const val SECTION_CONTROLS = "emu_controls"
++    const val SECTION_CONTROLS_PLAYER_PREFIX = "emu_controls_player_"
 +    const val SECTION_INPUT_OVERLAY = "emu_input_overlay"
 +    const val SECTION_PERFORMANCE_OVERLAY = "emu_performance_overlay"
 +    const val SECTION_SOC_OVERLAY = "emu_device_overlay"
@@ -6461,6 +6474,22 @@ index 0000000..3a2901f
 +    const val ACTION_CUSTOM_PATHS = "action_custom_paths"
 +    const val ACTION_RESET_SETTINGS = "action_reset_settings"
 +    const val ACTION_PLAYER_PREFIX = "action_player_"
++    const val PREFIX_PLAYER_CONNECTED = "player_connected:"
++    const val PREFIX_PLAYER_TYPE = "player_controller_type:"
++    const val PREFIX_PLAYER_AUTO_MAP = "player_auto_map:"
++    const val PREFIX_PLAYER_MAPPING_FILTER = "player_mapping_filter:"
++    const val PREFIX_PLAYER_PROFILE = "player_profile:"
++    const val PREFIX_PLAYER_RESET = "player_reset:"
++    const val PREFIX_PLAYER_VIBRATION = "player_vibration:"
++    const val PREFIX_PLAYER_SYSTEM_VIBRATOR = "player_system_vibrator:"
++    const val PREFIX_PLAYER_VIBRATION_STRENGTH = "player_vibration_strength:"
++    const val PREFIX_PLAYER_BUTTON = "player_button:"
++    const val PREFIX_PLAYER_ANALOG = "player_analog:"
++    const val PREFIX_PLAYER_MODIFIER = "player_modifier:"
++    const val PREFIX_PLAYER_RANGE = "player_range:"
++    const val PREFIX_PLAYER_DEADZONE = "player_deadzone:"
++    const val PREFIX_PLAYER_MODIFIER_RANGE = "player_modifier_range:"
++    const val PREFIX_PLAYER_OPTIONS = "player_options:"
 +    const val ACTION_PATH_SAVE = "action_path_save"
 +    const val ACTION_PATH_NAND = "action_path_nand"
 +    const val ACTION_PATH_SDMC = "action_path_sdmc"
@@ -6487,27 +6516,50 @@ index 0000000..3a2901f
 +    private var presetPickerOpen = false
 +    private val expandedShaderSlots = mutableSetOf<Int>()
 +
-+    fun sectionTitle(context: Context, sectionId: String): String = context.getString(
-+        when (sectionId) {
-+            SECTION_SYSTEM -> R.string.preferences_system
-+            SECTION_GRAPHICS -> R.string.preferences_graphics
-+            SECTION_AUDIO -> R.string.preferences_audio
-+            SECTION_CONTROLS -> R.string.preferences_controls
-+            SECTION_INPUT_OVERLAY -> R.string.input_overlay_options
-+            SECTION_PERFORMANCE_OVERLAY -> R.string.stats_overlay_options
-+            SECTION_SOC_OVERLAY -> R.string.soc_overlay_options
-+            SECTION_FRAME_GEN -> R.string.frame_gen
-+            SECTION_ADVANCED -> R.string.advanced_settings
-+            SECTION_DEBUG -> R.string.preferences_debug
-+            SECTION_CUSTOM_PATHS -> R.string.preferences_custom_paths
-+            SECTION_APP_EXTRAS -> R.string.kuro_extra_app_settings
-+            SECTION_POST_PROCESSING -> R.string.post_processing
-+            else -> R.string.preferences_settings
-+        }
-+    )
++    fun playerSectionId(playerIndex: Int): String = SECTION_CONTROLS_PLAYER_PREFIX + playerIndex
 +
-+    fun buildSections(context: Context, sectionId: String): List<SwitchSettingsSection> =
-+        when (sectionId) {
++    fun playerIndexForSection(sectionId: String): Int? =
++        if (sectionId.startsWith(SECTION_CONTROLS_PLAYER_PREFIX)) {
++            sectionId.removePrefix(SECTION_CONTROLS_PLAYER_PREFIX).toIntOrNull()?.takeIf { it in 0 until 8 }
++        } else {
++            null
++        }
++
++    fun playerConnectedKey(playerIndex: Int): String = PREFIX_PLAYER_CONNECTED + playerIndex
++
++    fun playerResetKey(playerIndex: Int): String = PREFIX_PLAYER_RESET + playerIndex
++
++    fun sectionTitle(context: Context, sectionId: String): String {
++        playerIndexForSection(sectionId)?.let { return Settings.getPlayerString(it + 1) }
++        return context.getString(
++            when (sectionId) {
++                SECTION_SYSTEM -> R.string.preferences_system
++                SECTION_GRAPHICS -> R.string.preferences_graphics
++                SECTION_AUDIO -> R.string.preferences_audio
++                SECTION_CONTROLS -> R.string.preferences_controls
++                SECTION_INPUT_OVERLAY -> R.string.input_overlay_options
++                SECTION_PERFORMANCE_OVERLAY -> R.string.stats_overlay_options
++                SECTION_SOC_OVERLAY -> R.string.soc_overlay_options
++                SECTION_FRAME_GEN -> R.string.frame_gen
++                SECTION_ADVANCED -> R.string.advanced_settings
++                SECTION_DEBUG -> R.string.preferences_debug
++                SECTION_CUSTOM_PATHS -> R.string.preferences_custom_paths
++                SECTION_APP_EXTRAS -> R.string.kuro_extra_app_settings
++                SECTION_POST_PROCESSING -> R.string.post_processing
++                else -> R.string.preferences_settings
++            }
++        )
++    }
++
++    fun buildSections(
++        context: Context,
++        sectionId: String,
++        currentDevice: Int = 0
++    ): List<SwitchSettingsSection> {
++        playerIndexForSection(sectionId)?.let {
++            return controlPlayerSections(context, it, currentDevice)
++        }
++        return when (sectionId) {
 +            SECTION_SYSTEM -> systemSections(context)
 +            SECTION_GRAPHICS -> graphicsSections(context)
 +            SECTION_AUDIO -> audioSections(context)
@@ -6523,6 +6575,7 @@ index 0000000..3a2901f
 +            SECTION_POST_PROCESSING -> postProcessingSections(context)
 +            else -> emptyList()
 +        }
++    }
 +
 +    private fun systemSections(context: Context): List<SwitchSettingsSection> = buildList {
 +        add(
@@ -6661,6 +6714,476 @@ index 0000000..3a2901f
 +            )
 +        }
 +        return listOf(SwitchSettingsSection(entries = entries))
++    }
++
++    private fun controlPlayerSections(
++        context: Context,
++        playerIndex: Int,
++        currentDevice: Int
++    ): List<SwitchSettingsSection> {
++        InputHandler.updateControllerData()
++        val playerSettings = NativeConfig.getInputSettings(true).getOrNull(playerIndex)
++        val connected = NativeInput.getIsConnected(playerIndex)
++        val unknown = context.getString(R.string.unknown)
++        val styleIndex = NativeInput.getStyleIndex(playerIndex)
++
++        val general = mutableListOf<SwitchSettingEntry>()
++        general.add(
++            SwitchSettingEntry(
++                id = PREFIX_PLAYER_CONNECTED + playerIndex,
++                title = context.getString(R.string.connected),
++                control = SwitchSettingControl.Toggle(connected)
++            )
++        )
++        if (connected) {
++            val styleTags = NativeInput.getSupportedStyleTags(playerIndex)
++            general.add(
++                SwitchSettingEntry(
++                    id = PREFIX_PLAYER_TYPE + playerIndex,
++                    title = context.getString(R.string.controller_type),
++                    control = SwitchSettingControl.Choice(
++                        value = styleTags.indexOfFirst { it == styleIndex },
++                        choices = styleTags.mapIndexed { index, tag ->
++                            SwitchSettingChoice(index, context.getString(tag.nameId))
++                        }
++                    )
++                )
++            )
++        }
++        val autoChoices = InputHandler.registeredControllers.mapNotNull { controller ->
++            val port = controller.get("port", -1)
++            if (port == 100 || port == -1) null else controller.get("display", unknown)
++        }.mapIndexed { index, label -> SwitchSettingChoice(index, label) }
++        general.add(
++            SwitchSettingEntry(
++                id = PREFIX_PLAYER_AUTO_MAP + playerIndex,
++                title = context.getString(R.string.auto_map),
++                description = context.getString(R.string.auto_map_description),
++                control = SwitchSettingControl.Choice(value = -1, choices = autoChoices)
++            )
++        )
++        val filterChoices = InputHandler.registeredControllers.mapNotNull { controller ->
++            if (controller.get("port", 0) == 100) null else controller.get("display", unknown)
++        }.mapIndexed { index, label -> SwitchSettingChoice(index, label) }
++        general.add(
++            SwitchSettingEntry(
++                id = PREFIX_PLAYER_MAPPING_FILTER + playerIndex,
++                title = context.getString(R.string.input_mapping_filter),
++                description = context.getString(R.string.input_mapping_filter_description),
++                control = SwitchSettingControl.Choice(value = currentDevice, choices = filterChoices)
++            )
++        )
++        general.add(
++            actionEntry(
++                id = PREFIX_PLAYER_PROFILE + playerIndex,
++                title = context.getString(R.string.profile),
++                label = playerSettings?.profileName.orEmpty().ifEmpty {
++                    context.getString(R.string.not_set)
++                }
++            )
++        )
++        general.add(
++            actionEntry(
++                id = PREFIX_PLAYER_RESET + playerIndex,
++                title = context.getString(R.string.reset_to_default)
++            )
++        )
++        val sections = mutableListOf(SwitchSettingsSection(entries = general))
++
++        fun button(nativeButton: NativeButton, titleRes: Int): SwitchSettingEntry {
++            val key = "$PREFIX_PLAYER_BUTTON$playerIndex:${nativeButton.int}"
++            return inputEntry(key, ButtonInputSetting(playerIndex, nativeButton, titleId = titleRes))
++        }
++
++        fun analogEntry(stick: NativeAnalog, direction: AnalogDirection): SwitchSettingEntry {
++            val titleRes = when (direction) {
++                AnalogDirection.Up -> R.string.up
++                AnalogDirection.Down -> R.string.down
++                AnalogDirection.Left -> R.string.left
++                AnalogDirection.Right -> R.string.right
++            }
++            val key = "$PREFIX_PLAYER_ANALOG$playerIndex:${stick.int}:${direction.int}"
++            return inputEntry(
++                key,
++                AnalogInputSetting(playerIndex, stick, direction, titleId = titleRes)
++            )
++        }
++
++        fun stickSlider(
++            prefix: String,
++            stick: NativeAnalog,
++            param: String,
++            labelRes: Int,
++            defaultValue: Float,
++            min: Int = 0,
++            max: Int = 100
++        ): SwitchSettingEntry {
++            val params = NativeInput.getStickParam(playerIndex, stick)
++            return SwitchSettingEntry(
++                id = "$prefix$playerIndex:${stick.int}",
++                title = context.getString(labelRes),
++                control = SwitchSettingControl.Slider(
++                    value = (params.get(param, defaultValue) * 100).toInt(),
++                    min = min,
++                    max = max
++                )
++            )
++        }
++
++        fun extraStickEntries(stick: NativeAnalog): List<SwitchSettingEntry> {
++            val params = NativeInput.getStickParam(playerIndex, stick)
++            return if (NativeInput.isController(params)) {
++                listOf(
++                    stickSlider(
++                        PREFIX_PLAYER_RANGE,
++                        stick,
++                        "range",
++                        R.string.range,
++                        0.95f,
++                        min = 25,
++                        max = 150
++                    ),
++                    stickSlider(
++                        PREFIX_PLAYER_DEADZONE,
++                        stick,
++                        "deadzone",
++                        R.string.deadzone,
++                        0.15f
++                    )
++                )
++            } else {
++                listOf(
++                    inputEntry(
++                        "$PREFIX_PLAYER_MODIFIER$playerIndex:${stick.int}",
++                        ModifierInputSetting(playerIndex, stick, titleId = R.string.modifier)
++                    ),
++                    stickSlider(
++                        PREFIX_PLAYER_MODIFIER_RANGE,
++                        stick,
++                        "modifier_scale",
++                        R.string.modifier_range,
++                        0.5f
++                    )
++                )
++            }
++        }
++
++        val buttonEntries = when (styleIndex) {
++            NpadStyleIndex.Fullkey,
++            NpadStyleIndex.Handheld,
++            NpadStyleIndex.JoyconDual -> listOf(
++                button(NativeButton.A, R.string.button_a),
++                button(NativeButton.B, R.string.button_b),
++                button(NativeButton.X, R.string.button_x),
++                button(NativeButton.Y, R.string.button_y),
++                button(NativeButton.Plus, R.string.button_plus),
++                button(NativeButton.Minus, R.string.button_minus),
++                button(NativeButton.Home, R.string.button_home),
++                button(NativeButton.Capture, R.string.button_capture)
++            )
++            NpadStyleIndex.JoyconLeft -> listOf(
++                button(NativeButton.Minus, R.string.button_minus),
++                button(NativeButton.Capture, R.string.button_capture)
++            )
++            NpadStyleIndex.JoyconRight -> listOf(
++                button(NativeButton.A, R.string.button_a),
++                button(NativeButton.B, R.string.button_b),
++                button(NativeButton.X, R.string.button_x),
++                button(NativeButton.Y, R.string.button_y),
++                button(NativeButton.Plus, R.string.button_plus),
++                button(NativeButton.Home, R.string.button_home)
++            )
++            NpadStyleIndex.GameCube -> listOf(
++                button(NativeButton.A, R.string.button_a),
++                button(NativeButton.B, R.string.button_b),
++                button(NativeButton.X, R.string.button_x),
++                button(NativeButton.Y, R.string.button_y),
++                button(NativeButton.Plus, R.string.start_pause)
++            )
++            else -> emptyList()
++        }
++        if (buttonEntries.isNotEmpty()) {
++            sections.add(
++                SwitchSettingsSection(
++                    title = context.getString(R.string.buttons),
++                    entries = buttonEntries
++                )
++            )
++        }
++
++        when (styleIndex) {
++            NpadStyleIndex.Fullkey,
++            NpadStyleIndex.Handheld,
++            NpadStyleIndex.JoyconDual,
++            NpadStyleIndex.JoyconLeft -> sections.add(
++                SwitchSettingsSection(
++                    title = context.getString(R.string.dpad),
++                    entries = listOf(
++                        button(NativeButton.DUp, R.string.up),
++                        button(NativeButton.DDown, R.string.down),
++                        button(NativeButton.DLeft, R.string.left),
++                        button(NativeButton.DRight, R.string.right)
++                    )
++                )
++            )
++            else -> Unit
++        }
++
++        when (styleIndex) {
++            NpadStyleIndex.Fullkey,
++            NpadStyleIndex.Handheld,
++            NpadStyleIndex.JoyconDual,
++            NpadStyleIndex.JoyconLeft -> sections.add(
++                SwitchSettingsSection(
++                    title = context.getString(R.string.left_stick),
++                    entries = buildList {
++                        add(analogEntry(NativeAnalog.LStick, AnalogDirection.Up))
++                        add(analogEntry(NativeAnalog.LStick, AnalogDirection.Down))
++                        add(analogEntry(NativeAnalog.LStick, AnalogDirection.Left))
++                        add(analogEntry(NativeAnalog.LStick, AnalogDirection.Right))
++                        add(button(NativeButton.LStick, R.string.pressed))
++                        addAll(extraStickEntries(NativeAnalog.LStick))
++                    }
++                )
++            )
++            NpadStyleIndex.GameCube -> sections.add(
++                SwitchSettingsSection(
++                    title = context.getString(R.string.control_stick),
++                    entries = buildList {
++                        add(analogEntry(NativeAnalog.LStick, AnalogDirection.Up))
++                        add(analogEntry(NativeAnalog.LStick, AnalogDirection.Down))
++                        add(analogEntry(NativeAnalog.LStick, AnalogDirection.Left))
++                        add(analogEntry(NativeAnalog.LStick, AnalogDirection.Right))
++                        addAll(extraStickEntries(NativeAnalog.LStick))
++                    }
++                )
++            )
++            else -> Unit
++        }
++
++        when (styleIndex) {
++            NpadStyleIndex.Fullkey,
++            NpadStyleIndex.Handheld,
++            NpadStyleIndex.JoyconDual,
++            NpadStyleIndex.JoyconRight -> sections.add(
++                SwitchSettingsSection(
++                    title = context.getString(R.string.right_stick),
++                    entries = buildList {
++                        add(analogEntry(NativeAnalog.RStick, AnalogDirection.Up))
++                        add(analogEntry(NativeAnalog.RStick, AnalogDirection.Down))
++                        add(analogEntry(NativeAnalog.RStick, AnalogDirection.Left))
++                        add(analogEntry(NativeAnalog.RStick, AnalogDirection.Right))
++                        add(button(NativeButton.RStick, R.string.pressed))
++                        addAll(extraStickEntries(NativeAnalog.RStick))
++                    }
++                )
++            )
++            NpadStyleIndex.GameCube -> sections.add(
++                SwitchSettingsSection(
++                    title = context.getString(R.string.c_stick),
++                    entries = buildList {
++                        add(analogEntry(NativeAnalog.RStick, AnalogDirection.Up))
++                        add(analogEntry(NativeAnalog.RStick, AnalogDirection.Down))
++                        add(analogEntry(NativeAnalog.RStick, AnalogDirection.Left))
++                        add(analogEntry(NativeAnalog.RStick, AnalogDirection.Right))
++                        addAll(extraStickEntries(NativeAnalog.RStick))
++                    }
++                )
++            )
++            else -> Unit
++        }
++
++        val triggerEntries = when (styleIndex) {
++            NpadStyleIndex.Fullkey,
++            NpadStyleIndex.Handheld -> listOf(
++                button(NativeButton.L, R.string.button_l),
++                button(NativeButton.R, R.string.button_r),
++                button(NativeButton.ZL, R.string.button_zl),
++                button(NativeButton.ZR, R.string.button_zr)
++            )
++            NpadStyleIndex.JoyconDual -> listOf(
++                button(NativeButton.L, R.string.button_l),
++                button(NativeButton.R, R.string.button_r),
++                button(NativeButton.ZL, R.string.button_zl),
++                button(NativeButton.ZR, R.string.button_zr),
++                button(NativeButton.SLLeft, R.string.button_sl_left),
++                button(NativeButton.SRLeft, R.string.button_sr_left),
++                button(NativeButton.SLRight, R.string.button_sl_right),
++                button(NativeButton.SRRight, R.string.button_sr_right)
++            )
++            NpadStyleIndex.JoyconLeft -> listOf(
++                button(NativeButton.L, R.string.button_l),
++                button(NativeButton.ZL, R.string.button_zl),
++                button(NativeButton.SLLeft, R.string.button_sl_left),
++                button(NativeButton.SRLeft, R.string.button_sr_left)
++            )
++            NpadStyleIndex.JoyconRight -> listOf(
++                button(NativeButton.R, R.string.button_r),
++                button(NativeButton.ZR, R.string.button_zr),
++                button(NativeButton.SLRight, R.string.button_sl_right),
++                button(NativeButton.SRRight, R.string.button_sr_right)
++            )
++            NpadStyleIndex.GameCube -> listOf(
++                button(NativeButton.R, R.string.button_z),
++                button(NativeButton.ZL, R.string.button_l),
++                button(NativeButton.ZR, R.string.button_r)
++            )
++            else -> emptyList()
++        }
++        if (triggerEntries.isNotEmpty()) {
++            sections.add(
++                SwitchSettingsSection(
++                    title = context.getString(R.string.triggers),
++                    entries = triggerEntries
++                )
++            )
++        }
++
++        val vibrationEnabled = playerSettings?.vibrationEnabled ?: true
++        val vibrationEntries = mutableListOf<SwitchSettingEntry>()
++        vibrationEntries.add(
++            SwitchSettingEntry(
++                id = PREFIX_PLAYER_VIBRATION + playerIndex,
++                title = context.getString(R.string.vibration),
++                control = SwitchSettingControl.Toggle(vibrationEnabled)
++            )
++        )
++        if (vibrationEnabled) {
++            vibrationEntries.add(
++                SwitchSettingEntry(
++                    id = PREFIX_PLAYER_SYSTEM_VIBRATOR + playerIndex,
++                    title = context.getString(R.string.use_system_vibrator),
++                    control = SwitchSettingControl.Toggle(
++                        playerSettings?.useSystemVibrator ?: (playerIndex == 0)
++                    )
++                )
++            )
++            vibrationEntries.add(
++                SwitchSettingEntry(
++                    id = PREFIX_PLAYER_VIBRATION_STRENGTH + playerIndex,
++                    title = context.getString(R.string.vibration_strength),
++                    control = SwitchSettingControl.Slider(
++                        value = playerSettings?.vibrationStrength ?: 100,
++                        min = 0,
++                        max = 100,
++                        unit = "%"
++                    )
++                )
++            )
++        }
++        sections.add(
++            SwitchSettingsSection(
++                title = context.getString(R.string.vibration),
++                entries = vibrationEntries
++            )
++        )
++        return sections
++    }
++
++    private fun inputEntry(key: String, setting: InputSetting): SwitchSettingEntry {
++        val hasOptions = when (setting) {
++            is AnalogInputSetting -> {
++                val params = NativeInput.getStickParam(setting.playerIndex, setting.nativeAnalog)
++                params.get("engine", "") == "analog_from_button" ||
++                    params.has("axis_x") || params.has("axis_y")
++            }
++            is ButtonInputSetting -> {
++                val params = NativeInput.getButtonParam(setting.playerIndex, setting.nativeButton)
++                params.has("code") || params.has("button") || params.has("hat") || params.has("axis")
++            }
++            is ModifierInputSetting -> NativeInput.getStickParam(
++                setting.playerIndex,
++                setting.nativeAnalog
++            ).has("modifier")
++            else -> false
++        }
++        return SwitchSettingEntry(
++            id = key,
++            title = setting.title,
++            control = SwitchSettingControl.Action(setting.getSelectedValue()),
++            hasOptions = hasOptions
++        )
++    }
++
++    fun inputSettingFor(key: String): InputSetting? {
++        parsePlayerKey(key, PREFIX_PLAYER_BUTTON)?.takeIf { it.size == 2 }?.let {
++            val playerIndex = it[0]
++            val button = NativeButton.from(it[1])
++            val gameCube = NativeInput.getStyleIndex(playerIndex) == NpadStyleIndex.GameCube
++            val titleRes = when {
++                gameCube && button == NativeButton.Plus -> R.string.start_pause
++                gameCube && button == NativeButton.R -> R.string.button_z
++                gameCube && button == NativeButton.ZL -> R.string.button_l
++                gameCube && button == NativeButton.ZR -> R.string.button_r
++                button == NativeButton.A -> R.string.button_a
++                button == NativeButton.B -> R.string.button_b
++                button == NativeButton.X -> R.string.button_x
++                button == NativeButton.Y -> R.string.button_y
++                button == NativeButton.LStick || button == NativeButton.RStick -> R.string.pressed
++                button == NativeButton.L -> R.string.button_l
++                button == NativeButton.R -> R.string.button_r
++                button == NativeButton.ZL -> R.string.button_zl
++                button == NativeButton.ZR -> R.string.button_zr
++                button == NativeButton.Plus -> R.string.button_plus
++                button == NativeButton.Minus -> R.string.button_minus
++                button == NativeButton.DLeft -> R.string.left
++                button == NativeButton.DUp -> R.string.up
++                button == NativeButton.DRight -> R.string.right
++                button == NativeButton.DDown -> R.string.down
++                button == NativeButton.SLLeft -> R.string.button_sl_left
++                button == NativeButton.SRLeft -> R.string.button_sr_left
++                button == NativeButton.Home -> R.string.button_home
++                button == NativeButton.Capture -> R.string.button_capture
++                button == NativeButton.SLRight -> R.string.button_sl_right
++                button == NativeButton.SRRight -> R.string.button_sr_right
++                else -> R.string.button_a
++            }
++            return ButtonInputSetting(playerIndex, button, titleId = titleRes)
++        }
++        parsePlayerKey(key, PREFIX_PLAYER_ANALOG)?.takeIf { it.size == 3 }?.let {
++            val direction = AnalogDirection.entries.firstOrNull { dir -> dir.int == it[2] } ?: return@let
++            val titleRes = when (direction) {
++                AnalogDirection.Up -> R.string.up
++                AnalogDirection.Down -> R.string.down
++                AnalogDirection.Left -> R.string.left
++                AnalogDirection.Right -> R.string.right
++            }
++            return AnalogInputSetting(
++                it[0],
++                NativeAnalog.from(it[1]),
++                direction,
++                titleId = titleRes
++            )
++        }
++        parsePlayerKey(key, PREFIX_PLAYER_MODIFIER)?.takeIf { it.size == 2 }?.let {
++            return ModifierInputSetting(it[0], NativeAnalog.from(it[1]), titleId = R.string.modifier)
++        }
++        return null
++    }
++
++    private fun parsePlayerKey(key: String, prefix: String): List<Int>? {
++        if (!key.startsWith(prefix)) return null
++        val raw = key.removePrefix(prefix)
++        if (raw.isEmpty()) return null
++        return raw.split(':').map { it.toIntOrNull() ?: return null }
++    }
++
++    private fun updatePlayerInputSettings(playerIndex: Int, mutate: (PlayerInput) -> Unit) {
++        val settings = NativeConfig.getInputSettings(true)
++        val player = settings.getOrNull(playerIndex) ?: return
++        mutate(player)
++        NativeConfig.setInputSettings(settings, true)
++    }
++
++    private fun setStickParamValue(
++        playerIndex: Int,
++        stick: NativeAnalog,
++        paramName: String,
++        value: Float
++    ) {
++        val params = NativeInput.getStickParam(playerIndex, stick)
++        params.set(paramName, value)
++        NativeInput.setStickParam(playerIndex, stick, params)
 +    }
 +
 +    private fun inputOverlaySections(context: Context): List<SwitchSettingsSection> {
@@ -7544,6 +8067,18 @@ index 0000000..3a2901f
 +    }
 +
 +    fun setToggle(context: Context, key: String, checked: Boolean) {
++        parsePlayerKey(key, PREFIX_PLAYER_CONNECTED)?.takeIf { it.size == 1 }?.let {
++            NativeInput.connectControllers(it[0], checked)
++            return
++        }
++        parsePlayerKey(key, PREFIX_PLAYER_VIBRATION)?.takeIf { it.size == 1 }?.let {
++            updatePlayerInputSettings(it[0]) { player -> player.vibrationEnabled = checked }
++            return
++        }
++        parsePlayerKey(key, PREFIX_PLAYER_SYSTEM_VIBRATOR)?.takeIf { it.size == 1 }?.let {
++            updatePlayerInputSettings(it[0]) { player -> player.useSystemVibrator = checked }
++            return
++        }
 +        when (key) {
 +            KEY_BLACK_BACKGROUNDS -> {
 +                BooleanSetting.BLACK_BACKGROUNDS.setBoolean(checked)
@@ -7559,7 +8094,26 @@ index 0000000..3a2901f
 +        }
 +    }
 +
-+    fun setChoice(key: String, value: Int) {
++    fun setChoice(context: Context, key: String, value: Int) {
++        parsePlayerKey(key, PREFIX_PLAYER_TYPE)?.takeIf { it.size == 1 }?.let {
++            val playerIndex = it[0]
++            NativeInput.getSupportedStyleTags(playerIndex).getOrNull(value)?.let { style ->
++                NativeInput.setStyleIndex(playerIndex, style)
++            }
++            return
++        }
++        parsePlayerKey(key, PREFIX_PLAYER_AUTO_MAP)?.takeIf { it.size == 1 }?.let {
++            val playerIndex = it[0]
++            val controller = InputHandler.registeredControllers.getOrNull(value + 1) ?: return
++            val displayName = controller.get("display", context.getString(R.string.unknown))
++            NativeInput.updateMappingsWithDefault(playerIndex, controller, displayName)
++            Toast.makeText(
++                context,
++                context.getString(R.string.attempted_auto_map, displayName),
++                Toast.LENGTH_SHORT
++            ).show()
++            return
++        }
 +        when (key) {
 +            OverlayProfileManager.profileSetting.key ->
 +                OverlayProfileManager.profileSetting.setInt(value)
@@ -7582,6 +8136,22 @@ index 0000000..3a2901f
 +    }
 +
 +    fun setSlider(key: String, value: Int) {
++        parsePlayerKey(key, PREFIX_PLAYER_RANGE)?.takeIf { it.size == 2 }?.let {
++            setStickParamValue(it[0], NativeAnalog.from(it[1]), "range", value / 100f)
++            return
++        }
++        parsePlayerKey(key, PREFIX_PLAYER_DEADZONE)?.takeIf { it.size == 2 }?.let {
++            setStickParamValue(it[0], NativeAnalog.from(it[1]), "deadzone", value / 100f)
++            return
++        }
++        parsePlayerKey(key, PREFIX_PLAYER_MODIFIER_RANGE)?.takeIf { it.size == 2 }?.let {
++            setStickParamValue(it[0], NativeAnalog.from(it[1]), "modifier_scale", value / 100f)
++            return
++        }
++        parsePlayerKey(key, PREFIX_PLAYER_VIBRATION_STRENGTH)?.takeIf { it.size == 1 }?.let {
++            updatePlayerInputSettings(it[0]) { player -> player.vibrationStrength = value }
++            return
++        }
 +        if (key.startsWith(PREFIX_PP_UNIFORM)) {
 +            val parts = key.removePrefix(PREFIX_PP_UNIFORM).split("|")
 +            val index = parts.getOrNull(0)?.toIntOrNull()
@@ -7828,10 +8398,10 @@ index 0000000..41b4c26
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt
 new file mode 100644
-index 0000000..ff43124
+index 0000000..adab99c
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt
-@@ -0,0 +1,442 @@
+@@ -0,0 +1,655 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -7847,8 +8417,14 @@ index 0000000..ff43124
 +import android.os.Environment
 +import android.provider.Settings as AndroidSettings
 +import android.text.format.DateFormat
++import android.view.ViewGroup
++import android.widget.CheckBox
++import android.widget.LinearLayout
++import android.widget.SeekBar
++import android.widget.TextView
 +import android.widget.Toast
 +import androidx.activity.result.contract.ActivityResultContracts
++import androidx.activity.viewModels
 +import androidx.appcompat.app.AppCompatActivity
 +import androidx.appcompat.app.AppCompatDelegate
 +import androidx.compose.runtime.mutableStateOf
@@ -7859,23 +8435,30 @@ index 0000000..ff43124
 +import com.switchos.switchui.SwitchLanguage
 +import com.switchos.switchui.SwitchSettingsDetailScreen
 +import com.switchos.switchui.SwitchThemeMode
-+import org.yuzu.yuzu_emu.HomeNavigationDirections
 +import org.yuzu.yuzu_emu.NativeLibrary
 +import org.yuzu.yuzu_emu.R
 +import org.yuzu.yuzu_emu.YuzuApplication
 +import org.yuzu.yuzu_emu.activities.EmulationActivity
 +import org.yuzu.yuzu_emu.features.input.NativeInput
++import org.yuzu.yuzu_emu.features.input.model.AnalogDirection
 +import org.yuzu.yuzu_emu.features.settings.model.IntSetting
 +import org.yuzu.yuzu_emu.features.settings.model.LongSetting
-+import org.yuzu.yuzu_emu.features.settings.model.Settings
++import org.yuzu.yuzu_emu.features.settings.model.view.AnalogInputSetting
++import org.yuzu.yuzu_emu.features.settings.model.view.ButtonInputSetting
++import org.yuzu.yuzu_emu.features.settings.model.view.InputProfileSetting
++import org.yuzu.yuzu_emu.features.settings.model.view.ModifierInputSetting
 +import org.yuzu.yuzu_emu.features.settings.model.view.PathSetting
-+import org.yuzu.yuzu_emu.features.settings.ui.SettingsActivity
++import org.yuzu.yuzu_emu.features.settings.ui.InputDialogFragment
++import org.yuzu.yuzu_emu.features.settings.ui.InputProfileDialogFragment
++import org.yuzu.yuzu_emu.features.settings.ui.SettingsViewModel
 +import org.yuzu.yuzu_emu.features.settings.utils.SettingsFile
 +import org.yuzu.yuzu_emu.overlay.OverlayColorActivity
 +import org.yuzu.yuzu_emu.utils.FullscreenHelper
 +import org.yuzu.yuzu_emu.utils.NativeConfig
++import org.yuzu.yuzu_emu.utils.ParamPackage
 +import org.yuzu.yuzu_emu.utils.PathUtil
 +import org.yuzu.yuzu_emu.utils.ThemeHelper
++import org.yuzu.yuzu_emu.utils.collect
 +import java.io.File
 +import java.io.IOException
 +import java.util.Calendar
@@ -7888,6 +8471,7 @@ index 0000000..ff43124
 + */
 +class KuroSettingsDetailActivity : AppCompatActivity() {
 +    private val sectionsState = mutableStateOf(emptyList<com.switchos.switchui.SwitchSettingsSection>())
++    private val settingsViewModel: SettingsViewModel by viewModels()
 +    private var sectionId: String = KuroNativeSettings.SECTION_SYSTEM
 +    private lateinit var lang: SwitchLanguage
 +    private var themeMode: SwitchThemeMode = SwitchThemeMode.LIGHT
@@ -7929,7 +8513,19 @@ index 0000000..ff43124
 +        sectionId = intent.getStringExtra(EXTRA_SECTION) ?: KuroNativeSettings.SECTION_SYSTEM
 +        lang = readLang()
 +        themeMode = readTheme()
-+        sectionsState.value = KuroNativeSettings.buildSections(this, sectionId)
++        rebuildSections()
++        settingsViewModel.adapterItemChanged.collect(
++            this,
++            resetState = { settingsViewModel.setAdapterItemChanged(-1) }
++        ) { if (it != -1) { rebuildSections(); KuroNativeSettings.persist() } }
++        settingsViewModel.reloadListAndNotifyDataset.collect(
++            this,
++            resetState = { settingsViewModel.setReloadListAndNotifyDataset(false) }
++        ) { if (it) { rebuildSections(); KuroNativeSettings.persist() } }
++        settingsViewModel.datasetChanged.collect(
++            this,
++            resetState = { settingsViewModel.setDatasetChanged(false) }
++        ) { if (it) { rebuildSections(); KuroNativeSettings.persist() } }
 +        setContentView(ComposeView(this).apply {
 +            setContent {
 +                SwitchSettingsDetailScreen(
@@ -7943,8 +8539,13 @@ index 0000000..ff43124
 +                        afterChange()
 +                    },
 +                    onChoice = { key, value ->
-+                        KuroNativeSettings.setChoice(key, value)
-+                        afterChange()
++                        if (key.startsWith(KuroNativeSettings.PREFIX_PLAYER_MAPPING_FILTER)) {
++                            settingsViewModel.currentDevice = value
++                            rebuildSections()
++                        } else {
++                            KuroNativeSettings.setChoice(this@KuroSettingsDetailActivity, key, value)
++                            afterChange()
++                        }
 +                    },
 +                    onSlider = { key, value ->
 +                        KuroNativeSettings.setSlider(key, value)
@@ -7954,7 +8555,8 @@ index 0000000..ff43124
 +                        KuroNativeSettings.setText(key, value)
 +                        afterChange()
 +                    },
-+                    onValueClick = { key -> onValueClick(key) }
++                    onValueClick = { key -> onValueClick(key) },
++                    onOptionsClick = { key -> onOptionsClick(key) }
 +                )
 +            }
 +        })
@@ -7963,9 +8565,17 @@ index 0000000..ff43124
 +    override fun onResume() {
 +        super.onResume()
 +        if (::lang.isInitialized) {
-+            sectionsState.value = KuroNativeSettings.buildSections(this, sectionId)
++            rebuildSections()
 +        }
 +        FullscreenHelper.applyToActivity(this)
++    }
++
++    private fun rebuildSections() {
++        sectionsState.value = KuroNativeSettings.buildSections(
++            this,
++            sectionId,
++            settingsViewModel.currentDevice
++        )
 +    }
 +
 +    override fun onStop() {
@@ -7984,13 +8594,30 @@ index 0000000..ff43124
 +            recreate()
 +            return
 +        }
-+        sectionsState.value = KuroNativeSettings.buildSections(this, sectionId)
++        rebuildSections()
 +    }
 +
 +    private fun onValueClick(key: String) {
 +        if (KuroNativeSettings.handlePostProcessingAction(key)) {
-+            sectionsState.value = KuroNativeSettings.buildSections(this, sectionId)
++            rebuildSections()
 +            return
++        }
++        val playerIndex = KuroNativeSettings.playerIndexForSection(sectionId)
++        if (playerIndex != null) {
++            when {
++                key == KuroNativeSettings.PREFIX_PLAYER_PROFILE + playerIndex -> {
++                    showInputProfiles(playerIndex)
++                    return
++                }
++                key == KuroNativeSettings.playerResetKey(playerIndex) -> {
++                    showResetInputDialog(playerIndex)
++                    return
++                }
++                KuroNativeSettings.inputSettingFor(key) != null -> {
++                    openInputMapping(key)
++                    return
++                }
++            }
 +        }
 +        when {
 +            key == LongSetting.CUSTOM_RTC.key -> editDateTime(key)
@@ -8003,28 +8630,184 @@ index 0000000..ff43124
 +            key == KuroNativeSettings.ACTION_CUSTOM_PATHS ->
 +                startActivity(createIntent(this, KuroNativeSettings.SECTION_CUSTOM_PATHS))
 +            key == KuroNativeSettings.ACTION_RESET_SETTINGS -> showResetDialog()
-+            key.startsWith(KuroNativeSettings.ACTION_PLAYER_PREFIX) ->
-+                openPlayer(key.removePrefix(KuroNativeSettings.ACTION_PLAYER_PREFIX).toIntOrNull())
++            key.startsWith(KuroNativeSettings.ACTION_PLAYER_PREFIX) -> {
++                val playerNumber = key.removePrefix(KuroNativeSettings.ACTION_PLAYER_PREFIX).toIntOrNull()
++                if (playerNumber != null && playerNumber in 1..8) {
++                    startActivity(
++                        createIntent(this, KuroNativeSettings.playerSectionId(playerNumber - 1))
++                    )
++                }
++            }
 +            key == KuroNativeSettings.ACTION_PATH_SAVE ||
 +                key == KuroNativeSettings.ACTION_PATH_NAND ||
 +                key == KuroNativeSettings.ACTION_PATH_SDMC -> showPathActionDialog(key)
 +        }
 +    }
 +
-+    private fun openPlayer(playerNumber: Int?) {
-+        val tag = when (playerNumber) {
-+            1 -> Settings.MenuTag.SECTION_INPUT_PLAYER_ONE
-+            2 -> Settings.MenuTag.SECTION_INPUT_PLAYER_TWO
-+            3 -> Settings.MenuTag.SECTION_INPUT_PLAYER_THREE
-+            4 -> Settings.MenuTag.SECTION_INPUT_PLAYER_FOUR
-+            5 -> Settings.MenuTag.SECTION_INPUT_PLAYER_FIVE
-+            6 -> Settings.MenuTag.SECTION_INPUT_PLAYER_SIX
-+            7 -> Settings.MenuTag.SECTION_INPUT_PLAYER_SEVEN
-+            8 -> Settings.MenuTag.SECTION_INPUT_PLAYER_EIGHT
++    private fun showInputProfiles(playerIndex: Int) {
++        InputProfileDialogFragment.newInstance(
++            settingsViewModel,
++            InputProfileSetting(playerIndex),
++            0
++        ).show(supportFragmentManager, InputProfileDialogFragment.TAG)
++    }
++
++    private fun openInputMapping(key: String) {
++        val setting = KuroNativeSettings.inputSettingFor(key) ?: return
++        InputDialogFragment.newInstance(settingsViewModel, setting, 0)
++            .show(supportFragmentManager, InputDialogFragment.TAG)
++    }
++
++    private fun showResetInputDialog(playerIndex: Int) {
++        MaterialAlertDialogBuilder(this)
++            .setTitle(R.string.reset_mapping)
++            .setMessage(R.string.reset_mapping_description)
++            .setPositiveButton(android.R.string.ok) { _, _ ->
++                NativeInput.resetControllerMappings(playerIndex)
++                rebuildSections()
++                KuroNativeSettings.persist()
++            }
++            .setNegativeButton(android.R.string.cancel, null)
++            .show()
++    }
++
++    private fun onOptionsClick(key: String) {
++        if (key.startsWith(KuroNativeSettings.PREFIX_PLAYER_OPTIONS)) {
++            showInputOptions(key.removePrefix(KuroNativeSettings.PREFIX_PLAYER_OPTIONS))
++        }
++    }
++
++    private fun showInputOptions(key: String) {
++        val setting = KuroNativeSettings.inputSettingFor(key) ?: return
++        val density = resources.displayMetrics.density
++        fun dp(value: Int): Int = (value * density).toInt()
++        val container = LinearLayout(this).apply {
++            orientation = LinearLayout.VERTICAL
++            setPadding(dp(20), dp(8), dp(20), dp(4))
++        }
++        fun addCheckbox(labelRes: Int, checked: Boolean, onChanged: (Boolean) -> Unit) {
++            val checkbox = CheckBox(this).apply {
++                text = getString(labelRes)
++                isChecked = checked
++                setOnCheckedChangeListener { _, value -> onChanged(value) }
++            }
++            container.addView(
++                checkbox,
++                LinearLayout.LayoutParams(
++                    ViewGroup.LayoutParams.MATCH_PARENT,
++                    ViewGroup.LayoutParams.WRAP_CONTENT
++                )
++            )
++        }
++        var onApply: (() -> Unit)? = null
++        when (setting) {
++            is AnalogInputSetting -> {
++                val params = NativeInput.getStickParam(setting.playerIndex, setting.nativeAnalog)
++                val isXAxis = setting.analogDirection == AnalogDirection.Left ||
++                    setting.analogDirection == AnalogDirection.Right
++                val keyName = if (isXAxis) "invert_x" else "invert_y"
++                var inverted = params.get(keyName, "+") == "-"
++                addCheckbox(R.string.invert_axis, inverted) { inverted = it }
++                onApply = {
++                    params.set(keyName, if (inverted) "-" else "+")
++                    NativeInput.setStickParam(setting.playerIndex, setting.nativeAnalog, params)
++                }
++            }
++            is ModifierInputSetting -> {
++                val stickParams = NativeInput.getStickParam(setting.playerIndex, setting.nativeAnalog)
++                val modifierParams = ParamPackage(stickParams.get("modifier", ""))
++                var inverted = modifierParams.get("inverted", false)
++                var toggle = modifierParams.get("toggle", false)
++                addCheckbox(R.string.invert_button, inverted) { inverted = it }
++                addCheckbox(R.string.toggle_button, toggle) { toggle = it }
++                onApply = {
++                    modifierParams.set("inverted", inverted)
++                    modifierParams.set("toggle", toggle)
++                    stickParams.set("modifier", modifierParams.serialize())
++                    NativeInput.setStickParam(setting.playerIndex, setting.nativeAnalog, stickParams)
++                }
++            }
++            is ButtonInputSetting -> {
++                val params = NativeInput.getButtonParam(setting.playerIndex, setting.nativeButton)
++                when {
++                    params.has("code") || params.has("button") || params.has("hat") -> {
++                        var inverted = params.get("inverted", false)
++                        var toggle = params.get("toggle", false)
++                        var turbo = params.get("turbo", false)
++                        addCheckbox(R.string.invert_button, inverted) { inverted = it }
++                        addCheckbox(R.string.toggle_button, toggle) { toggle = it }
++                        addCheckbox(R.string.turbo_button, turbo) { turbo = it }
++                        onApply = {
++                            params.set("inverted", inverted)
++                            params.set("toggle", toggle)
++                            params.set("turbo", turbo)
++                            NativeInput.setButtonParam(
++                                setting.playerIndex,
++                                setting.nativeButton,
++                                params
++                            )
++                        }
++                    }
++                    params.has("axis") -> {
++                        var invertAxis = params.get("invert", "+") == "-"
++                        var inverted = params.get("inverted", false)
++                        var toggleAxis = params.get("toggle", false)
++                        var threshold = (params.get("threshold", 0.5f) * 100)
++                            .toInt()
++                            .coerceIn(0, 100)
++                        addCheckbox(R.string.invert_axis, invertAxis) { invertAxis = it }
++                        addCheckbox(R.string.invert_button, inverted) { inverted = it }
++                        addCheckbox(R.string.toggle_axis, toggleAxis) { toggleAxis = it }
++                        val thresholdLabel = TextView(this).apply {
++                            text = getString(R.string.set_threshold) + ": " + threshold + "%"
++                            setPadding(0, dp(8), 0, 0)
++                        }
++                        container.addView(thresholdLabel)
++                        val seekBar = SeekBar(this).apply {
++                            max = 100
++                            progress = threshold
++                            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
++                                override fun onProgressChanged(
++                                    seekBar: SeekBar?,
++                                    progress: Int,
++                                    fromUser: Boolean
++                                ) {
++                                    threshold = progress
++                                    thresholdLabel.text =
++                                        getString(R.string.set_threshold) + ": " + threshold + "%"
++                                }
++                                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
++                                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
++                            })
++                        }
++                        container.addView(seekBar)
++                        onApply = {
++                            params.set("invert", if (invertAxis) "-" else "+")
++                            params.set("inverted", inverted)
++                            params.set("toggle", toggleAxis)
++                            params.set("threshold", threshold / 100f)
++                            NativeInput.setButtonParam(
++                                setting.playerIndex,
++                                setting.nativeButton,
++                                params
++                            )
++                        }
++                    }
++                    else -> return
++                }
++            }
 +            else -> return
 +        }
-+        val direction = HomeNavigationDirections.actionGlobalSettingsActivity(null, tag)
-+        startActivity(Intent(this, SettingsActivity::class.java).putExtras(direction.arguments))
++        MaterialAlertDialogBuilder(this)
++            .setTitle(setting.title)
++            .setView(container)
++            .setPositiveButton(android.R.string.ok) { _, _ ->
++                onApply?.invoke()
++                rebuildSections()
++                KuroNativeSettings.persist()
++            }
++            .setNegativeButton(android.R.string.cancel, null)
++            .show()
 +    }
 +
 +    private fun showResetDialog() {
