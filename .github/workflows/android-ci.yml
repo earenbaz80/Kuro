@@ -93,7 +93,9 @@ jobs:
           curl -sSL -o glslang.zip \
             "https://github.com/KhronosGroup/glslang/releases/download/16.7.0/glslang-16.7.0-linux-x86_64-release.zip"
           unzip -q glslang.zip
-          cp bin/glslang bin/glslangValidator
+          if [ ! -x bin/glslangValidator ]; then
+            cp bin/glslang bin/glslangValidator
+          fi
           chmod +x bin/glslangValidator
       - name: Build Kuro APK
         run: bash android/scripts/build-kuro-apk.sh
