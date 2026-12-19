@@ -16,7 +16,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v3
+      - name: Install Android packages
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${SDK}" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "${SDK}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)"
+          yes | "${SDKMANAGER}" --licenses >/dev/null || true
+          "${SDKMANAGER}" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Run switchui unit tests
         run: |
           chmod +x android/gradlew
@@ -31,9 +37,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v3
       - name: Install Android packages
-        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.16248370" "cmake;3.31.6"
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${SDK}" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "${SDK}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)"
+          yes | "${SDKMANAGER}" --licenses >/dev/null || true
+          "${SDKMANAGER}" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.16248370" "cmake;3.31.6"
       - name: Clone Eden at the pinned commit
         run: |
           git init vendor/eden
@@ -60,9 +70,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v3
       - name: Install Android packages
-        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.16248370" "cmake;3.31.6"
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${SDK}" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "${SDK}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)"
+          yes | "${SDKMANAGER}" --licenses >/dev/null || true
+          "${SDKMANAGER}" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.16248370" "cmake;3.31.6"
       - name: Install glslang
         run: |
           mkdir -p tools/glslang
