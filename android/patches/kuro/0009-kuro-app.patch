@@ -2535,7 +2535,7 @@ index 2b4cfc5..d198022 100644
  
      private fun setInsets() =
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
-index 6510c06..cdca37d 100644
+index 6510c06..0d23de9 100644
 --- a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
 @@ -3,7 +3,13 @@
@@ -2569,7 +2569,6 @@ index 6510c06..cdca37d 100644
  import org.yuzu.yuzu_emu.model.HomeViewModel
  import org.yuzu.yuzu_emu.model.Installable
  import org.yuzu.yuzu_emu.model.TaskState
-+import org.yuzu.yuzu_emu.ui.chooseAutoSearchCandidate
 +import org.yuzu.yuzu_emu.ui.kuroDocumentPickerIntent
 +import org.yuzu.yuzu_emu.ui.main.MainActivity
  import org.yuzu.yuzu_emu.utils.FileUtil
@@ -2577,6 +2576,7 @@ index 6510c06..cdca37d 100644
 +import org.yuzu.yuzu_emu.utils.KuroDiagnostics
  import org.yuzu.yuzu_emu.utils.NativeConfig
 +import org.yuzu.yuzu_emu.utils.StorageAutoFinder
++import org.yuzu.yuzu_emu.utils.StorageAutoFlow
  import org.yuzu.yuzu_emu.utils.ViewUtils.updateMargins
  import org.yuzu.yuzu_emu.utils.collect
  import java.io.BufferedOutputStream
@@ -2641,7 +2641,7 @@ index 6510c06..cdca37d 100644
              )
          )
  
-@@ -187,40 +224,307 @@ class InstallableFragment : Fragment() {
+@@ -187,40 +224,187 @@ class InstallableFragment : Fragment() {
              windowInsets
          }
  
@@ -2654,78 +2654,61 @@ index 6510c06..cdca37d 100644
 +        ).show()
 +    }
 +
++    private fun handleAutoSearchState() {
++        if (!isAdded) return
++        when (StorageAutoFlow.checkState(requireContext())) {
++            StorageAutoFlow.State.READY -> startAutoSearch()
++            StorageAutoFlow.State.UNAVAILABLE -> showAutoSearchUnavailable()
++            StorageAutoFlow.State.NEED_PERMISSION -> Toast.makeText(
++                requireContext(),
++                R.string.kuro_auto_search_permission_required,
++                Toast.LENGTH_LONG
++            ).show()
++        }
++    }
++
 +    private val autoSearchPermissionLauncher =
 +        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-+            if (!isAdded) return@registerForActivityResult
-+            if (StorageAutoFinder.hasAllFilesAccess(requireContext())) {
-+                if (StorageAutoFinder.canScanRawStorage(requireContext())) {
-+                    startAutoSearch()
-+                } else {
-+                    showAutoSearchUnavailable()
-+                }
-+            } else {
-+                Toast.makeText(
-+                    requireContext(),
-+                    R.string.kuro_auto_search_permission_required,
-+                    Toast.LENGTH_LONG
-+                ).show()
-+            }
++            handleAutoSearchState()
 +        }
 +
 +    private val autoSearchReadPermissionLauncher =
-+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-+            if (!isAdded) return@registerForActivityResult
-+            if (granted) {
-+                if (StorageAutoFinder.canScanRawStorage(requireContext())) {
-+                    startAutoSearch()
-+                } else {
-+                    showAutoSearchUnavailable()
-+                }
-+            } else {
-+                Toast.makeText(
-+                    requireContext(),
-+                    R.string.kuro_auto_search_permission_required,
-+                    Toast.LENGTH_LONG
-+                ).show()
-+            }
++        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
++            handleAutoSearchState()
 +        }
 +
 +    private fun requestAutoSearch() {
 +        val ctx = requireContext()
-+        if (StorageAutoFinder.isScopedStorageBlocking(ctx)) {
-+            showAutoSearchUnavailable()
-+            return
-+        }
-+        if (StorageAutoFinder.hasAllFilesAccess(ctx)) {
-+            if (StorageAutoFinder.canScanRawStorage(ctx)) {
-+                startAutoSearch()
-+            } else {
-+                showAutoSearchUnavailable()
++        when (StorageAutoFlow.checkState(ctx)) {
++            StorageAutoFlow.State.READY -> startAutoSearch()
++            StorageAutoFlow.State.UNAVAILABLE -> showAutoSearchUnavailable()
++            StorageAutoFlow.State.NEED_PERMISSION -> {
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
++                    runCatching {
++                        autoSearchPermissionLauncher.launch(
++                            StorageAutoFinder.allFilesPermissionIntent(ctx)
++                        )
++                    }.onFailure {
++                        Toast.makeText(
++                            ctx,
++                            R.string.kuro_auto_search_permission_required,
++                            Toast.LENGTH_LONG
++                        ).show()
++                    }
++                } else {
++                    autoSearchReadPermissionLauncher.launch(
++                        Manifest.permission.READ_EXTERNAL_STORAGE
++                    )
++                }
 +            }
-+            return
-+        }
-+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-+            runCatching {
-+                autoSearchPermissionLauncher.launch(
-+                    StorageAutoFinder.allFilesPermissionIntent(ctx)
-+                )
-+            }.onFailure {
-+                Toast.makeText(
-+                    ctx,
-+                    R.string.kuro_auto_search_permission_required,
-+                    Toast.LENGTH_LONG
-+                ).show()
-+            }
-+        } else {
-+            autoSearchReadPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
 +        }
 +    }
 +
 +    private fun startAutoSearch() {
 +        if (!isAdded) return
 +        val ctx = requireContext()
-+        if (!StorageAutoFinder.canScanRawStorage(ctx)) {
-+            showAutoSearchUnavailable()
++        if (StorageAutoFlow.checkState(ctx) != StorageAutoFlow.State.READY) {
++            handleAutoSearchState()
 +            return
 +        }
 +        val cancelled = AtomicBoolean(false)
@@ -2737,148 +2720,45 @@ index 6510c06..cdca37d 100644
 +            .setOnCancelListener { cancelled.set(true) }
 +            .show()
 +        viewLifecycleOwner.lifecycleScope.launch {
-+            val appContext = ctx.applicationContext
-+            val scanResult = withContext(Dispatchers.IO) {
-+                runCatching {
-+                    StorageAutoFinder.scan(
-+                        appContext,
-+                        onProgress = { visited, _ ->
-+                            progressHandler.post {
-+                                if (dialog.isShowing) {
-+                                    dialog.setMessage(
-+                                        ctx.getString(R.string.kuro_auto_search_progress, visited)
-+                                    )
-+                                }
++            val result = try {
++                StorageAutoFlow.run(
++                    activity = requireActivity(),
++                    onProgress = { visited ->
++                        progressHandler.post {
++                            if (dialog.isShowing) {
++                                dialog.setMessage(
++                                    ctx.getString(R.string.kuro_auto_search_progress, visited)
++                                )
 +                            }
-+                        },
-+                        isCancelled = { cancelled.get() }
-+                    )
-+                }.getOrNull()
++                        }
++                    },
++                    isCancelled = { cancelled.get() },
++                    onRomFoldersSynced = {
++                        gamesViewModel.syncFoldersFromNativeConfig()
++                        gamesViewModel.reloadGames(directoriesChanged = true)
++                    }
++                )
++            } finally {
++                progressHandler.removeCallbacksAndMessages(null)
++                dialog.dismiss()
 +            }
-+            progressHandler.removeCallbacksAndMessages(null)
-+            dialog.dismiss()
 +            if (!isAdded) return@launch
-+            if (scanResult == null) {
-+                Toast.makeText(
++            when (result) {
++                StorageAutoFlow.Result.Cancelled -> Toast.makeText(
 +                    ctx,
 +                    R.string.kuro_auto_search_cancelled,
 +                    Toast.LENGTH_SHORT
 +                ).show()
-+                return@launch
-+            }
-+            if (scanResult.roots.isEmpty()) {
-+                showAutoSearchUnavailable()
-+                return@launch
-+            }
-+            if (scanResult.romFolders.isNotEmpty()) {
-+                withContext(Dispatchers.IO) {
-+                    StorageAutoFinder.rememberRomFolders(appContext, scanResult.romFolders)
-+                }
-+            }
-+            val romFoldersAdded = withContext(Dispatchers.IO) {
-+                runCatching { StorageAutoFinder.addRomFolders(scanResult) }.getOrDefault(0)
-+            }
-+            if (romFoldersAdded > 0) {
-+                gamesViewModel.syncFoldersFromNativeConfig()
-+                gamesViewModel.reloadGames(directoriesChanged = true)
-+            }
-+
-+            val keysNeeded = withContext(Dispatchers.IO) { !NativeLibrary.areKeysPresent() }
-+            var keysInstalled = false
-+            var pickedKeys: File? = null
-+            if (keysNeeded && scanResult.keysCandidates.isNotEmpty()) {
-+                val chosenKeys = if (scanResult.keysCandidates.size == 1) {
-+                    scanResult.keysCandidates[0]
-+                } else {
-+                    chooseAutoSearchCandidate(
-+                        requireActivity(),
-+                        R.string.kuro_choose_keys_title,
-+                        scanResult.keysCandidates
-+                    )
-+                }
-+                if (!isAdded) return@launch
-+                pickedKeys = chosenKeys
-+                if (chosenKeys != null) {
-+                    keysInstalled = withContext(Dispatchers.IO) {
-+                        StorageAutoFinder.installKeys(chosenKeys)
-+                    }
-+                    if (keysInstalled) {
-+                        withContext(Dispatchers.IO) {
-+                            StorageAutoFinder.rememberKeys(appContext, chosenKeys)
-+                        }
-+                    }
-+                }
-+            }
-+
-+            val firmwareNeeded =
-+                withContext(Dispatchers.IO) { !NativeLibrary.isFirmwareAvailable() }
-+            val firmwareFile = if (firmwareNeeded && scanResult.firmwareCandidates.isNotEmpty()) {
-+                if (scanResult.firmwareCandidates.size == 1) {
-+                    scanResult.firmwareCandidates[0]
-+                } else {
-+                    chooseAutoSearchCandidate(
-+                        requireActivity(),
-+                        R.string.kuro_choose_firmware_title,
-+                        scanResult.firmwareCandidates
-+                    )
-+                }
-+            } else {
-+                null
-+            }
-+            if (!isAdded) return@launch
-+            if (firmwareFile != null) {
-+                withContext(Dispatchers.IO) {
-+                    StorageAutoFinder.rememberFirmware(appContext, firmwareFile)
-+                }
-+            }
-+            val shouldInstallFirmware = firmwareFile != null && firmwareNeeded
-+
-+            val parts = mutableListOf<String>()
-+            if (keysInstalled) {
-+                parts.add(getString(R.string.kuro_auto_search_found_keys))
-+            }
-+            if (shouldInstallFirmware) {
-+                parts.add(getString(R.string.kuro_auto_search_found_firmware))
-+            }
-+            if (romFoldersAdded > 0) {
-+                parts.add(
-+                    getString(
-+                        R.string.kuro_auto_search_found_roms,
-+                        romFoldersAdded
-+                    )
-+                )
-+            }
-+            val keysFileForVersion = pickedKeys ?: withContext(Dispatchers.IO) {
-+                StorageAutoFinder.rememberedKeysFile(appContext)
-+            }
-+            // Compare with the firmware file name only: firmwareVersion()
-+            // reads the live system and crashes if no game is running.
-+            val firmwareFileForVersion = firmwareFile ?: withContext(Dispatchers.IO) {
-+                StorageAutoFinder.rememberedFirmwareFile(appContext)
-+            }
-+            val mismatch = StorageAutoFinder.versionMismatch(
-+                keysFileForVersion,
-+                firmwareFileForVersion
-+            )
-+            val summary = if (parts.isEmpty()) {
-+                getString(R.string.kuro_auto_search_nothing_found)
-+            } else {
-+                getString(R.string.kuro_auto_search_done, parts.joinToString(", "))
-+            }
-+            val message = if (mismatch != null) {
-+                summary + "\n" + getString(
-+                    R.string.kuro_auto_search_keys_old,
-+                    mismatch.first,
-+                    mismatch.second
-+                )
-+            } else {
-+                summary
-+            }
-+            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
-+            if (shouldInstallFirmware) {
-+                (requireActivity() as MainActivity).processFirmware(
-+                    Uri.parse(firmwareFile!!.absolutePath)
-+                )
++                StorageAutoFlow.Result.Unavailable -> showAutoSearchUnavailable()
++                is StorageAutoFlow.Result.Completed -> Toast.makeText(
++                    ctx,
++                    StorageAutoFlow.summary(
++                        ctx,
++                        result,
++                        StorageAutoFlow.SummaryStyle.INSTALLABLE
++                    ),
++                    Toast.LENGTH_LONG
++                ).show()
 +            }
 +        }
 +    }
@@ -6374,10 +6254,10 @@ index 0000000..b15a158
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt
 new file mode 100644
-index 0000000..b0c151e
+index 0000000..a115d62
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt
-@@ -0,0 +1,1288 @@
+@@ -0,0 +1,1191 @@
 +// SPDX-FileCopyrightText: Copyright 2026 SwitchOS UI authors
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -6486,6 +6366,7 @@ index 0000000..b0c151e
 +import org.yuzu.yuzu_emu.utils.Log
 +import org.yuzu.yuzu_emu.utils.NativeConfig
 +import org.yuzu.yuzu_emu.utils.StorageAutoFinder
++import org.yuzu.yuzu_emu.utils.StorageAutoFlow
 +
 +private sealed interface IconCacheEntry
 +private class LoadedIcon(val image: ImageBitmap) : IconCacheEntry
@@ -6685,29 +6566,27 @@ index 0000000..b0c151e
 +                if (!showFirstRun) return@LaunchedEffect
 +                val needsSetup = withContext(Dispatchers.IO) { readFirstRunStep() != null }
 +                if (!needsSetup) return@LaunchedEffect
-+                val appContext = context.applicationContext
-+                if (StorageAutoFinder.isScopedStorageBlocking(appContext)) {
-+                    autoPermissionNeeded = false
-+                    autoScanMessage = context.getString(R.string.kuro_setup_auto_unavailable)
-+                    return@LaunchedEffect
-+                }
-+                if (!StorageAutoFinder.hasAllFilesAccess(appContext)) {
-+                    autoPermissionNeeded = true
-+                    return@LaunchedEffect
-+                }
-+                if (!StorageAutoFinder.canScanRawStorage(appContext)) {
-+                    autoPermissionNeeded = false
-+                    autoScanMessage = context.getString(R.string.kuro_setup_auto_unavailable)
-+                    return@LaunchedEffect
++                when (StorageAutoFlow.checkState(context)) {
++                    StorageAutoFlow.State.NEED_PERMISSION -> {
++                        autoPermissionNeeded = true
++                        return@LaunchedEffect
++                    }
++                    StorageAutoFlow.State.UNAVAILABLE -> {
++                        autoPermissionNeeded = false
++                        autoScanMessage = context.getString(R.string.kuro_setup_auto_unavailable)
++                        return@LaunchedEffect
++                    }
++                    StorageAutoFlow.State.READY -> Unit
 +                }
 +                autoPermissionNeeded = false
 +                autoScanning = true
 +                autoScanMessage = null
 +                autoScanProgress = null
 +                val mainHandler = Handler(Looper.getMainLooper())
-+                val scanResult = withContext(Dispatchers.IO) {
-+                    runCatching {
-+                        StorageAutoFinder.scan(appContext, onProgress = { visited, _ ->
++                val result = try {
++                    StorageAutoFlow.run(
++                        activity = requireActivity(),
++                        onProgress = { visited ->
 +                            mainHandler.post {
 +                                if (autoScanning) {
 +                                    autoScanProgress = context.getString(
@@ -6716,121 +6595,25 @@ index 0000000..b0c151e
 +                                    )
 +                                }
 +                            }
-+                        })
-+                    }.getOrNull()
++                        },
++                        onRomFoldersSynced = {
++                            gamesViewModel.syncFoldersFromNativeConfig()
++                            gamesViewModel.reloadGames(directoriesChanged = true)
++                        }
++                    )
++                } finally {
++                    mainHandler.removeCallbacksAndMessages(null)
 +                }
-+                mainHandler.removeCallbacksAndMessages(null)
 +                autoScanning = false
 +                autoScanProgress = null
-+                if (scanResult == null || scanResult.roots.isEmpty()) {
-+                    autoScanMessage = context.getString(R.string.kuro_setup_auto_unavailable)
-+                    return@LaunchedEffect
-+                }
-+                if (scanResult.romFolders.isNotEmpty()) {
-+                    withContext(Dispatchers.IO) {
-+                        StorageAutoFinder.rememberRomFolders(appContext, scanResult.romFolders)
-+                    }
-+                }
-+                val romFoldersAdded = withContext(Dispatchers.IO) {
-+                    runCatching { StorageAutoFinder.addRomFolders(scanResult) }.getOrDefault(0)
-+                }
-+                if (romFoldersAdded > 0) {
-+                    gamesViewModel.syncFoldersFromNativeConfig()
-+                    gamesViewModel.reloadGames(directoriesChanged = true)
-+                }
-+
-+                val keysNeeded = withContext(Dispatchers.IO) { !NativeLibrary.areKeysPresent() }
-+                var keysInstalled = false
-+                var pickedKeys: File? = null
-+                if (keysNeeded && scanResult.keysCandidates.isNotEmpty()) {
-+                    val chosenKeys = if (scanResult.keysCandidates.size == 1) {
-+                        scanResult.keysCandidates[0]
-+                    } else {
-+                        chooseAutoSearchCandidate(
-+                            requireActivity(),
-+                            R.string.kuro_choose_keys_title,
-+                            scanResult.keysCandidates
-+                        )
-+                    }
-+                    pickedKeys = chosenKeys
-+                    if (chosenKeys != null) {
-+                        keysInstalled = withContext(Dispatchers.IO) {
-+                            StorageAutoFinder.installKeys(chosenKeys)
-+                        }
-+                        if (keysInstalled) {
-+                            withContext(Dispatchers.IO) {
-+                                StorageAutoFinder.rememberKeys(appContext, chosenKeys)
-+                            }
-+                        }
-+                    }
-+                }
-+
-+                val firmwareNeeded =
-+                    withContext(Dispatchers.IO) { !NativeLibrary.isFirmwareAvailable() }
-+                val firmwareFile = if (firmwareNeeded && scanResult.firmwareCandidates.isNotEmpty()) {
-+                    if (scanResult.firmwareCandidates.size == 1) {
-+                        scanResult.firmwareCandidates[0]
-+                    } else {
-+                        chooseAutoSearchCandidate(
-+                            requireActivity(),
-+                            R.string.kuro_choose_firmware_title,
-+                            scanResult.firmwareCandidates
-+                        )
-+                    }
-+                } else {
-+                    null
-+                }
-+                val shouldInstallFirmware = firmwareFile != null && firmwareNeeded
-+                if (firmwareFile != null) {
-+                    withContext(Dispatchers.IO) {
-+                        StorageAutoFinder.rememberFirmware(appContext, firmwareFile)
-+                    }
-+                }
-+
-+                val parts = mutableListOf<String>()
-+                if (keysInstalled) {
-+                    parts.add(context.getString(R.string.kuro_setup_auto_found_keys))
-+                }
-+                if (shouldInstallFirmware) {
-+                    parts.add(context.getString(R.string.kuro_setup_auto_found_firmware))
-+                }
-+                if (romFoldersAdded > 0) {
-+                    parts.add(
-+                        context.getString(
-+                            R.string.kuro_setup_auto_found_roms,
-+                            romFoldersAdded
-+                        )
-+                    )
-+                }
-+                val keysFileForVersion = pickedKeys ?: withContext(Dispatchers.IO) {
-+                    StorageAutoFinder.rememberedKeysFile(appContext)
-+                }
-+                // Compare with the firmware file name only: firmwareVersion()
-+                // reads the live system and crashes if no game is running.
-+                val firmwareFileForVersion = firmwareFile ?: withContext(Dispatchers.IO) {
-+                    StorageAutoFinder.rememberedFirmwareFile(appContext)
-+                }
-+                val mismatch = StorageAutoFinder.versionMismatch(
-+                    keysFileForVersion,
-+                    firmwareFileForVersion
-+                )
-+                val summary = if (parts.isEmpty()) {
-+                    context.getString(R.string.kuro_setup_auto_found_none)
-+                } else {
-+                    parts.joinToString(" ")
-+                }
-+                autoScanMessage = if (mismatch != null) {
-+                    summary + "\n" + context.getString(
-+                        R.string.kuro_auto_search_keys_old,
-+                        mismatch.first,
-+                        mismatch.second
-+                    )
-+                } else {
-+                    summary
-+                }
-+                if (shouldInstallFirmware) {
-+                    (requireActivity() as MainActivity).processFirmware(
-+                        Uri.parse(firmwareFile!!.absolutePath)
++                autoScanMessage = when (result) {
++                    StorageAutoFlow.Result.Cancelled -> null
++                    StorageAutoFlow.Result.Unavailable ->
++                        context.getString(R.string.kuro_setup_auto_unavailable)
++                    is StorageAutoFlow.Result.Completed -> StorageAutoFlow.summary(
++                        context,
++                        result,
++                        StorageAutoFlow.SummaryStyle.SETUP
 +                    )
 +                }
 +            }
@@ -10102,6 +9885,237 @@ index 0000000..a2dce40
 +        } else {
 +            File(root, relativePath)
 +        }
++    }
++}
+diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFlow.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFlow.kt
+new file mode 100644
+index 0000000..2bc4519
+--- /dev/null
++++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFlow.kt
+@@ -0,0 +1,225 @@
++// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++package org.yuzu.yuzu_emu.utils
++
++import android.content.Context
++import android.net.Uri
++import androidx.annotation.StringRes
++import androidx.fragment.app.FragmentActivity
++import java.io.File
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++import org.yuzu.yuzu_emu.NativeLibrary
++import org.yuzu.yuzu_emu.R
++import org.yuzu.yuzu_emu.ui.chooseAutoSearchCandidate
++import org.yuzu.yuzu_emu.ui.main.MainActivity
++
++/**
++ * Single automatic search flow shared by the onboarding and the installables screen.
++ * Keep permission checks, scanning, candidate selection, installation and result
++ * messages here so both screens cannot drift apart.
++ */
++object StorageAutoFlow {
++    enum class State {
++        READY,
++        NEED_PERMISSION,
++        UNAVAILABLE
++    }
++
++    sealed interface Result {
++        data object Cancelled : Result
++        data object Unavailable : Result
++        data class Completed(
++            val romFoldersAdded: Int,
++            val keysInstalled: Boolean,
++            val firmwareFile: File?,
++            val versionMismatch: Pair<String, String>?
++        ) : Result
++    }
++
++    enum class SummaryStyle {
++        SETUP,
++        INSTALLABLE
++    }
++
++    fun checkState(context: Context): State = when {
++        StorageAutoFinder.isScopedStorageBlocking(context) -> State.UNAVAILABLE
++        !StorageAutoFinder.hasAllFilesAccess(context) -> State.NEED_PERMISSION
++        !StorageAutoFinder.canScanRawStorage(context) -> State.UNAVAILABLE
++        else -> State.READY
++    }
++
++    /**
++     * Scans shared storage, adds and remembers ROM folders, installs prod.keys,
++     * selects firmware and warns about version mismatches. [onProgress] runs on
++     * the main dispatcher for each folder checked. [onRomFoldersSynced] runs on
++     * the main dispatcher after new ROM folders were added.
++     */
++    suspend fun run(
++        activity: FragmentActivity,
++        onProgress: (visited: Int) -> Unit = {},
++        isCancelled: () -> Boolean = { false },
++        onRomFoldersSynced: () -> Unit = {}
++    ): Result {
++        val appContext = activity.applicationContext
++        val scanResult = withContext(Dispatchers.IO) {
++            runCatching {
++                StorageAutoFinder.scan(
++                    appContext,
++                    onProgress = { visited, _ -> onProgress(visited) },
++                    isCancelled = isCancelled
++                )
++            }.getOrNull()
++        } ?: return Result.Cancelled
++        if (scanResult.roots.isEmpty()) {
++            return Result.Unavailable
++        }
++
++        if (scanResult.romFolders.isNotEmpty()) {
++            withContext(Dispatchers.IO) {
++                StorageAutoFinder.rememberRomFolders(appContext, scanResult.romFolders)
++            }
++        }
++        val romFoldersAdded = withContext(Dispatchers.IO) {
++            runCatching { StorageAutoFinder.addRomFolders(scanResult) }.getOrDefault(0)
++        }
++        if (romFoldersAdded > 0) {
++            onRomFoldersSynced()
++        }
++
++        val keysNeeded = withContext(Dispatchers.IO) { !NativeLibrary.areKeysPresent() }
++        var keysInstalled = false
++        var pickedKeys: File? = null
++        if (keysNeeded && scanResult.keysCandidates.isNotEmpty()) {
++            val chosenKeys = chooseCandidate(
++                activity,
++                R.string.kuro_choose_keys_title,
++                scanResult.keysCandidates
++            )
++            pickedKeys = chosenKeys
++            if (chosenKeys != null) {
++                keysInstalled = withContext(Dispatchers.IO) {
++                    StorageAutoFinder.installKeys(chosenKeys)
++                }
++                if (keysInstalled) {
++                    withContext(Dispatchers.IO) {
++                        StorageAutoFinder.rememberKeys(appContext, chosenKeys)
++                    }
++                }
++            }
++        }
++
++        val firmwareNeeded = withContext(Dispatchers.IO) {
++            !NativeLibrary.isFirmwareAvailable()
++        }
++        val firmwareFile = if (firmwareNeeded && scanResult.firmwareCandidates.isNotEmpty()) {
++            chooseCandidate(
++                activity,
++                R.string.kuro_choose_firmware_title,
++                scanResult.firmwareCandidates
++            )
++        } else {
++            null
++        }
++        if (firmwareFile != null) {
++            withContext(Dispatchers.IO) {
++                StorageAutoFinder.rememberFirmware(appContext, firmwareFile)
++            }
++        }
++
++        val keysFileForVersion = pickedKeys ?: withContext(Dispatchers.IO) {
++            StorageAutoFinder.rememberedKeysFile(appContext)
++        }
++        // Compare with the firmware file name only: firmwareVersion()
++        // reads the live system and crashes if no game is running.
++        val firmwareFileForVersion = firmwareFile ?: withContext(Dispatchers.IO) {
++            StorageAutoFinder.rememberedFirmwareFile(appContext)
++        }
++        val mismatch = StorageAutoFinder.versionMismatch(
++            keysFileForVersion,
++            firmwareFileForVersion
++        )
++
++        if (firmwareFile != null) {
++            (activity as? MainActivity)?.processFirmware(Uri.parse(firmwareFile.absolutePath))
++        }
++
++        return Result.Completed(
++            romFoldersAdded = romFoldersAdded,
++            keysInstalled = keysInstalled,
++            firmwareFile = firmwareFile,
++            versionMismatch = mismatch
++        )
++    }
++
++    private suspend fun chooseCandidate(
++        activity: FragmentActivity,
++        @StringRes titleRes: Int,
++        candidates: List<File>
++    ): File? = if (candidates.size == 1) {
++        candidates[0]
++    } else {
++        chooseAutoSearchCandidate(activity, titleRes, candidates)
++    }
++
++    fun summary(
++        context: Context,
++        result: Result.Completed,
++        style: SummaryStyle
++    ): String {
++        val setup = style == SummaryStyle.SETUP
++        val parts = mutableListOf<String>()
++        if (result.keysInstalled) {
++            parts.add(
++                context.getString(
++                    if (setup) {
++                        R.string.kuro_setup_auto_found_keys
++                    } else {
++                        R.string.kuro_auto_search_found_keys
++                    }
++                )
++            )
++        }
++        if (result.firmwareFile != null) {
++            parts.add(
++                context.getString(
++                    if (setup) {
++                        R.string.kuro_setup_auto_found_firmware
++                    } else {
++                        R.string.kuro_auto_search_found_firmware
++                    }
++                )
++            )
++        }
++        if (result.romFoldersAdded > 0) {
++            parts.add(
++                context.getString(
++                    if (setup) {
++                        R.string.kuro_setup_auto_found_roms
++                    } else {
++                        R.string.kuro_auto_search_found_roms
++                    },
++                    result.romFoldersAdded
++                )
++            )
++        }
++        val summary = when {
++            parts.isEmpty() -> context.getString(
++                if (setup) {
++                    R.string.kuro_setup_auto_found_none
++                } else {
++                    R.string.kuro_auto_search_nothing_found
++                }
++            )
++            setup -> parts.joinToString(" ")
++            else -> context.getString(R.string.kuro_auto_search_done, parts.joinToString(", "))
++        }
++        val mismatch = result.versionMismatch ?: return summary
++        return summary + "\n" + context.getString(
++            R.string.kuro_auto_search_keys_old,
++            mismatch.first,
++            mismatch.second
++        )
 +    }
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoRules.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoRules.kt
