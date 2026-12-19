@@ -375,6 +375,299 @@ object SwitchIcons {
         }
         solid { roundRect(13.6f, 13.6f, 20f, 20f, 2.4f) }
     }
+
+    val Appearance: ImageVector = switchIcon("SwitchAppearance") {
+        line(1.9f) { oval(12f, 12f, 8.4f) }
+        solid {
+            oval(8.3f, 9.0f, 1.15f)
+            oval(13.0f, 7.5f, 1.15f)
+            oval(16.5f, 11.0f, 1.15f)
+            oval(9.2f, 14.6f, 1.15f)
+        }
+        line(1.8f) {
+            moveTo(12.0f, 12.4f)
+            curveTo(12.0f, 15.0f, 14.4f, 15.4f, 15.2f, 14.2f)
+        }
+    }
+
+    val Language: ImageVector = switchIcon("SwitchLanguage") {
+        line(1.9f) {
+            oval(12f, 12f, 8.4f)
+            oval(12f, 12f, 3.8f, 8.4f)
+            moveTo(3.6f, 12f)
+            horizontalLineTo(20.4f)
+        }
+    }
+
+    val Emulation: ImageVector = switchIcon("SwitchEmulation") {
+        line(1.8f) { roundRect(6f, 6f, 18f, 18f, 3f) }
+        solid { roundRect(9.2f, 9.2f, 14.8f, 14.8f, 1.6f) }
+        line(1.7f) {
+            moveTo(9f, 6f)
+            verticalLineTo(3.2f)
+            moveTo(15f, 6f)
+            verticalLineTo(3.2f)
+            moveTo(9f, 18f)
+            verticalLineTo(20.8f)
+            moveTo(15f, 18f)
+            verticalLineTo(20.8f)
+            moveTo(6f, 9f)
+            horizontalLineTo(3.2f)
+            moveTo(6f, 15f)
+            horizontalLineTo(3.2f)
+            moveTo(18f, 9f)
+            horizontalLineTo(20.8f)
+            moveTo(18f, 15f)
+            horizontalLineTo(20.8f)
+        }
+    }
+
+    val Graphics: ImageVector = switchIcon("SwitchGraphics") {
+        line(1.8f) { roundRect(3.2f, 4.8f, 20.8f, 18.2f, 2.8f) }
+        solid { oval(8.2f, 9.6f, 1.3f) }
+        line(1.8f) {
+            moveTo(5.4f, 16.4f)
+            lineTo(9.6f, 12.2f)
+            lineTo(12.8f, 15.4f)
+            lineTo(15.2f, 13.0f)
+            lineTo(18.8f, 16.4f)
+        }
+    }
+
+    val Sparkles: ImageVector = switchIcon("SwitchSparkles") {
+        solid {
+            moveTo(12f, 3.6f)
+            lineTo(13.9f, 9.3f)
+            lineTo(19.6f, 11.2f)
+            lineTo(13.9f, 13.1f)
+            lineTo(12f, 18.8f)
+            lineTo(10.1f, 13.1f)
+            lineTo(4.4f, 11.2f)
+            lineTo(10.1f, 9.3f)
+            close()
+            moveTo(18.4f, 15.2f)
+            lineTo(19.3f, 17.7f)
+            lineTo(21.8f, 18.6f)
+            lineTo(19.3f, 19.5f)
+            lineTo(18.4f, 22f)
+            lineTo(17.5f, 19.5f)
+            lineTo(15f, 18.6f)
+            lineTo(17.5f, 17.7f)
+            close()
+        }
+    }
+
+    val Volume: ImageVector = switchIcon("SwitchVolume") {
+        line(1.9f) {
+            moveTo(4f, 9.4f)
+            horizontalLineTo(7.6f)
+            lineTo(11.8f, 5.8f)
+            verticalLineTo(18.2f)
+            lineTo(7.6f, 14.6f)
+            horizontalLineTo(4f)
+            close()
+        }
+        line(1.8f) {
+            moveTo(15.2f, 9.0f)
+            curveTo(17.1f, 10.5f, 17.1f, 13.5f, 15.2f, 15.0f)
+            moveTo(17.9f, 6.4f)
+            curveTo(21.4f, 9.4f, 21.4f, 14.6f, 17.9f, 17.6f)
+        }
+    }
+
+    val TouchOverlay: ImageVector = switchIcon("SwitchTouchOverlay") {
+        line(1.8f) { roundRect(4f, 4f, 20f, 20f, 3.4f) }
+        line(1.9f) { oval(12f, 12f, 3.2f) }
+        solid { oval(12f, 12f, 1.2f) }
+    }
+
+    val ColorLens: ImageVector = switchIcon("SwitchColorLens") {
+        line(1.8f) {
+            oval(9.2f, 9.8f, 4.2f)
+            oval(14.8f, 9.8f, 4.2f)
+            oval(12f, 14.6f, 4.2f)
+        }
+    }
+
+    val Gauge: ImageVector = switchIcon("SwitchGauge") {
+        line(1.9f) {
+            moveTo(3.8f, 16.6f)
+            curveTo(4.4f, 7.6f, 19.6f, 7.6f, 20.2f, 16.6f)
+        }
+        line(1.9f) {
+            moveTo(12f, 16.2f)
+            lineTo(16.4f, 10.4f)
+        }
+        solid { oval(12f, 16.4f, 1.5f) }
+        line(1.7f) {
+            moveTo(6.4f, 19.2f)
+            horizontalLineTo(17.6f)
+        }
+    }
+
+    val Gpu: ImageVector = switchIcon("SwitchGpu") {
+        line(1.8f) { roundRect(3f, 6f, 21f, 18f, 2.6f) }
+        line(1.8f) {
+            oval(8.6f, 12f, 2.6f)
+            oval(16.2f, 12f, 2.2f)
+        }
+        line(1.7f) {
+            moveTo(7f, 18f)
+            verticalLineTo(20.6f)
+            moveTo(10.4f, 18f)
+            verticalLineTo(20.6f)
+            moveTo(13.8f, 18f)
+            verticalLineTo(20.6f)
+            moveTo(17.2f, 18f)
+            verticalLineTo(20.6f)
+        }
+    }
+
+    val PostFx: ImageVector = switchIcon("SwitchPostFx") {
+        line(2.0f) {
+            moveTo(5.2f, 18.8f)
+            lineTo(14.8f, 9.2f)
+        }
+        solid {
+            moveTo(16.2f, 3.6f)
+            lineTo(17.0f, 5.8f)
+            lineTo(19.2f, 6.6f)
+            lineTo(17.0f, 7.4f)
+            lineTo(16.2f, 9.6f)
+            lineTo(15.4f, 7.4f)
+            lineTo(13.2f, 6.6f)
+            lineTo(15.4f, 5.8f)
+            close()
+            moveTo(19.4f, 11.4f)
+            lineTo(20.0f, 13.0f)
+            lineTo(21.6f, 13.6f)
+            lineTo(20.0f, 14.2f)
+            lineTo(19.4f, 15.8f)
+            lineTo(18.8f, 14.2f)
+            lineTo(17.2f, 13.6f)
+            lineTo(18.8f, 13.0f)
+            close()
+        }
+        line(2.0f) {
+            moveTo(15.2f, 14.2f)
+            lineTo(19.6f, 18.6f)
+        }
+    }
+
+    val FrameGen: ImageVector = switchIcon("SwitchFrameGen") {
+        line(1.8f) { roundRect(3f, 6f, 15.4f, 18f, 2.4f) }
+        line(1.8f) { roundRect(8.6f, 3.4f, 21f, 15.4f, 2.4f) }
+        solid {
+            moveTo(11f, 6.4f)
+            lineTo(16.4f, 9.4f)
+            lineTo(11f, 12.4f)
+            close()
+        }
+    }
+
+    val LosslessScale: ImageVector = switchIcon("SwitchLosslessScale") {
+        line(1.8f) { roundRect(3.8f, 4.4f, 20.2f, 19.6f, 3f) }
+        line(1.9f) {
+            moveTo(8.2f, 15.8f)
+            lineTo(15.8f, 8.2f)
+            moveTo(10.2f, 8.2f)
+            horizontalLineTo(15.8f)
+            verticalLineTo(13.8f)
+            moveTo(13.8f, 15.8f)
+            horizontalLineTo(8.2f)
+            verticalLineTo(10.2f)
+        }
+    }
+
+    val Gear: ImageVector = switchIcon("SwitchGear") {
+        line(1.9f) { oval(12f, 12f, 4.0f) }
+        solid { oval(12f, 12f, 1.5f) }
+        line(2.0f) {
+            moveTo(12f, 3.4f)
+            verticalLineTo(5.8f)
+            moveTo(12f, 18.2f)
+            verticalLineTo(20.6f)
+            moveTo(3.4f, 12f)
+            horizontalLineTo(5.8f)
+            moveTo(18.2f, 12f)
+            horizontalLineTo(20.6f)
+            moveTo(5.9f, 5.9f)
+            lineTo(7.6f, 7.6f)
+            moveTo(16.4f, 16.4f)
+            lineTo(18.1f, 18.1f)
+            moveTo(18.1f, 5.9f)
+            lineTo(16.4f, 7.6f)
+            moveTo(7.6f, 16.4f)
+            lineTo(5.9f, 18.1f)
+        }
+    }
+
+    val Folder: ImageVector = switchIcon("SwitchFolder") {
+        line(1.8f) {
+            moveTo(3.4f, 7.6f)
+            curveTo(3.4f, 6.4f, 4.4f, 5.4f, 5.6f, 5.4f)
+            horizontalLineTo(9.4f)
+            lineTo(11.4f, 7.8f)
+            horizontalLineTo(18.4f)
+            curveTo(19.6f, 7.8f, 20.6f, 8.8f, 20.6f, 10.0f)
+            verticalLineTo(17.2f)
+            curveTo(20.6f, 18.4f, 19.6f, 19.4f, 18.4f, 19.4f)
+            horizontalLineTo(5.6f)
+            curveTo(4.4f, 19.4f, 3.4f, 18.4f, 3.4f, 17.2f)
+            close()
+        }
+    }
+
+    val FolderOpen: ImageVector = switchIcon("SwitchFolderOpen") {
+        line(1.8f) {
+            moveTo(3.4f, 17.6f)
+            verticalLineTo(7.6f)
+            curveTo(3.4f, 6.4f, 4.4f, 5.4f, 5.6f, 5.4f)
+            horizontalLineTo(9.4f)
+            lineTo(11.4f, 7.8f)
+            horizontalLineTo(17.4f)
+            curveTo(18.6f, 7.8f, 19.6f, 8.8f, 19.6f, 10.0f)
+            verticalLineTo(11.2f)
+        }
+        line(1.8f) {
+            moveTo(3.4f, 17.8f)
+            lineTo(6.2f, 11.4f)
+            horizontalLineTo(21.2f)
+            lineTo(18.4f, 17.8f)
+            close()
+        }
+    }
+
+    val CheckCircle: ImageVector = switchIcon("SwitchCheckCircle") {
+        line(1.9f) {
+            oval(12f, 12f, 8.4f)
+            moveTo(8.0f, 12.4f)
+            lineTo(10.8f, 15.2f)
+            lineTo(16.2f, 9.4f)
+        }
+    }
+
+    val Report: ImageVector = switchIcon("SwitchReport") {
+        line(1.8f) { roundRect(5f, 3.6f, 19f, 20.4f, 2.4f) }
+        line(1.8f) {
+            moveTo(8.4f, 8.2f)
+            horizontalLineTo(15.6f)
+            moveTo(8.4f, 11.8f)
+            horizontalLineTo(15.6f)
+            moveTo(8.4f, 15.4f)
+            horizontalLineTo(12.4f)
+        }
+        solid { oval(15.6f, 16.4f, 1.2f) }
+    }
+
+    val Info: ImageVector = switchIcon("SwitchInfo") {
+        line(1.9f) { oval(12f, 12f, 8.4f) }
+        solid { oval(12f, 7.8f, 1.1f) }
+        line(2.0f) {
+            moveTo(12f, 11.0f)
+            verticalLineTo(16.6f)
+        }
+    }
 }
 
 private fun switchIcon(

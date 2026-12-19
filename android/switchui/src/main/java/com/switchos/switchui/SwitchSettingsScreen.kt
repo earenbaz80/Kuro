@@ -25,34 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.DeveloperBoard
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Gamepad
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SlowMotionVideo
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -166,7 +138,7 @@ fun SwitchSettingsScreen(
         add(
             SettingsSectionSpec(
                 key = "appearance",
-                icon = Icons.Default.Palette,
+                icon = SwitchIcons.Appearance,
                 title = t(lang, "Apariencia", "Appearance"),
                 summary = "$themeLabel · $barsLabel · $coversLabel · $backgroundSummary",
                 accent = palette.selectionCyan
@@ -322,7 +294,7 @@ fun SwitchSettingsScreen(
         add(
             SettingsSectionSpec(
                 key = "language",
-                icon = Icons.Default.Language,
+                icon = SwitchIcons.Language,
                 title = t(lang, "Idioma", "Language"),
                 summary = langLabel,
                                     accent = SwitchAccents.Azure
@@ -379,7 +351,7 @@ fun SwitchSettingsScreen(
             add(
                 SettingsSectionSpec(
                     key = "group_emulation",
-                    icon = Icons.Default.Memory,
+                    icon = SwitchIcons.Emulation,
                     title = t(lang, "Emulación", "Emulation"),
                     summary = emulation?.actions?.take(3)
                         ?.joinToString(" · ") { it.title }
@@ -421,7 +393,7 @@ fun SwitchSettingsScreen(
             add(
                 SettingsSectionSpec(
                     key = "group_extras",
-                    icon = Icons.Default.AutoAwesome,
+                    icon = SwitchIcons.Sparkles,
                     title = t(lang, "Extras", "Extras"),
                     summary = extras.actions.take(3).joinToString(" · ") { it.title },
                     accent = SwitchAccents.Amber
@@ -442,7 +414,7 @@ fun SwitchSettingsScreen(
             add(
                 SettingsSectionSpec(
                     key = "group_data",
-                    icon = Icons.Default.Folder,
+                    icon = SwitchIcons.Folder,
                     title = t(lang, "Datos", "Data"),
                     summary = data.actions.firstOrNull()?.title.orEmpty(),
                     accent = SwitchAccents.Mint
@@ -708,32 +680,33 @@ private fun SettingsSectionCard(
 }
 
 internal fun actionIcon(actionId: String, category: String): ImageVector = when (actionId) {
-    "controls" -> SwitchIcons.JoyConPair
+    "controls", "controls_test" -> SwitchIcons.JoyConPair
     "profiles" -> SwitchIcons.Profile
     "app_settings" -> SwitchIcons.Settings
     "emu_system" -> SwitchIcons.Settings
-    "emu_graphics" -> Icons.Default.Palette
-    "emu_audio" -> Icons.Default.VolumeUp
-    "emu_input_overlay" -> Icons.Default.TouchApp
-    "emu_overlay_color" -> Icons.Default.ColorLens
-    "emu_performance_overlay" -> Icons.Default.Speed
-    "emu_device_overlay" -> Icons.Default.Memory
-    "emu_gpu_driver", "emu_freedreno" -> Icons.Default.DeveloperBoard
-    "emu_post_processing" -> Icons.Default.AutoAwesome
-    "emu_frame_gen" -> Icons.Default.SlowMotionVideo
-    "emu_lossless" -> Icons.Default.PhotoSizeSelectLarge
-    "emu_advanced" -> Icons.Default.Tune
-    "data_manage", "data_user_folder" -> Icons.Default.Folder
-    "data_game_folders" -> Icons.Default.FolderOpen
-    "data_verify" -> Icons.Default.Verified
+    "emu_device_profile" -> SwitchIcons.Emulation
+    "emu_graphics" -> SwitchIcons.Graphics
+    "emu_audio" -> SwitchIcons.Volume
+    "emu_input_overlay" -> SwitchIcons.TouchOverlay
+    "emu_overlay_color" -> SwitchIcons.ColorLens
+    "emu_performance_overlay" -> SwitchIcons.Gauge
+    "emu_device_overlay" -> SwitchIcons.Emulation
+    "emu_gpu_driver", "emu_freedreno" -> SwitchIcons.Gpu
+    "emu_post_processing" -> SwitchIcons.PostFx
+    "emu_frame_gen" -> SwitchIcons.FrameGen
+    "emu_lossless" -> SwitchIcons.LosslessScale
+    "emu_advanced" -> SwitchIcons.Gear
+    "data_manage", "data_user_folder" -> SwitchIcons.Folder
+    "data_game_folders" -> SwitchIcons.FolderOpen
+    "data_verify" -> SwitchIcons.CheckCircle
     "data_multiplayer" -> SwitchIcons.Multiplayer
-    "data_share_log", "data_share_gpu_log" -> Icons.Default.BugReport
-    "data_system_info", "data_about" -> Icons.Default.Info
+    "data_share_log", "data_share_gpu_log" -> SwitchIcons.Report
+    "data_system_info", "data_about" -> SwitchIcons.Info
     else -> when (category) {
         "controls" -> SwitchIcons.JoyConPair
-        "emulation" -> Icons.Default.Memory
-        "data" -> Icons.Default.Folder
-        else -> Icons.Default.Tune
+        "emulation" -> SwitchIcons.Emulation
+        "data" -> SwitchIcons.Folder
+        else -> SwitchIcons.Gear
     }
 }
 
