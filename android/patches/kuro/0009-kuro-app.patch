@@ -2535,7 +2535,7 @@ index 2b4cfc5..d198022 100644
  
      private fun setInsets() =
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
-index 6510c06..0d23de9 100644
+index 6510c06..a9eee38 100644
 --- a/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/InstallableFragment.kt
 @@ -3,7 +3,13 @@
@@ -2641,7 +2641,7 @@ index 6510c06..0d23de9 100644
              )
          )
  
-@@ -187,40 +224,187 @@ class InstallableFragment : Fragment() {
+@@ -187,40 +224,195 @@ class InstallableFragment : Fragment() {
              windowInsets
          }
  
@@ -2723,6 +2723,14 @@ index 6510c06..0d23de9 100644
 +            val result = try {
 +                StorageAutoFlow.run(
 +                    activity = requireActivity(),
++                    onInstallFirmware = { firmware ->
++                        InstallableActions.processFirmware(
++                            activity = requireActivity(),
++                            fragmentManager = parentFragmentManager,
++                            homeViewModel = homeViewModel,
++                            result = Uri.parse(firmware.absolutePath)
++                        )
++                    },
 +                    onProgress = { visited ->
 +                        progressHandler.post {
 +                            if (dialog.isShowing) {
@@ -6254,10 +6262,10 @@ index 0000000..b15a158
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt
 new file mode 100644
-index 0000000..a115d62
+index 0000000..cb91ba6
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/SwitchHomeFragment.kt
-@@ -0,0 +1,1191 @@
+@@ -0,0 +1,1196 @@
 +// SPDX-FileCopyrightText: Copyright 2026 SwitchOS UI authors
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -6586,6 +6594,11 @@ index 0000000..a115d62
 +                val result = try {
 +                    StorageAutoFlow.run(
 +                        activity = requireActivity(),
++                        onInstallFirmware = { firmware ->
++                            (requireActivity() as MainActivity).processFirmware(
++                                Uri.parse(firmware.absolutePath)
++                            )
++                        },
 +                        onProgress = { visited ->
 +                            mainHandler.post {
 +                                if (autoScanning) {
@@ -9889,17 +9902,16 @@ index 0000000..a2dce40
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFlow.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFlow.kt
 new file mode 100644
-index 0000000..2bc4519
+index 0000000..72baf77
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/StorageAutoFlow.kt
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,224 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
 +package org.yuzu.yuzu_emu.utils
 +
 +import android.content.Context
-+import android.net.Uri
 +import androidx.annotation.StringRes
 +import androidx.fragment.app.FragmentActivity
 +import java.io.File
@@ -9908,7 +9920,6 @@ index 0000000..2bc4519
 +import org.yuzu.yuzu_emu.NativeLibrary
 +import org.yuzu.yuzu_emu.R
 +import org.yuzu.yuzu_emu.ui.chooseAutoSearchCandidate
-+import org.yuzu.yuzu_emu.ui.main.MainActivity
 +
 +/**
 + * Single automatic search flow shared by the onboarding and the installables screen.
@@ -9953,6 +9964,7 @@ index 0000000..2bc4519
 +     */
 +    suspend fun run(
 +        activity: FragmentActivity,
++        onInstallFirmware: (File) -> Unit,
 +        onProgress: (visited: Int) -> Unit = {},
 +        isCancelled: () -> Boolean = { false },
 +        onRomFoldersSynced: () -> Unit = {}
@@ -10037,7 +10049,7 @@ index 0000000..2bc4519
 +        )
 +
 +        if (firmwareFile != null) {
-+            (activity as? MainActivity)?.processFirmware(Uri.parse(firmwareFile.absolutePath))
++            onInstallFirmware(firmwareFile)
 +        }
 +
 +        return Result.Completed(
