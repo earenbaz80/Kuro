@@ -52,6 +52,15 @@ jobs:
           git -C vendor/eden checkout -q --detach FETCH_HEAD
       - name: Apply Kuro patches
         run: bash android/scripts/patch-kuro.sh vendor/eden
+      - name: Fetch SDL Java sources
+        run: |
+          curl -sSL -o /tmp/sdl3.tar.zst \
+            "https://github.com/crueter-ci/SDL3/releases/download/3.4.14-1788231389-147a8ee32d/SDL3-android-aarch64-3.4.14-1788231389-147a8ee32d.tar.zst"
+          mkdir -p /tmp/sdl3 vendor/eden/externals/generated/sdl
+          tar --zstd -xf /tmp/sdl3.tar.zst -C /tmp/sdl3
+          JAVA_DIR="$(find /tmp/sdl3 -type d -path '*/java' | head -1)"
+          cp -r "$JAVA_DIR" vendor/eden/externals/generated/sdl/java
+          test -f vendor/eden/externals/generated/sdl/java/org/libsdl/app/SDL.java
       - name: Run Kuro app unit tests
         run: |
           cd vendor/eden/src/android
