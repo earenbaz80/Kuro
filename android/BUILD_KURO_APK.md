@@ -310,9 +310,25 @@ existe en el repositorio del SDK. En `kuro-app-tests` las fuentes Java de SDL3 s
 artefacto de `crueter-ci/SDL3` (`3.4.14-1788231389-147a8ee32d`) y se copian a
 `externals/generated/sdl/java`, igual que hace CMake en el build nativo.
 
-Verificado en GitHub el 2026-12-19 con el push a `main` en `f875854`
-(run [50467304018](https://github.com/earenbaz80/Kuro/actions/runs/50467304018)):
-`switchui-tests` y `kuro-app-tests` pasaron, y `build-apk` quedó omitido porque no era un tag ni un
-lanzamiento manual. Los runs anteriores fallaron por `setup-android@v3`, por el nombre incorrecto
-del NDK y por faltar las fuentes Java de SDL; los tres problemas ya están corregidos en el
-workflow.
+`build-apk` instala `glslang` 16.7.0 para Linux y usa `bin/glslangValidator`: si el zip ya trae ese
+binario ejecutable, no lo copia, porque `bin/glslang` y `bin/glslangValidator` son el mismo archivo
+y un `cp` sobre sí mismo falla. Además, `android/scripts/build-kuro-apk.sh` llama a
+`patch-kuro.sh` con `bash` (`bash "${ROOT}/android/scripts/patch-kuro.sh" "${EDEN}"`), porque los
+scripts figuran sin permiso de ejecución en Git y en Linux un script ejecutado directo falla con
+`Permission denied` (en Windows no se nota porque se invoca con `bash`).
+
+Verificado en GitHub el 2026-12-19 con el run manual
+[50479634072](https://github.com/earenbaz80/Kuro/actions/runs/50479634072) sobre `main` en
+`d5f035e` (`workflow_dispatch`): `switchui-tests`, `kuro-app-tests` y `build-apk` pasaron. El job
+`build-apk` subió el artefacto `kuro-apk` con `Kuro.apk` (31.711.214 bytes, `dev.eden.eden_emulator`
+1.1.0, minSdk 33, `arm64-v8a`) y `SHA256SUMS`; el SHA-256 del APK coincide con el archivo de
+sumas. El run de push del mismo commit (`50479626561`) pasó los dos jobs de tests y omitió
+`build-apk`, como corresponde en push. En el run manual anterior (`50478844993`, `f875854`) `build-apk`
+falló primero al copiar `glslang` y después por `patch-kuro.sh` sin permiso de ejecución; esos dos
+arreglos son `b793368` y `d5f035e`. Los runs previos a `f875854` habían fallado por
+`setup-android@v3`, por el nombre incorrecto del NDK y por faltar las fuentes Java de SDL.
+
+El push a `main` en `f875854` (run
+[50467304018](https://github.com/earenbaz80/Kuro/actions/runs/50467304018)) pasó
+`switchui-tests` y `kuro-app-tests` y omitió `build-apk` porque no era un tag ni un lanzamiento
+manual.
