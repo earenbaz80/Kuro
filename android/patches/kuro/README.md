@@ -115,3 +115,12 @@ otras dos cosas que hacen falta en esta máquina: `glslangValidator` en el `PATH
 
 Un parche que no aplica hace que el script termine con error, sin tocar el checkout a medias. En ese
 caso hay que rehacer el parche sobre el Eden nuevo.
+
+Para regenerar `0009-kuro-app.patch` después de cambiar la app en `vendor/eden`:
+
+```bash
+android/scripts/update-kuro-patch.sh
+```
+
+El script arma un worktree temporal con Eden `bdfc5a1` más los parches `0001`-`0008`, compara contra
+`vendor/eden` y verifica que el parche nuevo aplique sobre la base limpia.

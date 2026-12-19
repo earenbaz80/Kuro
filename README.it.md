@@ -42,7 +42,7 @@ Se le librerie native sono già compilate e hai modificato solo Kotlin, risorse 
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-L'APK viene salvato in `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. La release v1.0.0 usa la versione `1.0.0`.
+L'APK viene salvato in `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. La release v1.1.0 usa la versione `1.1.0`.
 
 ## Struttura
 

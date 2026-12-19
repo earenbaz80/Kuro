@@ -13,6 +13,8 @@ Kuro is a Nintendo Switch emulator for Android based on Eden/yuzu, with its own 
 - Graphics settings: GPU accuracy, resolution, scaling filters, FSR/SGSR, anti-aliasing and shader cache.
 - Controller and Joy-Con support, rumble, gyroscope and input overlay.
 - Performance overlay, post-processing effects, frame generation and upscaling.
+- Automatic search for `prod.keys`, firmware and ROM folders.
+- Diagnostics export (version, device, GPU, configuration and logs) to report problems.
 - Built-in gallery for screenshots saved by Kuro.
 - Translations into Spanish, German, English and other languages.
 
@@ -42,7 +44,7 @@ If the native libraries are already built and you only changed Kotlin, resources
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-The APK is written to `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. Release v1.0.0 uses version `1.0.0`.
+The APK is written to `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. The current APK uses version `1.1.0`. To prepare a new version: `android/scripts/release-kuro.sh <version>`.
 
 ## Structure
 
