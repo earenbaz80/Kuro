@@ -6389,10 +6389,10 @@ index 0000000..b348c99
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt
 new file mode 100644
-index 0000000..7e41ad7
+index 0000000..ab0cf07
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt
-@@ -0,0 +1,1826 @@
+@@ -0,0 +1,1825 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -6489,7 +6489,6 @@ index 0000000..7e41ad7
 +    const val PREFIX_PLAYER_RANGE = "player_range:"
 +    const val PREFIX_PLAYER_DEADZONE = "player_deadzone:"
 +    const val PREFIX_PLAYER_MODIFIER_RANGE = "player_modifier_range:"
-+    const val PREFIX_PLAYER_OPTIONS = "player_options:"
 +    const val ACTION_PATH_SAVE = "action_path_save"
 +    const val ACTION_PATH_NAND = "action_path_nand"
 +    const val ACTION_PATH_SDMC = "action_path_sdmc"
@@ -8398,10 +8397,10 @@ index 0000000..41b4c26
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt
 new file mode 100644
-index 0000000..adab99c
+index 0000000..0d7ba6c
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt
-@@ -0,0 +1,655 @@
+@@ -0,0 +1,653 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -8672,9 +8671,7 @@ index 0000000..adab99c
 +    }
 +
 +    private fun onOptionsClick(key: String) {
-+        if (key.startsWith(KuroNativeSettings.PREFIX_PLAYER_OPTIONS)) {
-+            showInputOptions(key.removePrefix(KuroNativeSettings.PREFIX_PLAYER_OPTIONS))
-+        }
++        showInputOptions(key)
 +    }
 +
 +    private fun showInputOptions(key: String) {
