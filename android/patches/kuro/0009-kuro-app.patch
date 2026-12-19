@@ -6389,10 +6389,10 @@ index 0000000..b348c99
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt
 new file mode 100644
-index 0000000..0e99883
+index 0000000..3a2901f
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt
-@@ -0,0 +1,1253 @@
+@@ -0,0 +1,1256 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -7289,6 +7289,7 @@ index 0000000..0e99883
 +            }
 +            key == ACTION_PP_PRESET_NONE -> {
 +                NativePostProcessing.clearPreset()
++                NativePostProcessing.store()
 +                presetPickerOpen = false
 +                true
 +            }
@@ -7322,7 +7323,9 @@ index 0000000..0e99883
 +                applied
 +            }
 +            key.startsWith(PREFIX_PP_PRESET_DELETE) -> {
-+                NativePostProcessing.deletePreset(key.removePrefix(PREFIX_PP_PRESET_DELETE))
++                if (NativePostProcessing.deletePreset(key.removePrefix(PREFIX_PP_PRESET_DELETE))) {
++                    NativePostProcessing.store()
++                }
 +                true
 +            }
 +            key.startsWith(PREFIX_PP_SHADER_TOGGLE) -> {
@@ -7825,10 +7828,10 @@ index 0000000..41b4c26
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt
 new file mode 100644
-index 0000000..a58776b
+index 0000000..ff43124
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt
-@@ -0,0 +1,437 @@
+@@ -0,0 +1,442 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -7861,6 +7864,7 @@ index 0000000..a58776b
 +import org.yuzu.yuzu_emu.R
 +import org.yuzu.yuzu_emu.YuzuApplication
 +import org.yuzu.yuzu_emu.activities.EmulationActivity
++import org.yuzu.yuzu_emu.features.input.NativeInput
 +import org.yuzu.yuzu_emu.features.settings.model.IntSetting
 +import org.yuzu.yuzu_emu.features.settings.model.LongSetting
 +import org.yuzu.yuzu_emu.features.settings.model.Settings
@@ -7958,12 +7962,16 @@ index 0000000..a58776b
 +
 +    override fun onResume() {
 +        super.onResume()
++        if (::lang.isInitialized) {
++            sectionsState.value = KuroNativeSettings.buildSections(this, sectionId)
++        }
 +        FullscreenHelper.applyToActivity(this)
 +    }
 +
 +    override fun onStop() {
 +        super.onStop()
 +        if (isFinishing) {
++            NativeInput.reloadInputDevices()
 +            NativeLibrary.applySettings()
 +            NativeConfig.saveGlobalConfig()
 +        }
@@ -10714,20 +10722,23 @@ index 0000000..4bfad0c
 +    }
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/DirectoryInitialization.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/DirectoryInitialization.kt
-index f961c5e..661d7b5 100644
+index f961c5e..e330638 100644
 --- a/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/DirectoryInitialization.kt
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/DirectoryInitialization.kt
-@@ -3,6 +3,9 @@
+@@ -3,14 +3,22 @@
  
  package org.yuzu.yuzu_emu.utils
  
++import android.content.SharedPreferences
++import android.content.res.Resources
 +import android.os.Build
 +import android.provider.Settings as AndroidSettings
 +import androidx.core.content.edit
  import androidx.preference.PreferenceManager
  import java.io.IOException
++import java.util.Locale
  import org.yuzu.yuzu_emu.NativeLibrary
-@@ -10,7 +13,9 @@ import org.yuzu.yuzu_emu.YuzuApplication
+ import org.yuzu.yuzu_emu.YuzuApplication
  import org.yuzu.yuzu_emu.features.settings.model.BooleanSetting
  import org.yuzu.yuzu_emu.features.settings.model.IntSetting
  import org.yuzu.yuzu_emu.features.settings.model.Settings
@@ -10737,7 +10748,11 @@ index f961c5e..661d7b5 100644
  import org.yuzu.yuzu_emu.overlay.model.OverlayControl
  import org.yuzu.yuzu_emu.overlay.model.OverlayLayout
  import org.yuzu.yuzu_emu.utils.PreferenceUtil.migratePreference
-@@ -27,10 +32,75 @@ object DirectoryInitialization {
+@@ -24,13 +32,324 @@ object DirectoryInitialization {
+         if (!areDirectoriesReady) {
+             initializeInternalStorage()
+             NativeConfig.initializeGlobalConfig()
++            ensureEmulatedLocale()
              NativeLibrary.initializeSystem(false)
              NativeLibrary.reloadProfiles()
              migrateSettings()
@@ -10746,6 +10761,251 @@ index f961c5e..661d7b5 100644
          }
      }
  
++    private const val PREF_AUTO_REGION = "kuro_emulated_region_auto"
++    private const val PREF_AUTO_REGION_VALUE = "kuro_emulated_region_auto_value"
++    private const val PREF_AUTO_LANGUAGE = "kuro_emulated_language_auto"
++    private const val PREF_AUTO_LANGUAGE_VALUE = "kuro_emulated_language_auto_value"
++
++    // Native defaults before the device locale is applied.
++    private const val DEFAULT_REGION_USA = 1
++    private const val DEFAULT_LANGUAGE_AMERICAN = 1
++
++    // Settings::Region enum values from settings_enums.ixx.
++    private const val REGION_JAPAN = 0
++    private const val REGION_USA = 1
++    private const val REGION_EUROPE = 2
++    private const val REGION_AUSTRALIA = 3
++    private const val REGION_CHINA = 4
++    private const val REGION_KOREA = 5
++    private const val REGION_TAIWAN = 6
++
++    // Settings::Language enum values from settings_enums.ixx.
++    private const val LANGUAGE_JAPANESE = 0
++    private const val LANGUAGE_AMERICAN = 1
++    private const val LANGUAGE_FRENCH = 2
++    private const val LANGUAGE_GERMAN = 3
++    private const val LANGUAGE_ITALIAN = 4
++    private const val LANGUAGE_SPANISH = 5
++    private const val LANGUAGE_KOREAN = 7
++    private const val LANGUAGE_DUTCH = 8
++    private const val LANGUAGE_PORTUGUESE = 9
++    private const val LANGUAGE_RUSSIAN = 10
++    private const val LANGUAGE_BRITISH = 12
++    private const val LANGUAGE_CANADIAN_FRENCH = 13
++    private const val LANGUAGE_LATIN_SPANISH = 14
++    private const val LANGUAGE_SIMPLIFIED_CHINESE = 15
++    private const val LANGUAGE_TRADITIONAL_CHINESE = 16
++    private const val LANGUAGE_BRAZILIAN_PORTUGUESE = 17
++    private const val LANGUAGE_POLISH = 18
++    private const val LANGUAGE_THAI = 19
++
++    private val AMERICAS_COUNTRIES = setOf(
++        "419", "AG", "AI", "AR", "AS", "AW", "BB", "BL", "BM", "BO", "BQ", "BR", "BS",
++        "BZ", "CA", "CL", "CO", "CR", "CU", "CW", "DM", "DO", "EC", "FK", "GD", "GF",
++        "GL", "GP", "GT", "GU", "GY", "HN", "HT", "JM", "KN", "KY", "LC", "MF", "MP",
++        "MQ", "MS", "MX", "NI", "PA", "PE", "PM", "PR", "PY", "SR", "SV", "SX", "TC",
++        "TT", "UM", "US", "UY", "VC", "VE", "VG", "VI"
++    )
++
++    private val OCEANIA_COUNTRIES = setOf(
++        "AU", "CC", "CK", "CX", "FJ", "FM", "KI", "MH", "NC", "NF", "NR", "NU", "NZ",
++        "PF", "PG", "PN", "PW", "SB", "TK", "TO", "TV", "VU", "WF", "WS"
++    )
++
++    private val LATIN_SPANISH_COUNTRIES = setOf(
++        "419", "AR", "BO", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI",
++        "PA", "PE", "PR", "PY", "SV", "US", "UY", "VE"
++    )
++
++    private val AMERICAN_ENGLISH_COUNTRIES = setOf(
++        "AS", "BZ", "FM", "GU", "LR", "MH", "MP", "PH", "PR", "PW", "UM", "US", "VI"
++    )
++
++    /**
++     * Starts the emulated console region and language from the device locale.
++     * Each value keeps following the device until the user selects another value.
++     */
++    private fun ensureEmulatedLocale() {
++        val locale = deviceLocale()
++        val prefs = PreferenceManager.getDefaultSharedPreferences(YuzuApplication.appContext)
++        var saveConfig = false
++
++        val currentRegion = IntSetting.REGION_INDEX.getInt()
++        val autoRegion = emulatedRegionFor(locale)
++        if (applyAutoSetting(
++                prefs,
++                PREF_AUTO_REGION,
++                PREF_AUTO_REGION_VALUE,
++                currentRegion,
++                autoRegion,
++                DEFAULT_REGION_USA
++            )
++        ) {
++            IntSetting.REGION_INDEX.setInt(autoRegion)
++            saveConfig = true
++        }
++
++        val currentLanguage = IntSetting.LANGUAGE_INDEX.getInt()
++        val autoLanguage = emulatedLanguageFor(locale, autoRegion)
++        if (applyAutoSetting(
++                prefs,
++                PREF_AUTO_LANGUAGE,
++                PREF_AUTO_LANGUAGE_VALUE,
++                currentLanguage,
++                autoLanguage,
++                DEFAULT_LANGUAGE_AMERICAN
++            )
++        ) {
++            IntSetting.LANGUAGE_INDEX.setInt(autoLanguage)
++            saveConfig = true
++        }
++
++        if (saveConfig) {
++            NativeConfig.saveGlobalConfig()
++        }
++    }
++
++    /**
++     * Returns true when the native value must change to [autoValue].
++     * A value that no longer matches the last automatic value is a user choice and is kept.
++     */
++    private fun applyAutoSetting(
++        prefs: SharedPreferences,
++        flagKey: String,
++        valueKey: String,
++        current: Int,
++        autoValue: Int,
++        legacyDefault: Int
++    ): Boolean {
++        if (prefs.contains(flagKey)) {
++            if (!prefs.getBoolean(flagKey, false)) {
++                return false
++            }
++            if (current != prefs.getInt(valueKey, legacyDefault)) {
++                prefs.edit {
++                    putBoolean(flagKey, false)
++                    putInt(valueKey, current)
++                }
++                return false
++            }
++        } else if (current != legacyDefault) {
++            // Preserve a value the user chose on an older install.
++            prefs.edit {
++                putBoolean(flagKey, false)
++                putInt(valueKey, current)
++            }
++            return false
++        }
++
++        prefs.edit {
++            putBoolean(flagKey, true)
++            putInt(valueKey, autoValue)
++        }
++        return current != autoValue
++    }
++
++    /**
++     * Reads the device locale, not the app language. The app locale has no country, so the
++     * system locale list is used first to keep the device region.
++     */
++    private fun deviceLocale(): Locale {
++        val systemLocales = runCatching {
++            AndroidSettings.System.getString(
++                YuzuApplication.appContext.contentResolver,
++                "system_locales"
++            )
++        }.getOrNull()
++        if (!systemLocales.isNullOrBlank()) {
++            val primary = systemLocales.substringBefore(',').trim()
++            if (primary.isNotEmpty()) {
++                val parsed = Locale.forLanguageTag(primary.replace('_', '-'))
++                if (parsed.language.isNotEmpty()) {
++                    return parsed
++                }
++            }
++        }
++        val locales = Resources.getSystem().configuration.locales
++        if (locales.size() > 0) {
++            return locales[0]
++        }
++        return Locale.getDefault()
++    }
++
++    private fun emulatedRegionFor(locale: Locale): Int {
++        val country = locale.country.uppercase(Locale.ROOT)
++        val language = locale.language.lowercase(Locale.ROOT)
++        return when {
++            country == "JP" -> REGION_JAPAN
++            country == "KR" -> REGION_KOREA
++            country == "CN" -> REGION_CHINA
++            country == "TW" || country == "HK" || country == "MO" -> REGION_TAIWAN
++            country.isEmpty() -> when (language) {
++                "ja" -> REGION_JAPAN
++                "ko" -> REGION_KOREA
++                "zh" -> if (locale.script.equals("Hant", ignoreCase = true)) {
++                    REGION_TAIWAN
++                } else {
++                    REGION_CHINA
++                }
++                "en", "es", "pt" -> REGION_USA
++                else -> REGION_EUROPE
++            }
++            country in AMERICAS_COUNTRIES -> REGION_USA
++            country in OCEANIA_COUNTRIES -> REGION_AUSTRALIA
++            else -> REGION_EUROPE
++        }
++    }
++
++    private fun emulatedLanguageFor(locale: Locale, region: Int): Int {
++        val language = locale.language.lowercase(Locale.ROOT)
++        val country = locale.country.uppercase(Locale.ROOT)
++        val script = locale.script.lowercase(Locale.ROOT)
++        return when (language) {
++            "ja" -> LANGUAGE_JAPANESE
++            "en" -> if (country.isEmpty() || country in AMERICAN_ENGLISH_COUNTRIES) {
++                LANGUAGE_AMERICAN
++            } else {
++                LANGUAGE_BRITISH
++            }
++            "fr" -> if (country == "CA" || country in AMERICAS_COUNTRIES) {
++                LANGUAGE_CANADIAN_FRENCH
++            } else {
++                LANGUAGE_FRENCH
++            }
++            "de" -> LANGUAGE_GERMAN
++            "it" -> LANGUAGE_ITALIAN
++            "es" -> if (country in LATIN_SPANISH_COUNTRIES ||
++                (country.isEmpty() && region == REGION_USA)
++            ) {
++                LANGUAGE_LATIN_SPANISH
++            } else {
++                LANGUAGE_SPANISH
++            }
++            "zh" -> if (script == "hant" || country == "TW" || country == "HK" ||
++                country == "MO"
++            ) {
++                LANGUAGE_TRADITIONAL_CHINESE
++            } else {
++                LANGUAGE_SIMPLIFIED_CHINESE
++            }
++            "ko" -> LANGUAGE_KOREAN
++            "nl" -> LANGUAGE_DUTCH
++            "pt" -> if (country == "BR" || country in AMERICAS_COUNTRIES) {
++                LANGUAGE_BRAZILIAN_PORTUGUESE
++            } else {
++                LANGUAGE_PORTUGUESE
++            }
++            "ru" -> LANGUAGE_RUSSIAN
++            "pl" -> LANGUAGE_POLISH
++            "th" -> LANGUAGE_THAI
++            else -> if (region == REGION_EUROPE || region == REGION_AUSTRALIA) {
++                LANGUAGE_BRITISH
++            } else {
++                LANGUAGE_AMERICAN
++            }
++        }
++    }
++
 +    private const val PREF_AUTO_DEVICE_NAME = "kuro_device_name_auto"
 +    private const val PREF_AUTO_DEVICE_NAME_VALUE = "kuro_device_name_auto_value"
 +    private val DEFAULT_DEVICE_NAMES = setOf("", "Eden", "Kuro")
@@ -10813,7 +11073,7 @@ index f961c5e..661d7b5 100644
      val userDirectory: String?
          get() {
              check(areDirectoriesReady) { "Directory initialization is not ready!" }
-@@ -130,7 +200,7 @@ object DirectoryInitialization {
+@@ -130,7 +449,7 @@ object DirectoryInitialization {
                  val buttonId = convertButtonId(button)
                  var buttonEnabled = preferences.migratePreference<Boolean>(button)
                  if (buttonEnabled == null) {
@@ -10822,7 +11082,7 @@ index f961c5e..661d7b5 100644
                  }
  
                  var landscapeXPosition = preferences.migratePreference<Float>(
-@@ -140,8 +210,10 @@ object DirectoryInitialization {
+@@ -140,8 +459,10 @@ object DirectoryInitialization {
                      "$button-Y${Settings.PREF_LANDSCAPE_SUFFIX}"
                  )?.toDouble()
                  if (landscapeXPosition == null || landscapeYPosition == null) {
@@ -10835,7 +11095,7 @@ index f961c5e..661d7b5 100644
                      landscapeXPosition = landscapePosition.first
                      landscapeYPosition = landscapePosition.second
                  }
-@@ -153,8 +225,10 @@ object DirectoryInitialization {
+@@ -153,8 +474,10 @@ object DirectoryInitialization {
                      "$button-Y${Settings.PREF_PORTRAIT_SUFFIX}"
                  )?.toDouble()
                  if (portraitXPosition == null || portraitYPosition == null) {
@@ -10848,7 +11108,7 @@ index f961c5e..661d7b5 100644
                      portraitXPosition = portraitPosition.first
                      portraitYPosition = portraitPosition.second
                  }
-@@ -166,8 +240,10 @@ object DirectoryInitialization {
+@@ -166,8 +489,10 @@ object DirectoryInitialization {
                      "$button-Y${Settings.PREF_FOLDABLE_SUFFIX}"
                  )?.toDouble()
                  if (foldableXPosition == null || foldableYPosition == null) {
@@ -10861,7 +11121,7 @@ index f961c5e..661d7b5 100644
                      foldableXPosition = foldablePosition.first
                      foldableYPosition = foldablePosition.second
                  }
-@@ -178,7 +254,7 @@ object DirectoryInitialization {
+@@ -178,7 +503,7 @@ object DirectoryInitialization {
                      Pair(landscapeXPosition, landscapeYPosition),
                      Pair(portraitXPosition, portraitYPosition),
                      Pair(foldableXPosition, foldableYPosition),
