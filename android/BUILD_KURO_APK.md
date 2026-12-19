@@ -293,9 +293,26 @@ para usar otro texto, pasá `RELEASE_NOTES=archivo.md`.
 
 ### Integración continua
 
-`.github/workflows/android-ci.yml` corre en cada push y pull request:
+`.github/workflows/android-ci.yml` corre en cada push a `main`, en tags `v*`, en pull requests y
+al lanzarlo a mano (`workflow_dispatch`):
 
 - `switchui-tests`: tests unitarios del módulo `switchui` con `demo-build`.
-- `kuro-app-tests`: clona Eden en el commit fijado, aplica los parches y corre
-  `StorageAutoRulesTest` con `:app:testMainlineDebugUnitTest`.
+- `kuro-app-tests`: clona Eden en el commit fijado, aplica los parches, copia las fuentes Java de
+  SDL3 que necesita la compilación y corre `StorageAutoRulesTest` con
+  `:app:testMainlineDebugUnitTest`.
 - `build-apk`: solo en tags `v*` o al lanzarlo a mano; arma el APK y lo sube como artefacto.
+
+Los jobs instalan los paquetes del SDK de Android directamente con el `sdkmanager` del SDK
+preinstalado en el runner (`platform-tools`, `platforms;android-36`, `build-tools;36.0.0`, y en
+los jobs que los usan `ndk;30.0.16248370` y `cmake;3.31.6`). No usan
+`android-actions/setup-android@v3` porque esa acción intenta instalar el paquete `tools`, que ya no
+existe en el repositorio del SDK. En `kuro-app-tests` las fuentes Java de SDL3 se descargan del
+artefacto de `crueter-ci/SDL3` (`3.4.14-1788231389-147a8ee32d`) y se copian a
+`externals/generated/sdl/java`, igual que hace CMake en el build nativo.
+
+Verificado en GitHub el 2026-12-19 con el push a `main` en `f875854`
+(run [50467304018](https://github.com/earenbaz80/Kuro/actions/runs/50467304018)):
+`switchui-tests` y `kuro-app-tests` pasaron, y `build-apk` quedó omitido porque no era un tag ni un
+lanzamiento manual. Los runs anteriores fallaron por `setup-android@v3`, por el nombre incorrecto
+del NDK y por faltar las fuentes Java de SDL; los tres problemas ya están corregidos en el
+workflow.
