@@ -21,8 +21,9 @@
 #
 # Env vars (all optional):
 #   EDEN_DIR        source tree used for the patch (default: vendor/eden)
-#   BUILD_EDEN_DIR  tree used for the build (default: vendor/eden-clean if it
-#                   exists, otherwise EDEN_DIR)
+#   BUILD_EDEN_DIR  tree used for the build (default: EDEN_DIR, i.e.
+#                   vendor/eden). If it differs from EDEN_DIR, the script stops
+#                   unless it is synced with the app sources of EDEN_DIR.
 #   FULL_BUILD=1    force build-kuro-apk.sh instead of the fast build
 #   SKIP_BUILD=1    do not build the APK; use the existing one
 #   GITHUB_TOKEN    token for --upload; otherwise read from git credential
@@ -48,15 +49,7 @@ if [ -n "${MODE}" ] && [ "${MODE}" != "--upload" ]; then
 fi
 
 EDEN_SRC="${EDEN_DIR:-${ROOT}/vendor/eden}"
-if [ -z "${BUILD_EDEN_DIR:-}" ]; then
-    if [ -d "${ROOT}/vendor/eden-clean/src/android" ]; then
-        BUILD_EDEN="${ROOT}/vendor/eden-clean"
-    else
-        BUILD_EDEN="${EDEN_SRC}"
-    fi
-else
-    BUILD_EDEN="${BUILD_EDEN_DIR}"
-fi
+BUILD_EDEN="${BUILD_EDEN_DIR:-${EDEN_SRC}}"
 
 to_host_path() {
     if command -v cygpath >/dev/null 2>&1; then
@@ -93,6 +86,28 @@ fi
 
 echo "2/4 Actualizando 0009-kuro-app.patch..."
 bash "${ROOT}/android/scripts/update-kuro-patch.sh" "${EDEN_SRC}"
+
+if [ "${BUILD_EDEN}" != "${EDEN_SRC}" ]; then
+    echo "Comprobando que ${BUILD_EDEN} esté sincronizado con ${EDEN_SRC}..."
+    PATCH_FILE="${ROOT}/android/patches/kuro/0009-kuro-app.patch"
+    SYNC_ERRORS=0
+    while IFS= read -r REL; do
+        if [ -e "${EDEN_SRC}/${REL}" ]; then
+            if [ ! -f "${BUILD_EDEN}/${REL}" ] || ! cmp -s "${EDEN_SRC}/${REL}" "${BUILD_EDEN}/${REL}"; then
+                echo "  difiere o falta: ${REL}" >&2
+                SYNC_ERRORS=$((SYNC_ERRORS + 1))
+            fi
+        elif [ -e "${BUILD_EDEN}/${REL}" ]; then
+            echo "  sobra: ${REL}" >&2
+            SYNC_ERRORS=$((SYNC_ERRORS + 1))
+        fi
+    done < <(sed -n 's|^diff --git a/\([^ ]*\) b/.*|\1|p' "${PATCH_FILE}" | sort -u)
+    if [ "${SYNC_ERRORS}" != 0 ]; then
+        echo "BUILD_EDEN_DIR (${BUILD_EDEN}) no está sincronizado con ${EDEN_SRC}: ${SYNC_ERRORS} archivos difieren." >&2
+        echo "Copiá esos archivos desde ${EDEN_SRC} o no definas BUILD_EDEN_DIR para compilar desde ${EDEN_SRC}." >&2
+        exit 1
+    fi
+fi
 
 echo "3/4 Compilando APK..."
 APK_DIR="${BUILD_EDEN}/src/android/app/build/outputs/apk/mainline/release"
