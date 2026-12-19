@@ -101,7 +101,7 @@ if [ ! -d "${EDEN}/src/android" ]; then
     git -C "${EDEN}" fetch --depth 1 origin "${EDEN_COMMIT}"
     git -C "${EDEN}" checkout -q --detach FETCH_HEAD
 fi
-"${ROOT}/android/scripts/patch-kuro.sh" "${EDEN}"
+bash "${ROOT}/android/scripts/patch-kuro.sh" "${EDEN}"
 
 export JAVA_HOME
 export ANDROID_HOME
