@@ -188,7 +188,7 @@ adb install -r vendor/eden/src/android/app/build/outputs/apk/mainline/release/Ku
 `adb` es el de `platform-tools` del SDK. Si no está en el `PATH`, usá su ruta completa.
 
 El APK es solo `arm64-v8a` y pide Android 13 o más (`minSdk 33` del flavor `mainline`). No incluye
-firmware ni claves. El APK Release usa `versionName` `1.1.0`, no es depurable y se firma con
+firmware ni claves. El APK Release usa `versionName` `1.1.1`, no es depurable y se firma con
 `debug.keystore` si no definís `ANDROID_KEYSTORE_FILE`.
 
 **Tiempo de carga de Police Stories.** Con el arreglo de subidas del parche
@@ -266,7 +266,7 @@ el APK normal.
 `android/scripts/release-kuro.sh` hace el trabajo de una release:
 
 ```bash
-android/scripts/release-kuro.sh 1.1.0
+android/scripts/release-kuro.sh 1.1.1
 ```
 
 1. Fija `versionName` en `src/android/app/build.gradle.kts`. El `versionCode` ya sale del reloj
@@ -274,8 +274,13 @@ android/scripts/release-kuro.sh 1.1.0
 2. Regenera `android/patches/kuro/0009-kuro-app.patch` con
    `android/scripts/update-kuro-patch.sh`. Ese script usa un worktree temporal sobre Eden
    `bdfc5a1` con los parches `0001`-`0008` y compara contra `vendor/eden`; no modifica el checkout.
-3. Compila el APK. Usa el build rápido si ya existen las librerías nativas; con `FULL_BUILD=1`
-   corre el build completo. Con `SKIP_BUILD=1` reutiliza el APK que ya está compilado.
+3. Compila el APK desde `vendor/eden` (`EDEN_DIR`). Usa el build rápido si ya existen las
+   librerías nativas; con `FULL_BUILD=1` corre el build completo. Con `SKIP_BUILD=1` reutiliza el
+   APK que ya está compilado. Si definís `BUILD_EDEN_DIR` con otro árbol (por ejemplo
+   `vendor/eden-clean`), el script comprueba antes de compilar que los archivos del parche
+   `0009-kuro-app.patch` (contenido y presencia) coincidan con `EDEN_DIR`; si alguno difiere,
+   lista los archivos y se detiene sin compilar. En ese caso copiá esos archivos desde
+   `vendor/eden` o quitá `BUILD_EDEN_DIR` para compilar desde `vendor/eden`.
 4. Copia `Kuro.apk`, `0009-kuro-app.patch` y `SHA256SUMS` a `dist/vX.Y.Z/` (ignorada por Git).
 
 Los dos scripts de build también escriben `SHA256SUMS` al lado del APK.
@@ -284,7 +289,7 @@ Para publicar además en GitHub (commit del parche, tag `vX.Y.Z`, push de `main`
 creación o actualización de la release con los tres archivos):
 
 ```bash
-android/scripts/release-kuro.sh 1.1.0 --upload
+android/scripts/release-kuro.sh 1.1.1 --upload
 ```
 
 `--upload` necesita `GITHUB_TOKEN` o una credencial guardada de `git credential` para `github.com`.
