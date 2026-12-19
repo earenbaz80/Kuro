@@ -6389,10 +6389,10 @@ index 0000000..b348c99
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt
 new file mode 100644
-index 0000000..ab0cf07
+index 0000000..29ac624
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroNativeSettings.kt
-@@ -0,0 +1,1825 @@
+@@ -0,0 +1,1824 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -6569,7 +6569,7 @@ index 0000000..ab0cf07
 +            SECTION_FRAME_GEN -> frameGenSections(context)
 +            SECTION_ADVANCED -> advancedSections(context)
 +            SECTION_DEBUG -> debugSections(context)
-+            SECTION_CUSTOM_PATHS -> customPathSections(context)
++            SECTION_CUSTOM_PATHS -> customPathSections()
 +            SECTION_APP_EXTRAS -> appExtraSections(context)
 +            SECTION_POST_PROCESSING -> postProcessingSections(context)
 +            else -> emptyList()
@@ -7094,7 +7094,6 @@ index 0000000..ab0cf07
 +                setting.playerIndex,
 +                setting.nativeAnalog
 +            ).has("modifier")
-+            else -> false
 +        }
 +        return SwitchSettingEntry(
 +            id = key,
@@ -7467,17 +7466,17 @@ index 0000000..ab0cf07
 +        }
 +    }
 +
-+    private fun customPathSections(context: Context): List<SwitchSettingsSection> = listOf(
++    private fun customPathSections(): List<SwitchSettingsSection> = listOf(
 +        SwitchSettingsSection(
 +            entries = listOf(
 +                ACTION_PATH_SAVE,
 +                ACTION_PATH_NAND,
 +                ACTION_PATH_SDMC
-+            ).mapNotNull { key -> pathEntry(context, key) }
++            ).mapNotNull { key -> pathEntry(key) }
 +        )
 +    )
 +
-+    private fun pathEntry(context: Context, key: String): SwitchSettingEntry? {
++    private fun pathEntry(key: String): SwitchSettingEntry? {
 +        val setting = pathSetting(key) ?: return null
 +        return SwitchSettingEntry(
 +            id = key,
@@ -8397,10 +8396,10 @@ index 0000000..41b4c26
 +}
 diff --git a/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt
 new file mode 100644
-index 0000000..0d7ba6c
+index 0000000..493cf52
 --- /dev/null
 +++ b/src/android/app/src/main/java/org/yuzu/yuzu_emu/ui/KuroSettingsDetailActivity.kt
-@@ -0,0 +1,653 @@
+@@ -0,0 +1,652 @@
 +// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +
@@ -8696,7 +8695,7 @@ index 0000000..0d7ba6c
 +                )
 +            )
 +        }
-+        var onApply: (() -> Unit)? = null
++        lateinit var onApply: () -> Unit
 +        when (setting) {
 +            is AnalogInputSetting -> {
 +                val params = NativeInput.getStickParam(setting.playerIndex, setting.nativeAnalog)
@@ -8793,13 +8792,12 @@ index 0000000..0d7ba6c
 +                    else -> return
 +                }
 +            }
-+            else -> return
 +        }
 +        MaterialAlertDialogBuilder(this)
 +            .setTitle(setting.title)
 +            .setView(container)
 +            .setPositiveButton(android.R.string.ok) { _, _ ->
-+                onApply?.invoke()
++                onApply()
 +                rebuildSections()
 +                KuroNativeSettings.persist()
 +            }
