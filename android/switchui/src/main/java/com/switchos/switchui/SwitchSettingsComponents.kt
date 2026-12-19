@@ -49,7 +49,7 @@ internal fun SettingActionRow(
 ) {
     val feedback = LocalUiFeedback.current
     val alpha = if (action.enabled) 1f else 0.45f
-    val iconTint = palette.selectionCyan.copy(alpha = alpha)
+    val iconTint = palette.selectionCyan
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -64,20 +64,11 @@ internal fun SettingActionRow(
             }
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(iconTint.copy(alpha = 0.14f * alpha)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                actionIcon(action.id, category),
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(21.dp)
-            )
-        }
+        SwitchIconTile(
+            icon = actionIcon(action.id, category),
+            tint = iconTint,
+            alpha = alpha
+        )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -107,7 +98,7 @@ internal fun SettingActionRow(
             }
         }
         Icon(
-            Icons.Default.ChevronRight,
+            SwitchIcons.ChevronRight,
             contentDescription = null,
             tint = palette.textSecondary.copy(alpha = alpha),
             modifier = Modifier.size(22.dp)

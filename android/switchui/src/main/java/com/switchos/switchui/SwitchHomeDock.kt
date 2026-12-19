@@ -191,7 +191,7 @@ internal fun OptionsPanel(
                 .padding(horizontal = 10.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.Search,
+                imageVector = SwitchIcons.Search,
                 contentDescription = null,
                 tint = palette.textSecondary,
                 modifier = Modifier.size(16.dp)
@@ -221,11 +221,7 @@ internal fun OptionsPanel(
 
         ActionChip(
             palette = palette,
-            icon = when (sort) {
-                SwitchSortOrder.NAME_ASC, SwitchSortOrder.NAME_DESC -> Icons.Default.SortByAlpha
-                SwitchSortOrder.TITLE_ID -> Icons.Default.Numbers
-                SwitchSortOrder.LAST_PLAYED -> Icons.Default.History
-            },
+            icon = SwitchIcons.Sort,
             label = sort.label(lang),
             accent = palette.selectionCyan,
             onClick = onSort
@@ -234,9 +230,9 @@ internal fun OptionsPanel(
         if (onAddGames != null) {
             ActionChip(
                 palette = palette,
-                icon = Icons.Default.UploadFile,
+                icon = SwitchIcons.AddGames,
                 label = t(lang, "Carpeta", "Folder"),
-                accent = Color(0xFFF59E0B),
+                accent = SwitchAccents.Amber,
                 onClick = onAddGames
             )
         }
@@ -250,7 +246,7 @@ internal fun OptionsPanel(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Default.Close,
+                imageVector = SwitchIcons.Close,
                 contentDescription = t(lang, "Cerrar", "Close"),
                 tint = palette.textSecondary,
                 modifier = Modifier.size(17.dp)

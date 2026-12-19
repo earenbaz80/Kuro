@@ -189,7 +189,7 @@ fun SwitchHomeScreen(
     val dock = buildList {
         add(
             DockItem(
-                icon = Icons.Default.PlayArrow,
+                icon = SwitchIcons.Play,
                 label = t(lang, "Iniciar juego", "Start game"),
                 accent = palette.accentRed,
                 filled = true,
@@ -198,27 +198,23 @@ fun SwitchHomeScreen(
         )
         add(
             DockItem(
-                icon = Icons.Default.UploadFile,
+                icon = SwitchIcons.AddGames,
                 label = t(lang, "Agregar juegos", "Add games"),
-                accent = Color(0xFFF59E0B),
+                accent = SwitchAccents.Amber,
                 onClick = { if (onRequestGames != null) onRequestGames() else showOptions = true }
             )
         )
         add(
             DockItem(
-                icon = Icons.Default.Search,
+                icon = SwitchIcons.Search,
                 label = t(lang, "Buscar", "Search"),
-                accent = Color(0xFF22C55E),
+                accent = SwitchAccents.Mint,
                 onClick = { showOptions = true }
             )
         )
         add(
             DockItem(
-                icon = when (sort) {
-                    SwitchSortOrder.NAME_ASC, SwitchSortOrder.NAME_DESC -> Icons.Default.SortByAlpha
-                    SwitchSortOrder.TITLE_ID -> Icons.Default.Numbers
-                    SwitchSortOrder.LAST_PLAYED -> Icons.Default.History
-                },
+                icon = SwitchIcons.Sort,
                 label = t(lang, "Orden: ", "Order: ") + sort.label(lang),
                 accent = palette.selectionCyan,
                 onClick = { sort = sort.next() }
@@ -227,9 +223,9 @@ fun SwitchHomeScreen(
         if (onOpenAlbum != null) {
             add(
                 DockItem(
-                    icon = Icons.Default.PhotoLibrary,
+                    icon = SwitchIcons.Album,
                     label = t(lang, "Álbum", "Album"),
-                    accent = Color(0xFFEC4899),
+                    accent = SwitchAccents.Pink,
                     onClick = onOpenAlbum
                 )
             )
@@ -237,34 +233,34 @@ fun SwitchHomeScreen(
         if (onOpenMultiplayer != null) {
             add(
                 DockItem(
-                    icon = Icons.Default.Groups,
+                    icon = SwitchIcons.Multiplayer,
                     label = t(lang, "Multijugador", "Multiplayer"),
-                    accent = Color(0xFF8B5CF6),
+                    accent = SwitchAccents.Violet,
                     onClick = onOpenMultiplayer
                 )
             )
         }
         add(
             DockItem(
-                icon = Icons.Default.Gamepad,
+                icon = SwitchIcons.JoyConPair,
                 label = t(lang, "Mandos", "Controllers") + " (${status.controllerCount})",
-                accent = Color(0xFF3B82F6),
+                accent = SwitchAccents.Azure,
                 onClick = onOpenControllers
             )
         )
         if (onOpenCast != null) {
             add(
                 DockItem(
-                    icon = Icons.Default.Cast,
+                    icon = SwitchIcons.Cast,
                     label = t(lang, "Proyectar", "Cast"),
-                    accent = Color(0xFF06B6D4),
+                    accent = SwitchAccents.Teal,
                     onClick = onOpenCast
                 )
             )
         }
         add(
             DockItem(
-                icon = Icons.Default.Settings,
+                icon = SwitchIcons.Settings,
                 label = t(lang, "Ajustes", "Settings"),
                 accent = palette.textPrimary,
                 onClick = onOpenSettings
@@ -272,7 +268,7 @@ fun SwitchHomeScreen(
         )
         add(
             DockItem(
-                icon = Icons.Default.PowerSettingsNew,
+                icon = SwitchIcons.Power,
                 label = t(lang, "Apagar", "Power off"),
                 accent = palette.accentRed,
                 onClick = onExit

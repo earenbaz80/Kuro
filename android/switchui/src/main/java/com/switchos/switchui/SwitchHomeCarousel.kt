@@ -276,7 +276,7 @@ internal fun GameTile(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Icon(
-                    imageVector = Icons.Default.Memory,
+                    imageVector = SwitchIcons.GameCard,
                     contentDescription = null,
                     tint = palette.border,
                     modifier = Modifier.size(34.dp)

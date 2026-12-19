@@ -325,9 +325,9 @@ fun SwitchSettingsScreen(
                 icon = Icons.Default.Language,
                 title = t(lang, "Idioma", "Language"),
                 summary = langLabel,
-                accent = Color(0xFF3B82F6)
-            ) {
-                FlowRow(
+                                    accent = SwitchAccents.Azure
+                ) {
+                    FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -358,10 +358,10 @@ fun SwitchSettingsScreen(
             add(
                 SettingsSectionSpec(
                     key = "group_controls",
-                    icon = Icons.Default.Gamepad,
+                    icon = SwitchIcons.JoyConPair,
                     title = t(lang, "Controles", "Controls"),
                     summary = controls.actions.joinToString(" · ") { it.title },
-                    accent = Color(0xFF3B82F6)
+                    accent = SwitchAccents.Azure
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         controls.actions.forEach { action ->
@@ -384,7 +384,7 @@ fun SwitchSettingsScreen(
                     summary = emulation?.actions?.take(3)
                         ?.joinToString(" · ") { it.title }
                         .orEmpty(),
-                    accent = Color(0xFF8B5CF6)
+                    accent = SwitchAccents.Violet
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         emulation?.actions?.forEach { action ->
@@ -424,7 +424,7 @@ fun SwitchSettingsScreen(
                     icon = Icons.Default.AutoAwesome,
                     title = t(lang, "Extras", "Extras"),
                     summary = extras.actions.take(3).joinToString(" · ") { it.title },
-                    accent = Color(0xFFF97316)
+                    accent = SwitchAccents.Amber
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         extras.actions.forEach { action ->
@@ -445,7 +445,7 @@ fun SwitchSettingsScreen(
                     icon = Icons.Default.Folder,
                     title = t(lang, "Datos", "Data"),
                     summary = data.actions.firstOrNull()?.title.orEmpty(),
-                    accent = Color(0xFFF59E0B)
+                    accent = SwitchAccents.Mint
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         data.actions.forEach { action ->
@@ -462,7 +462,7 @@ fun SwitchSettingsScreen(
             add(
                 SettingsSectionSpec(
                     key = "group_" + group.title,
-                    icon = Icons.Default.Settings,
+                    icon = SwitchIcons.Settings,
                     title = group.title,
                     summary = "",
                     accent = palette.selectionCyan
@@ -481,7 +481,7 @@ fun SwitchSettingsScreen(
         add(
             SettingsSectionSpec(
                 key = "system",
-                icon = Icons.Default.Settings,
+                icon = SwitchIcons.Settings,
                 title = t(lang, "Sistema", "System"),
                 summary = systemActions.take(2).joinToString(" · ") { it.title },
                 accent = palette.textPrimary
@@ -532,7 +532,7 @@ fun SwitchSettingsScreen(
                         .controllerFocusBorder(palette, RoundedCornerShape(10.dp))
                 ) {
                     Icon(
-                        Icons.Default.ArrowBack,
+                        SwitchIcons.ArrowBack,
                         contentDescription = t(lang, "Atrás", "Back"),
                         tint = palette.textPrimary
                     )
@@ -660,20 +660,12 @@ private fun SettingsSectionCard(
                 }
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(section.accent.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    section.icon,
-                    contentDescription = null,
-                    tint = section.accent,
-                    modifier = Modifier.size(23.dp)
-                )
-            }
+            SwitchIconTile(
+                icon = section.icon,
+                tint = section.accent,
+                tileSize = SwitchVisuals.SectionIconTileSize,
+                iconSize = SwitchVisuals.SectionIconSize
+            )
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -693,7 +685,7 @@ private fun SettingsSectionCard(
                 }
             }
             Icon(
-                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                if (expanded) SwitchIcons.ChevronUp else SwitchIcons.ChevronDown,
                 contentDescription = if (expanded) {
                     t(lang, "Plegar", "Collapse")
                 } else {
@@ -716,10 +708,10 @@ private fun SettingsSectionCard(
 }
 
 internal fun actionIcon(actionId: String, category: String): ImageVector = when (actionId) {
-    "controls" -> Icons.Default.Gamepad
-    "profiles" -> Icons.Default.Person
-    "app_settings" -> Icons.Default.Settings
-    "emu_system" -> Icons.Default.Settings
+    "controls" -> SwitchIcons.JoyConPair
+    "profiles" -> SwitchIcons.Profile
+    "app_settings" -> SwitchIcons.Settings
+    "emu_system" -> SwitchIcons.Settings
     "emu_graphics" -> Icons.Default.Palette
     "emu_audio" -> Icons.Default.VolumeUp
     "emu_input_overlay" -> Icons.Default.TouchApp
@@ -734,12 +726,11 @@ internal fun actionIcon(actionId: String, category: String): ImageVector = when 
     "data_manage", "data_user_folder" -> Icons.Default.Folder
     "data_game_folders" -> Icons.Default.FolderOpen
     "data_verify" -> Icons.Default.Verified
-    "data_multiplayer" -> Icons.Default.Groups
-    "data_applets" -> Icons.Default.Apps
+    "data_multiplayer" -> SwitchIcons.Multiplayer
     "data_share_log", "data_share_gpu_log" -> Icons.Default.BugReport
     "data_system_info", "data_about" -> Icons.Default.Info
     else -> when (category) {
-        "controls" -> Icons.Default.Gamepad
+        "controls" -> SwitchIcons.JoyConPair
         "emulation" -> Icons.Default.Memory
         "data" -> Icons.Default.Folder
         else -> Icons.Default.Tune

@@ -141,7 +141,7 @@ internal fun SwitchHeaderBar(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.Person,
+                        imageVector = SwitchIcons.Profile,
                         contentDescription = profilesLabel,
                         tint = palette.textSecondary,
                         modifier = Modifier.size(29.dp)
@@ -172,7 +172,7 @@ internal fun SwitchHeaderBar(
                 fontSize = 16.sp
             )
             Icon(
-                imageVector = if (status.online) Icons.Default.Wifi else Icons.Default.WifiOff,
+                imageVector = if (status.online) SwitchIcons.Wifi else SwitchIcons.WifiOff,
                 contentDescription = null,
                 tint = palette.textSecondary,
                 modifier = Modifier.size(22.dp)
@@ -184,9 +184,9 @@ internal fun SwitchHeaderBar(
             ) {
                 Icon(
                     imageVector = if (status.charging) {
-                        Icons.Default.BatteryChargingFull
+                        SwitchIcons.BatteryCharging
                     } else {
-                        Icons.Default.BatteryStd
+                        SwitchIcons.Battery
                     },
                     contentDescription = if (status.charging) {
                         t(lang, "Cargando", "Charging")
