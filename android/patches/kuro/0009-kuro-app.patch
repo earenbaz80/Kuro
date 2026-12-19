@@ -43,7 +43,7 @@ index 0000000..41cb453
 +      - name: Compile app Kotlin and resources
 +        run: ./gradlew :app:compileMainlineDebugKotlin :app:processMainlineDebugResources --no-daemon
 diff --git a/src/android/app/build.gradle.kts b/src/android/app/build.gradle.kts
-index 4f6fa67..8d5b7cb 100644
+index 4f6fa67..fa4d304 100644
 --- a/src/android/app/build.gradle.kts
 +++ b/src/android/app/build.gradle.kts
 @@ -42,6 +42,7 @@ android {
@@ -70,7 +70,7 @@ index 4f6fa67..8d5b7cb 100644
          minSdk = 24
          targetSdk = 36
 -        versionName = getGitVersion()
-+        versionName = "1.1.0"
++        versionName = "1.1.1"
          versionCode = autoVersion
  
          externalNativeBuild {
