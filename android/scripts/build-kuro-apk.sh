@@ -127,6 +127,7 @@ if [ -z "${APK}" ] || [[ "${APK_ENTRIES}" != *"lib/arm64-v8a/libyuzu-android.so"
     exit 1
 fi
 cp -f "${APK}" "${APK_DIR}/Kuro.apk"
+(cd "${APK_DIR}" && sha256sum Kuro.apk > SHA256SUMS)
 
 echo
 echo "APK:"

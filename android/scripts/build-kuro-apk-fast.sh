@@ -126,10 +126,12 @@ if [[ "${APK_ENTRIES}" != *"lib/arm64-v8a/libyuzu-android.so"* ]]; then
     exit 1
 fi
 cp -f "${APK}" "${APK_DIR}/Kuro.apk"
+(cd "${APK_DIR}" && sha256sum Kuro.apk > SHA256SUMS)
 
 echo
 echo "APK listo:"
 echo "  ${APK}"
 echo "  ${APK_DIR}/Kuro.apk"
+echo "  ${APK_DIR}/SHA256SUMS"
 echo "Librerías nativas incluidas:"
 unzip -l "${APK}" | awk '$4 ~ /^lib\/arm64-v8a\/.*\.so$/ {printf "  %s (%d bytes)\n", $4, $1}'
