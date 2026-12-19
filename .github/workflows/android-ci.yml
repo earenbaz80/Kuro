@@ -43,7 +43,7 @@ jobs:
           echo "ANDROID_HOME=${SDK}" >> "$GITHUB_ENV"
           SDKMANAGER="$(find "${SDK}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)"
           yes | "${SDKMANAGER}" --licenses >/dev/null || true
-          "${SDKMANAGER}" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.16248370" "cmake;3.31.6"
+          "${SDKMANAGER}" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.0.16248370" "cmake;3.31.6"
       - name: Clone Eden at the pinned commit
         run: |
           git init vendor/eden
@@ -76,7 +76,7 @@ jobs:
           echo "ANDROID_HOME=${SDK}" >> "$GITHUB_ENV"
           SDKMANAGER="$(find "${SDK}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)"
           yes | "${SDKMANAGER}" --licenses >/dev/null || true
-          "${SDKMANAGER}" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.16248370" "cmake;3.31.6"
+          "${SDKMANAGER}" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.0.16248370" "cmake;3.31.6"
       - name: Install glslang
         run: |
           mkdir -p tools/glslang
