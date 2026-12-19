@@ -42,7 +42,7 @@ android/scripts/build-kuro-apk.sh
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-APK 输出到 `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`。v1.1.1 发布版使用版本 `1.1.1`。
+APK 输出到 `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`。v1.1.2 发布版使用版本 `1.1.2`。
 
 ## 目录结构
 

@@ -42,7 +42,7 @@ android/scripts/build-kuro-apk.sh
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-APK сохраняется в `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. Релиз v1.1.1 использует версию `1.1.1`.
+APK сохраняется в `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. Релиз v1.1.2 использует версию `1.1.2`.
 
 ## Структура
 

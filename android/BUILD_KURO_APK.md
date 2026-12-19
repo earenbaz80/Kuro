@@ -188,7 +188,7 @@ adb install -r vendor/eden/src/android/app/build/outputs/apk/mainline/release/Ku
 `adb` es el de `platform-tools` del SDK. Si no está en el `PATH`, usá su ruta completa.
 
 El APK es solo `arm64-v8a` y pide Android 13 o más (`minSdk 33` del flavor `mainline`). No incluye
-firmware ni claves. El APK Release usa `versionName` `1.1.1`, no es depurable y se firma con
+firmware ni claves. El APK Release usa `versionName` `1.1.2`, no es depurable y se firma con
 `debug.keystore` si no definís `ANDROID_KEYSTORE_FILE`.
 
 **Tiempo de carga de Police Stories.** Con el arreglo de subidas del parche
@@ -266,7 +266,7 @@ el APK normal.
 `android/scripts/release-kuro.sh` hace el trabajo de una release:
 
 ```bash
-android/scripts/release-kuro.sh 1.1.1
+android/scripts/release-kuro.sh 1.1.2
 ```
 
 1. Fija `versionName` en `src/android/app/build.gradle.kts`. El `versionCode` ya sale del reloj
@@ -289,7 +289,7 @@ Para publicar además en GitHub (commit del parche, tag `vX.Y.Z`, push de `main`
 creación o actualización de la release con los tres archivos):
 
 ```bash
-android/scripts/release-kuro.sh 1.1.1 --upload
+android/scripts/release-kuro.sh 1.1.2 --upload
 ```
 
 `--upload` necesita `GITHUB_TOKEN` o una credencial guardada de `git credential` para `github.com`.

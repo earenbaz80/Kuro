@@ -42,7 +42,7 @@ Se as bibliotecas nativas já foram compiladas e você alterou apenas Kotlin, re
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-O APK fica em `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. A release v1.1.1 usa a versão `1.1.1`.
+O APK fica em `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. A release v1.1.2 usa a versão `1.1.2`.
 
 ## Estrutura
 
