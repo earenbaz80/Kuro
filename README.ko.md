@@ -42,7 +42,7 @@ android/scripts/build-kuro-apk.sh
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-APK는 `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`에 생성됩니다. 릴리스 v1.0.0은 버전 `1.0.0`을 사용합니다.
+APK는 `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`에 생성됩니다. 릴리스 v1.1.0은 버전 `1.1.0`을 사용합니다.
 
 ## 구조
 

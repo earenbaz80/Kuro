@@ -188,7 +188,7 @@ adb install -r vendor/eden/src/android/app/build/outputs/apk/mainline/release/Ku
 `adb` es el de `platform-tools` del SDK. Si no está en el `PATH`, usá su ruta completa.
 
 El APK es solo `arm64-v8a` y pide Android 13 o más (`minSdk 33` del flavor `mainline`). No incluye
-firmware ni claves. El APK Release usa `versionName` `1.0.0`, no es depurable y se firma con
+firmware ni claves. El APK Release usa `versionName` `1.1.0`, no es depurable y se firma con
 `debug.keystore` si no definís `ANDROID_KEYSTORE_FILE`.
 
 **Tiempo de carga de Police Stories.** Con el arreglo de subidas del parche
@@ -260,3 +260,42 @@ El parche se aplica solo con `android/scripts/patch-kuro.sh` (está en
 `arm_nce.cpp`: el manejador de fallos de alineación de Eden guarda ahora la acción anterior de
 `SIGBUS` (antes la llamaba con un puntero nulo y el proceso moría). Ese arreglo también se compila en
 el APK normal.
+
+## 10. Publicar una versión
+
+`android/scripts/release-kuro.sh` hace el trabajo de una release:
+
+```bash
+android/scripts/release-kuro.sh 1.1.0
+```
+
+1. Fija `versionName` en `src/android/app/build.gradle.kts`. El `versionCode` ya sale del reloj
+   (`autoVersion`, segundos/10 desde 2016), así que no hay que tocarlo a mano.
+2. Regenera `android/patches/kuro/0009-kuro-app.patch` con
+   `android/scripts/update-kuro-patch.sh`. Ese script usa un worktree temporal sobre Eden
+   `bdfc5a1` con los parches `0001`-`0008` y compara contra `vendor/eden`; no modifica el checkout.
+3. Compila el APK. Usa el build rápido si ya existen las librerías nativas; con `FULL_BUILD=1`
+   corre el build completo. Con `SKIP_BUILD=1` reutiliza el APK que ya está compilado.
+4. Copia `Kuro.apk`, `0009-kuro-app.patch` y `SHA256SUMS` a `dist/vX.Y.Z/` (ignorada por Git).
+
+Los dos scripts de build también escriben `SHA256SUMS` al lado del APK.
+
+Para publicar además en GitHub (commit del parche, tag `vX.Y.Z`, push de `main` y el tag, y
+creación o actualización de la release con los tres archivos):
+
+```bash
+android/scripts/release-kuro.sh 1.1.0 --upload
+```
+
+`--upload` necesita `GITHUB_TOKEN` o una credencial guardada de `git credential` para `github.com`.
+Sin `--upload` no se sube nada. El cuerpo de la release lista los commits desde el tag anterior;
+para usar otro texto, pasá `RELEASE_NOTES=archivo.md`.
+
+### Integración continua
+
+`.github/workflows/android-ci.yml` corre en cada push y pull request:
+
+- `switchui-tests`: tests unitarios del módulo `switchui` con `demo-build`.
+- `kuro-app-tests`: clona Eden en el commit fijado, aplica los parches y corre
+  `StorageAutoRulesTest` con `:app:testMainlineDebugUnitTest`.
+- `build-apk`: solo en tags `v*` o al lanzarlo a mano; arma el APK y lo sube como artefacto.
