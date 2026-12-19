@@ -42,7 +42,7 @@ Si les bibliothèques natives sont déjà compilées et que vous n'avez modifié
 android/scripts/build-kuro-apk-fast.sh
 ```
 
-L'APK est généré dans `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. La release v1.1.0 utilise la version `1.1.0`.
+L'APK est généré dans `vendor/eden/src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. La release v1.1.1 utilise la version `1.1.1`.
 
 ## Structure
 
