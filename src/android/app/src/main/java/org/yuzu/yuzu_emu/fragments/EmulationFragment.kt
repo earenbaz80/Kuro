@@ -1188,29 +1188,17 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         val b = _binding ?: return
 
         updateScreenLayout()
-        val showInputOverlay = BooleanSetting.SHOW_INPUT_OVERLAY.getBoolean()
         if (emulationActivity?.isInPictureInPictureMode == true) {
             b.drawerLayout.closeDrawers()
-            if (showInputOverlay) {
-                b.surfaceInputOverlay.setVisible(visible = false, gone = false)
-            }
-        } else {
-            val shouldShowOverlay = if (args.overlayGamelessEditMode) {
-                true
-            } else {
-                showInputOverlay && emulationViewModel.emulationStarted.value &&
-                    !hasPhysicalControllerConnected
-            }
-            b.surfaceInputOverlay.setVisible(shouldShowOverlay)
-            if (!isInFoldableLayout) {
-                b.surfaceInputOverlay.layout =
-                    if (newConfig.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                        OverlayLayout.Portrait
-                    } else {
-                        OverlayLayout.Landscape
-                    }
-            }
+        } else if (!isInFoldableLayout) {
+            b.surfaceInputOverlay.layout =
+                if (newConfig.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                    OverlayLayout.Portrait
+                } else {
+                    OverlayLayout.Landscape
+                }
         }
+        // Single visibility rule for the overlay (controls, touch layer and PiP).
         updateInputOverlayVisibility()
     }
 
