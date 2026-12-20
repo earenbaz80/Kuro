@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="overlayProfileEntries">
+        <item>@string/overlay_profile_joycon</item>
+        <item>@string/overlay_profile_pro</item>
+        <item>@string/overlay_profile_xbox</item>
+    </string-array>
+    <integer-array name="overlayProfileValues">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </integer-array>
+    <string-array name="overlayVolumeKeysEntries">
+        <item>@string/overlay_volume_keys_off</item>
+        <item>@string/overlay_volume_keys_lr</item>
+        <item>@string/overlay_volume_keys_zlzr</item>
+    </string-array>
+    <integer-array name="overlayVolumeKeysValues">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </integer-array>
+</resources>

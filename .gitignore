@@ -1,50 +1,69 @@
-node_modules/
-build/
-dist/
-coverage/
-.DS_Store
-*.log
-.env*
-!.env.example
+# SPDX-FileCopyrightText: 2013 Citra Emulator Project
+# SPDX-License-Identifier: GPL-2.0-or-later
 
-# Android Gradle caches, local config and build outputs
-.gradle/
-.kotlin/
-.cxx/
-.externalNativeBuild/
+# SPDX-FileCopyrightText: Eden Emulator Project
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Build directory
+/[Bb]uild*/
+doc-build/
+out/
+AppDir/
+uruntime
+
+# dtrace and ktrace stuffs
+[dk]trace-out/
+[dk]trace.out
+*.core
+log.txt
+
+# Generated source files
+src/common/scm_rev.cpp
+dist/english_plurals/generated_en.ts
+
+# Project/editor files
+*.swp
 .idea/
-*.iml
-local.properties
-*.apk
-*.aab
-captures/
+.vs/
+.vscode/
+.cache/
+profile.json.gz
+CMakeLists.txt.user*
 
-# Eden fork checkout: separate repository, never committed here.
-vendor/eden/
-# JDK 21 for the Eden Android build (Gradle rejects newer JDKs).
-vendor/jdk21/
-tools/glslang/
+# kdevelop
+.kdev4/
+*.kdev4
 
-# F0 fixtures: homebrew NRO files and build output. Never committed, never in the APK.
-tests/fixtures/*.nro
-tests/fixtures/*.elf
-tests/fixtures/*.nacp
-tests/fixtures/build/
-tests/fixtures/manifest.txt
+# *nix related
+# Common convention for backup or temporary files
+*~
+*.core
+dtrace-out/
 
-# Roadmaps y planes de trabajo: no publicar en GitHub
-**/ROADMAP*
-**/PLAN*
+# Visual Studio CMake settings
+CMakeSettings.json
+.cache/
 
-# Local temp files and editor/tool folders
-.tmp-device/
-.aistudio/
-.cloud-attachments/
-.freebuff/
-download (1).jpg
+# OSX global filetypes
+# Created by Finder or Spotlight in directories for various OS functionality (indexing, etc)
+.DS_Store
+.DS_Store?
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
 
-# Generated bundle from npm run build
-server.js
+# Windows global filetypes
+Thumbs.db
 
-# Local backup archives
-.backups/
+# Artifacts
+eden-windows-msvc
+artifacts
+*.AppImage*
+/install*
+vulkansdk*.exe
+*.tar.zst
+
+# Build-time generated external sources
+externals/generated

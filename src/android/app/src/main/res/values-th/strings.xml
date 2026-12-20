@@ -1,0 +1,1840 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+
+<string name="app_name" translatable="false">Kuro</string>
+<string name="app_disclaimer">ซอฟต์แวร์นี้ใช้รันเกมสำหรับเครื่องเล่นเกม Nintendo Switch ไม่มีเกมหรือคีย์ใดรวมอยู่&lt;br /&gt;&lt;br /&gt;ก่อนเริ่ม กรุณาค้นหาไฟล์ <![CDATA[<b> prod.keys </b>]]> ในพื้นที่จัดเก็บอุปกรณ์ของคุณ&lt;br /&gt;&lt;br /&gt;<![CDATA[<a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">เรียนรู้เพิ่มเติม</a>]]></string>
+<string name="notice_notification_channel_name">การแจ้งเตือนและข้อผิดพลาด</string>
+<string name="notice_notification_channel_id" translatable="false">noticesAndErrors</string>
+<string name="notice_notification_channel_description">แสดงการแจ้งเตือนเมื่อเกิดข้อผิดพลาด</string>
+<string name="notification_permission_not_granted">ยังไม่ได้อนุญาตการแจ้งเตือน!</string>
+<string name="app_notification_channel_name" translatable="false">Kuro</string>
+<string name="app_notification_channel_id" translatable="false">Kuro</string>
+<string name="app_notification_channel_description">การแจ้งเตือนของโปรแกรมจำลอง Kuro Switch</string>
+<string name="app_notification_running">Kuro กำลังทำงาน</string>
+<string name="seconds">วินาที</string>
+<string name="increment">เพิ่มขึ้น</string>
+<string name="decrement">ลดลง</string>
+<string name="value_too_low">ค่าต้องมีอย่างน้อย %1$d</string>
+<string name="value_too_high">ค่าต้องมีไม่เกิน %1$d</string>
+<string name="invalid_value">ค่าไม่ถูกต้อง</string>
+<string name="using_per_game_config">ใช้การตั้งค่าต่อเกม</string>
+<string name="show_input_overlay">แสดงโอเวอร์เลย์การควบคุม</string>
+<string name="show_input_overlay_description">แสดงปุ่มควบคุมบนหน้าจอระหว่างการจำลอง</string>
+<string name="overlay_profile">โปรไฟล์ตัวควบคุมบนหน้าจอ</string>
+<string name="overlay_profile_description">เปลี่ยนเลย์เอาต์และขนาดปุ่มของปุ่มควบคุมบนหน้าจอ</string>
+<string name="overlay_profile_joycon">Joy-Con</string>
+<string name="overlay_profile_pro">คอนโทรลเลอร์ Pro</string>
+<string name="overlay_profile_xbox">Xbox</string>
+<string name="overlay_volume_keys">ปุ่มเสียง</string>
+<string name="overlay_volume_keys_description">ใช้ปุ่มเสียงของโทรศัพท์เป็น L/R หรือ ZL/ZR</string>
+<string name="overlay_volume_keys_off">ปิดใช้งาน</string>
+<string name="overlay_volume_keys_lr">L / R (Vol- / Vol+)</string>
+<string name="overlay_volume_keys_zlzr">ZL / ZR (Vol- / Vol+)</string>
+<string name="overlay_snap_to_grid">จัดให้ตรงตาราง</string>
+<string name="overlay_snap_to_grid_description">จัดปุ่มโอเวอร์เลย์ให้ตรงตารางเมื่อแก้ไข</string>
+<string name="overlay_grid_size">ขนาดตาราง</string>
+<string name="overlay_grid_size_description">ขนาดช่องตารางเป็นพิกเซล</string>
+<string name="input_overlay_behavior">พฤติกรรม</string>
+<string name="overlay_color">เปลี่ยนสีโอเวอร์เลย์</string>
+<string name="overlay_color_customize">ปรับแต่งสีโอเวอร์เลย์</string>
+<string name="overlay_color_customize_summary">แก้ไขสีของปุ่มควบคุมบนหน้าจอ</string>
+<string name="overlay_color_section_create_use">สร้าง/ใช้โอเวอร์เลย์</string>
+<string name="overlay_color_section_manage_files">จัดการไฟล์โอเวอร์เลย์</string>
+<string name="overlay_import_color_config">นำเข้าการตั้งค่าสี</string>
+<string name="overlay_import_color_config_summary">โหลดชุดสีโอเวอร์เลย์ที่บันทึกไว้จากไฟล์ .kuroovl</string>
+<string name="overlay_export_color_config">ส่งออกการตั้งค่าสี</string>
+<string name="overlay_export_color_config_summary">บันทึกชุดสีโอเวอร์เลย์ที่กำหนดเองเป็นไฟล์ .kuroovl</string>
+<string name="overlay_color_app_theme">ธีมแอป</string>
+<string name="overlay_color_default">ต้นฉบับ</string>
+<string name="overlay_color_hex">สี Hex</string>
+<string name="overlay_color_presets">ชุดสีสำเร็จรูป</string>
+<string name="overlay_color_presets_summary">ใช้ชุดสีสำเร็จรูปหรือเลือกจากชุดสีที่คุณบันทึกไว้</string>
+<string name="overlay_color_builtin_header">เทมเพลตสำเร็จรูป</string>
+<string name="overlay_color_save_preset_hint">บันทึกชุดสีที่คุณกำหนดเอง</string>
+<string name="overlay_color_create_template">ชุดสีกำหนดเอง</string>
+<string name="overlay_color_create_template_summary">กำหนดสีหลักและสีของแต่ละปุ่ม</string>
+<string name="overlay_color_base">สีหลัก</string>
+<string name="overlay_color_buttons">ปุ่ม</string>
+<string name="overlay_color_left_stick">อนาล็อกซ้าย</string>
+<string name="overlay_color_right_stick">อนาล็อกขวา</string>
+<string name="overlay_color_match_base">ใช้สีหลัก</string>
+<string name="overlay_color_using_base">กำลังใช้สีหลัก</string>
+<string name="overlay_preset_applied">ใช้ชุดสี \"%1$s\" แล้ว</string>
+<string name="overlay_preset_eden">Kuro</string>
+<string name="overlay_preset_joycon">Joy-Con</string>
+<string name="overlay_preset_super_famicom">Super Famicom</string>
+<string name="overlay_preset_snes">Super NES</string>
+<string name="overlay_preset_gamecube">GameCube</string>
+<string name="overlay_preset_save">บันทึกชุดสี</string>
+<string name="overlay_preset_name">ชื่อชุดสี</string>
+<string name="overlay_preset_saved">บันทึก %1$s แล้ว</string>
+<string name="overlay_preset_saved_header">บันทึกแล้ว</string>
+<string name="overlay_preset_imported_one">ใช้ %1$s แล้ว</string>
+<string name="overlay_import_pick_one">เลือกชุดสีที่จะนำเข้า</string>
+<string name="overlay_export_pick_one">เลือกชุดสีที่จะส่งออก</string>
+<string name="overlay_export_current">สีบนหน้าจอปัจจุบัน</string>
+<string name="overlay_export_none">ไม่มีอะไรให้ส่งออก บันทึกชุดสีกำหนดเองก่อน หรือเปลี่ยนสีจากชุดสีสำเร็จรูป</string>
+<string name="overlay_preset_same_as_builtin">สีเหล่านี้ตรงกับ %1$s อยู่แล้ว ใช้ชุดสีสำเร็จรูปแทนการบันทึกสำเนา</string>
+<string name="overlay_preset_name_taken">ชื่อนี้ตรงกับชุดสีที่มีมาให้ กรุณาเลือกชื่ออื่น</string>
+<string name="overlay_preset_overwrite">แทนที่ชุดสีที่บันทึกไว้หรือไม่?</string>
+<string name="overlay_preset_overwrite_message">มีชุดสีชื่อ \"%1$s\" บันทึกไว้แล้ว แทนที่ด้วยชุดนี้หรือไม่?</string>
+<string name="overlay_preset_overwrite_confirm">แทนที่</string>
+<string name="overlay_preset_exported">ส่งออกชุดสีแล้ว</string>
+<string name="overlay_preset_import_failed">นำเข้าไม่สำเร็จ ตรวจสอบไวยากรณ์ของไฟล์ว่ามีข้อผิดพลาดหรือไม่</string>
+<string name="overlay_import_edenovl_only">นำเข้าได้เฉพาะไฟล์ .kuroovl</string>
+<string name="overlay_preset_delete">ลบชุดสี</string>
+<string name="overlay_preset_delete_message">ลบ %1$s หรือไม่? สีบนหน้าจอจะยังคงเหมือนเดิม</string>
+<string name="overlay_preset_nes">NES</string>
+<string name="overlay_preset_famicom">Famicom</string>
+<string name="overlay_stick_left_press">คลิกอนาล็อกซ้าย</string>
+<string name="overlay_stick_right_press">คลิกอนาล็อกขวา</string>
+<string name="overlay_auto_hide">ซ่อนโอเวอร์เลย์อัตโนมัติ</string>
+<string name="overlay_auto_hide_description">ซ่อนโอเวอร์เลย์ปุ่มควบคุมบนหน้าจอโดยอัตโนมัติเมื่อไม่มีการใช้งานตามเวลาที่กำหนด</string>
+<string name="enable_input_overlay_auto_hide">เปิดใช้การซ่อนโอเวอร์เลย์อัตโนมัติ</string>
+<string name="hide_overlay_on_controller_input">ซ่อนโอเวอร์เลย์เมื่อใช้ตัวควบคุม</string>
+<string name="hide_overlay_on_controller_input_description">ซ่อนโอเวอร์เลย์ปุ่มควบคุมบนหน้าจอโดยอัตโนมัติเมื่อใช้ตัวควบคุมภายนอก โอเวอร์เลย์จะแสดงอีกครั้งเมื่อตัดการเชื่อมต่อตัวควบคุม</string>
+<string name="invert_confirm_back_controller_buttons">สลับปุ่มยืนยัน/ย้อนกลับของตัวควบคุม</string>
+<string name="invert_confirm_back_controller_buttons_description">สลับการทำงานของปุ่มยืนยันและย้อนกลับของ Android เพื่อให้เข้ากับรูปแบบ Switch และ Xbox ขณะใช้ UI ของแอป</string>
+<string name="input_overlay_options">โอเวอร์เลย์การควบคุม</string>
+<string name="input_overlay_options_description">ตั้งค่าปุ่มควบคุมบนหน้าจอ</string>
+<string name="edit_overlay_layout">แก้ไขเลย์เอาต์โอเวอร์เลย์</string>
+<string name="edit_overlay_layout_description">ปรับตำแหน่งและขนาดของปุ่มควบคุมบนหน้าจอ</string>
+<string name="process_ram">RAM ของโปรเซส: %1$d MB</string>
+<string name="shaders_prefix">กำลังสร้าง</string>
+<string name="shaders_suffix">เชเดอร์</string>
+<string name="charging">(กำลังชาร์จ)</string>
+<string name="system_info_label">ระบบ:</string>
+<string name="show_stats_overlay">แสดงโอเวอร์เลย์สถิติประสิทธิภาพ</string>
+<string name="stats_overlay_customization">การปรับแต่ง</string>
+<string name="stats_overlay_items">การแสดงผล</string>
+<string name="stats_overlay_options">โอเวอร์เลย์ประสิทธิภาพ</string>
+<string name="enable_stats_overlay_">เปิดใช้โอเวอร์เลย์สถิติประสิทธิภาพ</string>
+<string name="stats_overlay_options_description">ตั้งค่าข้อมูลที่จะแสดงในโอเวอร์เลย์สถิติประสิทธิภาพ</string>
+<string name="show_fps">แสดง FPS</string>
+<string name="show_fps_description">แสดงจำนวนเฟรมต่อวินาทีปัจจุบัน</string>
+<string name="show_frametime">แสดงเวลาเฟรม</string>
+<string name="show_app_ram_usage">แสดงการใช้หน่วยความจำของแอป</string>
+<string name="show_app_ram_usage_description">แสดงปริมาณ RAM ที่โปรแกรมจำลองกำลังใช้</string>
+<string name="show_system_ram_usage">แสดงการใช้หน่วยความจำของระบบ</string>
+<string name="show_system_ram_usage_description">แสดงปริมาณ RAM ที่ระบบใช้งาน</string>
+<string name="show_bat_temperature">แสดงอุณหภูมิแบตเตอรี่</string>
+<string name="bat_temperature_unit">หน่วยอุณหภูมิแบตเตอรี่</string>
+<string name="show_power_info">แสดงข้อมูลแบตเตอรี่</string>
+<string name="show_power_info_description">แสดงการใช้พลังงานปัจจุบันและความจุที่เหลือของแบตเตอรี่</string>
+<string name="show_shaders_building">แสดงการสร้างเชเดอร์</string>
+<string name="show_shaders_building_description">แสดงจำนวนเชเดอร์ที่กำลังสร้างในปัจจุบัน</string>
+<string name="pipeline_worker_cores">เธรดทำงานของไปป์ไลน์</string>
+<string name="pipeline_worker_cores_description">ตั้งค่าจำนวนคอร์ที่ใช้สร้างไปป์ไลน์ Vulkan ค่าที่สูงขึ้นจะช่วยให้คอมไพล์ไปป์ไลน์เร็วขึ้น แต่จะทำให้อุณหภูมิสูงขึ้นด้วย</string>
+<string name="overlay_position">ตำแหน่งโอเวอร์เลย์</string>
+<string name="overlay_position_description">เลือกตำแหน่งที่จะแสดงโอเวอร์เลย์บนหน้าจอ</string>
+<string name="overlay_position_top_left">มุมซ้ายบน</string>
+<string name="overlay_position_top_right">มุมขวาบน</string>
+<string name="overlay_position_bottom_left">มุมซ้ายล่าง</string>
+<string name="overlay_position_bottom_right">มุมขวาล่าง</string>
+<string name="overlay_position_center_top">กลางด้านบน</string>
+<string name="overlay_position_center_bottom">กลางด้านล่าง</string>
+<string name="perf_overlay_background">พื้นหลังโอเวอร์เลย์</string>
+<string name="perf_overlay_background_description">เพิ่มพื้นหลังด้านหลังโอเวอร์เลย์เพื่อให้อ่านง่ายขึ้น</string>
+<string name="show_soc_overlay">แสดงโอเวอร์เลย์ข้อมูลอุปกรณ์</string>
+<string name="enable_soc_overlay">เปิดใช้โอเวอร์เลย์อุปกรณ์</string>
+<string name="soc_overlay_options">โอเวอร์เลย์อุปกรณ์</string>
+<string name="soc_overlay_options_description">ตั้งค่าข้อมูลที่จะแสดงในโอเวอร์เลย์อุปกรณ์</string>
+<string name="show_build_id">แสดง Build ID</string>
+<string name="show_driver_version">แสดงเวอร์ชันไดรเวอร์</string>
+<string name="show_device_model">แสดงรุ่นอุปกรณ์</string>
+<string name="show_gpu_model">แสดงรุ่น GPU</string>
+<string name="show_soc_model">แสดงรุ่น SoC</string>
+<string name="show_fw_version">แสดงเวอร์ชันเฟิร์มแวร์</string>
+<string name="buffer_reorder_disable">ปิดการจัดลำดับบัฟเฟอร์ใหม่</string>
+<string name="buffer_reorder_disable_description">เมื่อติ๊กเลือก จะปิดการจัดลำดับการอัปโหลดหน่วยความจำที่แมปใหม่ ซึ่งช่วยให้เชื่อมโยงการอัปโหลดกับการวาดเฉพาะได้ อัตราการประมวลผลอาจลดลงในบางกรณี</string>
+<string name="use_sync_core">ซิงโครไนซ์ความเร็วคอร์</string>
+<string name="use_sync_core_description">ซิงโครไนซ์ความเร็วคอร์กับเปอร์เซ็นต์ความเร็วสูงสุดเพื่อเพิ่มประสิทธิภาพโดยไม่เปลี่ยนความเร็วจริงของเกม</string>
+<string name="cpuopt_unsafe_host_mmu">เปิดใช้การจำลอง Host MMU</string>
+<string name="cpuopt_unsafe_host_mmu_description">การปรับแต่งนี้ช่วยเพิ่มความเร็วในการเข้าถึงหน่วยความจำของโปรแกรมเกสต์ การเปิดใช้จะทำให้การอ่าน/เขียนหน่วยความจำของเกสต์ทำโดยตรงในหน่วยความจำและใช้ Host MMU การปิดใช้จะบังคับให้การเข้าถึงหน่วยความจำทั้งหมดใช้การจำลอง Software MMU</string>
+<string name="debug_knobs">ตัวเลือกดีบัก</string>
+<string name="debug_knobs_description">สำหรับการพัฒนาเท่านั้น</string>
+<string name="debug_knobs_hint">0 to 65535</string>
+<string name="nvdec_emulation">การจำลอง NVDEC</string>
+<string name="nvdec_emulation_description">เปลี่ยนเป็น CPU หากเกิดข้อขัดข้องระหว่างฉากคัตซีน</string>
+<string name="nvdec_emulation_cpu" translatable="false">CPU</string>
+<string name="nvdec_emulation_gpu" translatable="false">GPU</string>
+<string name="nvdec_emulation_none">ไม่มี</string>
+<string name="never">ไม่เคย</string>
+<string name="on_load">เมื่อโหลด</string>
+<string name="always">เสมอ</string>
+<string name="multiplayer">หลายผู้เล่น</string>
+<string name="multiplayer_description">สร้างห้องเกมของคุณเองหรือเข้าร่วมห้องที่มีอยู่เพื่อเล่นกับผู้อื่น</string>
+<string name="multiplayer_create_room">สร้าง</string>
+<string name="multiplayer_join_room">เข้าร่วม</string>
+<string name="multiplayer_public_room">เรียกดูห้องสาธารณะ</string>
+<string name="multiplayer_username">ชื่อผู้ใช้</string>
+<string name="multiplayer_ip_address">ที่อยู่ IP</string>
+<string name="multiplayer_ip_port">พอร์ต</string>
+<string name="multiplayer_create_room_success">สร้างห้องสำเร็จ</string>
+<string name="multiplayer_join_room_success">เข้าร่วมห้องสำเร็จ</string>
+<string name="multiplayer_exit_room">ออกจากห้อง</string>
+<string name="multiplayer_network_error">ข้อผิดพลาดเครือข่าย</string>
+<string name="multiplayer_lost_connection">การเชื่อมต่อขาดหาย</string>
+<string name="multiplayer_name_collision">ชื่อผู้ใช้นี้ถูกใช้แล้ว</string>
+<string name="multiplayer_mac_collision">ที่อยู่ MAC ซ้ำกัน</string>
+<string name="multiplayer_console_id_collision">Console ID ซ้ำกัน</string>
+<string name="multiplayer_wrong_version">เวอร์ชันไม่ถูกต้อง</string>
+<string name="multiplayer_wrong_password">รหัสผ่านไม่ถูกต้อง</string>
+<string name="multiplayer_could_not_connect">ไม่สามารถเชื่อมต่อได้</string>
+<string name="multiplayer_room_is_full">ห้องเต็มแล้ว</string>
+<string name="multiplayer_host_banned">คุณถูกแบนจากห้องนี้</string>
+<string name="multiplayer_permission_denied">ถูกปฏิเสธสิทธิ์</string>
+<string name="multiplayer_no_such_user">ไม่มีผู้ใช้นี้</string>
+<string name="multiplayer_already_in_room">อยู่ในห้องแล้ว</string>
+<string name="multiplayer_create_room_error">ข้อผิดพลาดในการสร้างห้อง</string>
+<string name="multiplayer_host_kicked">โฮสต์เตะออก</string>
+<string name="multiplayer_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
+<string name="multiplayer_room_uninitialized">ยังไม่ได้เริ่มต้นห้อง</string>
+<string name="multiplayer_room_idle">ห้องว่าง</string>
+<string name="multiplayer_room_joining">กำลังเข้าร่วมห้อง</string>
+<string name="multiplayer_room_joined">เข้าร่วมห้องแล้ว</string>
+<string name="multiplayer_room_moderator">ผู้ดูแลห้อง</string>
+<string name="multiplayer_member_join">%1$s เข้าร่วมแล้ว</string>
+<string name="multiplayer_member_leave">%1$s ออกแล้ว</string>
+<string name="multiplayer_member_kicked">%1$s ถูกเตะออก</string>
+<string name="multiplayer_member_banned">%1$s ถูกแบน</string>
+<string name="multiplayer_address_unbanned">ยกเลิกการแบนที่อยู่แล้ว</string>
+<string name="multiplayer_kick_member">เตะออก</string>
+<string name="multiplayer_password">รหัสผ่าน</string>
+<string name="multiplayer_joining">กำลังเข้าร่วม…</string>
+<string name="multiplayer_creating">กำลังสร้าง…</string>
+<string name="multiplayer_room_name">ชื่อห้อง</string>
+<string name="multiplayer_max_players_value">ผู้เล่นสูงสุด: %d</string>
+<string name="multiplayer_chat">แชต</string>
+<string name="multiplayer_more_options">ตัวเลือกเพิ่มเติม</string>
+<string name="chat">แชต</string>
+<string name="clear">ล้าง</string>
+<string name="type_message">พิมพ์ข้อความ…</string>
+<string name="send_message">ส่งข้อความ</string>
+<string name="multiplayer_moderation">การจัดการ</string>
+<string name="multiplayer_moderation_title">รายชื่อผู้ถูกแบน</string>
+<string name="multiplayer_no_bans">ไม่มีผู้ใช้ที่ถูกแบน</string>
+<string name="multiplayer_unban_title">ปลดแบนผู้ใช้</string>
+<string name="multiplayer_unban">ปลดแบน</string>
+<string name="multiplayer_unban_message">คุณแน่ใจหรือไม่ว่าต้องการปลดแบน %1$s?</string>
+<string name="multiplayer_ban">แบนผู้ใช้</string>
+<string name="multiplayer_room_browser">ห้องสาธารณะ</string>
+<string name="multiplayer_no_rooms_found">ไม่พบห้องสาธารณะ</string>
+<string name="multiplayer_password_required">ต้องใช้รหัสผ่าน</string>
+<string name="multiplayer_player_count">: %1$d/%2$d</string>
+<string name="multiplayer_game">เกม</string>
+<string name="multiplayer_no_game_info">ทุกเกม</string>
+<string name="multiplayer_password_protected">ห้องที่ป้องกันด้วยรหัสผ่าน</string>
+<string name="multiplayer_hide_full_rooms">ซ่อนห้องเต็ม</string>
+<string name="multiplayer_hide_empty_rooms">ซ่อนห้องว่าง</string>
+<string name="multiplayer_tap_refresh_to_check_again">แตะรีเฟรชเพื่อตรวจสอบอีกครั้ง</string>
+<string name="multiplayer_search_public_lobbies">ค้นหาล็อบบี้…</string>
+<string name="multiplayer_preferred_game_name">เกมที่ต้องการ</string>
+<string name="multiplayer_lobby_type">ประเภทล็อบบี้</string>
+<string name="multiplayer_room_name_error">ต้องมีขนาดระหว่าง 3 ถึง 20 ตัวอักษร</string>
+<string name="multiplayer_required">จำเป็น</string>
+<string name="multiplayer_ip_error">รูปแบบ IP ไม่ถูกต้อง</string>
+<string name="multiplayer_username_error">ต้องมีขนาด 4–20 ตัวอักษร และใช้ได้เฉพาะตัวอักษรและตัวเลข จุด ขีดกลาง ขีดล่าง และช่องว่างเท่านั้น</string>
+<string name="multiplayer_nickname_invalid">ชื่อผู้ใช้ไม่ถูกต้อง โปรดตั้งค่าให้ถูกต้องใน System -&gt; Network</string>
+<string name="multiplayer_port_error">ต้องอยู่ระหว่าง 1 ถึง 65535</string>
+<string name="cancel">ยกเลิก</string>
+<string name="ok">ตกลง</string>
+<string name="refresh">รีเฟรช</string>
+<string name="room_list">รายการห้อง</string>
+<string name="multiplayer_public_visibility">สาธารณะ</string>
+<string name="multiplayer_unlisted_visibility">ไม่แสดงในรายการ</string>
+<string name="welcome">ยินดีต้อนรับ!</string>
+<string name="welcome_description">เรียนรู้วิธีตั้งค่า &lt;b>Kuro&lt;/b> และเริ่มต้นการจำลอง</string>
+<string name="get_started">เริ่มต้น</string>
+<string name="keys">คีย์</string>
+<string name="keys_description">เลือกไฟล์ &lt;b>prod.keys&lt;/b> ด้วยปุ่มด้านล่าง</string>
+<string name="firmware">เฟิร์มแวร์</string>
+<string name="firmware_description">เลือกไฟล์ &lt;b>firmware.zip&lt;/b> ด้วยปุ่มด้านล่าง</string>
+<string name="games">เกม</string>
+<string name="games_description">เลือกโฟลเดอร์ &lt;b>Games&lt;/b> ด้วยปุ่มด้านล่าง</string>
+<string name="done">เสร็จสิ้น</string>
+<string name="done_description">พร้อมแล้ว\nขอให้สนุกกับเกม!</string>
+<string name="next">ถัดไป</string>
+<string name="back">ย้อนกลับ</string>
+<string name="add_games">เพิ่มเกม</string>
+<string name="step_complete">เสร็จสมบูรณ์!</string>
+<string name="alphabetical">ตามตัวอักษร</string>
+<string name="view_list">รายการ</string>
+<string name="view_grid">ตาราง</string>
+<string name="view_grid_compact">ตารางแบบกะทัดรัด</string>
+<string name="view_carousel">สไลด์โชว์</string>
+<string name="game_image_desc">ภาพหน้าจอของ %1$s</string>
+<string name="folder">โฟลเดอร์</string>
+<string name="dont_show_again">ไม่ต้องแสดงอีก</string>
+<string name="add_directory_success">เพิ่มโฟลเดอร์เกมใหม่สำเร็จแล้ว </string>
+<string name="enable_update_checks">ตรวจสอบอัปเดต</string>
+<string name="enable_update_checks_description">ตรวจสอบอัปเดตเมื่อเปิดแอป และดาวน์โหลดและติดตั้งอัปเดตใหม่ได้ตามต้องการ</string>
+<string name="update_available">มีอัปเดต</string>
+<string name="update_available_description">มีเวอร์ชันใหม่: %1$s\n\nต้องการดาวน์โหลดหรือไม่?</string>
+<string name="downloading_update">กำลังดาวน์โหลดอัปเดต</string>
+<string name="update_download_failed">ดาวน์โหลดอัปเดตไม่สำเร็จ</string>
+<string name="update_installed_successfully">ติดตั้งอัปเดตสำเร็จแล้ว</string>
+<string name="update_install_failed">ติดตั้งอัปเดตไม่สำเร็จ: %1$s</string>
+<string name="home_search">ค้นหา</string>
+<string name="home_settings">การตั้งค่า</string>
+<string name="empty_gamelist">ไม่พบไฟล์ หรือยังไม่ได้เลือกโฟลเดอร์เกม</string>
+<string name="manage_game_folders">จัดการโฟลเดอร์เกม</string>
+<string name="select_games_folder_description">อนุญาตให้ Kuro เติมรายการเกม</string>
+<string name="add_games_warning">ข้ามการเลือกโฟลเดอร์เกมหรือไม่?</string>
+<string name="add_games_warning_description">เกมจะไม่แสดงในรายการเกมหากไม่ได้เลือกโฟลเดอร์</string>
+<string name="add_games_warning_help">https://github.com/earenbaz80/Kuro/blob/main/README.md</string>
+<string name="home_search_games">ค้นหาเกม</string>
+<string name="search_settings">ค้นหาการตั้งค่า</string>
+<string name="install_prod_keys">ติดตั้ง prod.keys</string>
+<string name="install_prod_keys_description">จำเป็นสำหรับถอดรหัสเกมที่ซื้อจากร้านค้า</string>
+<string name="install_prod_keys_warning">ข้ามการเพิ่มคีย์หรือไม่?</string>
+<string name="install_prod_keys_warning_description">ต้องมีคีย์ที่ถูกต้องเพื่อจำลองเกมที่ซื้อจากร้านค้า หากดำเนินการต่อ จะใช้ได้เฉพาะแอป homebrew เท่านั้น</string>
+<string name="install_prod_keys_warning_help">https://github.com/earenbaz80/Kuro/blob/main/README.md</string>
+<string name="install_firmware_warning">ข้ามการเพิ่มเฟิร์มแวร์หรือไม่?</string>
+<string name="emulator_data">ตั้งค่าข้อมูลอีมูเลเตอร์</string>
+<string name="emulator_data_description">ต้องมีคีย์เพื่อให้อีมูเลเตอร์ทำงาน และแนะนำให้มีเฟิร์มแวร์ ซึ่งจำเป็นสำหรับใช้แอปเพล็ต QLaunch</string>
+<string name="permissions">อนุญาตสิทธิ์</string>
+<string name="permissions_description">อนุญาตสิทธิ์เพิ่มเติมเพื่อใช้ฟีเจอร์เฉพาะของอีมูเลเตอร์</string>
+<string name="install_firmware_warning_description">เกมหลายเกมต้องเข้าถึงเฟิร์มแวร์จึงจะทำงานได้อย่างถูกต้อง</string>
+<string name="install_firmware_warning_help">https://github.com/earenbaz80/Kuro/blob/main/README.md</string>
+<string name="notifications">การแจ้งเตือน</string>
+<string name="notifications_description">อนุญาตสิทธิ์การแจ้งเตือนด้วยปุ่มด้านล่าง</string>
+<string name="permission_denied">สิทธิ์ถูกปฏิเสธ</string>
+<string name="permission_denied_description">คุณปฏิเสธสิทธิ์นี้หลายครั้งเกินไป ตอนนี้ต้องอนุญาตด้วยตนเองในการตั้งค่าระบบ</string>
+<string name="about">เกี่ยวกับ</string>
+<string name="about_description">เวอร์ชันบิลด์ เครดิต และอื่นๆ</string>
+<string name="system_information">ข้อมูลระบบ</string>
+<string name="system_information_description">ดูข้อมูลอุปกรณ์อย่างละเอียด</string>
+<string name="device_manufacturer">ผู้ผลิต</string>
+<string name="device_model">รุ่น</string>
+<string name="product">ผลิตภัณฑ์</string>
+<string name="android_version">เวอร์ชัน Android</string>
+<string name="android_security_patch">แพตช์ความปลอดภัย</string>
+<string name="build_id">รหัสบิลด์</string>
+<string name="general_information">ข้อมูลทั่วไป</string>
+<string name="hardware">ฮาร์ดแวร์</string>
+<string name="supported_abis">ABI ที่รองรับ</string>
+<string name="cpu_info">ข้อมูล CPU</string>
+<string name="gpu_information">ข้อมูล GPU</string>
+<string name="vulkan_driver_version">เวอร์ชันไดรเวอร์ Vulkan</string>
+<string name="error_getting_emulator_info">ไม่สามารถรับข้อมูลอีมูเลเตอร์ได้</string>
+<string name="memory_info">ข้อมูลหน่วยความจำ</string>
+<string name="total_memory">หน่วยความจำทั้งหมด</string>
+<string name="soc">SOC:</string>
+<string name="warning_help">ช่วยเหลือ</string>
+<string name="warning">คำเตือน</string>
+<string name="warning_skip">ข้าม</string>
+<string name="warning_cancel">ยกเลิก</string>
+<string name="install_amiibo_keys">ติดตั้งคีย์ Amiibo</string>
+<string name="install_amiibo_keys_description">จำเป็นสำหรับใช้ Amiibo ในเกม</string>
+<string name="gpu_driver_fetcher">ตัวดึงไดรเวอร์ GPU</string>
+<string name="gpu_driver_manager">ตัวจัดการไดรเวอร์ GPU</string>
+<string name="install_gpu_driver_description">ติดตั้งไดรเวอร์ทางเลือกเพื่อประสิทธิภาพหรือความแม่นยำที่ดีขึ้น</string>
+<string name="post_processing">เอฟเฟกต์หลังการประมวลผล</string>
+<string name="post_processing_description">เอฟเฟกต์ ReShade FX ที่ใช้หลังการเรนเดอร์</string>
+<string name="post_processing_per_game_description">กำหนดค่าชุดเอฟเฟกต์สำหรับเกมนี้</string>
+<string name="post_processing_add">เพิ่มเอฟเฟกต์</string>
+<string name="post_processing_remove">ลบ</string>
+<string name="post_processing_open_list">เปิดรายการ</string>
+<string name="post_processing_close_list">ปิดรายการ</string>
+<string name="post_processing_remove_all">ลบเอฟเฟกต์ทั้งหมด</string>
+<string name="post_processing_preset_locked">ใช้งานพรีเซ็ตอยู่ แก้ไขได้ใน Post-Processing Effects ก่อนเริ่มเกม</string>
+<string name="post_processing_preset_modified">ค่าถูกเปลี่ยนไปจากพรีเซ็ตเดิม</string>
+<string name="post_processing_presets">พรีเซ็ต</string>
+<string name="post_processing_preset_new">พรีเซ็ตใหม่</string>
+<string name="post_processing_preset_new_description">บันทึกเอฟเฟกต์ที่โหลดไว้พร้อมค่าปัจจุบันเป็นพรีเซ็ตให้เลือกภายหลัง</string>
+<string name="post_processing_preset_name_invalid">ตั้งชื่อพรีเซ็ตโดยไม่มีเครื่องหมายเท่ากับ</string>
+<string name="post_processing_preset_none">ไม่มีพรีเซ็ต</string>
+<string name="post_processing_preset_delete">ลบพรีเซ็ต</string>
+<string name="post_processing_preset_reset">รีเซ็ตค่าพรีเซ็ต</string>
+<string name="post_processing_reset">รีเซ็ตเป็นค่าเริ่มต้น</string>
+<string name="post_processing_empty">ไม่พบเอฟเฟกต์ วางไฟล์ .fx ไว้ในโฟลเดอร์นี้:</string>
+<string name="frame_gen">การสร้างเฟรม</string>
+<string name="frame_gen_per_game_description">กำหนดค่าการสร้างเฟรมสำหรับเกมนี้</string>
+<string name="frame_gen_description">แทรกเฟรมที่คำนวณขึ้นระหว่างเฟรมที่เรนเดอร์ด้วย Lossless Scaling บังคับใช้การนำเสนอแบบ FIFO ขณะเปิดใช้งาน</string>
+<string name="frame_gen_multiplier">ตัวคูณเฟรม</string>
+<string name="frame_gen_multiplier_description">จำนวนเฟรมที่จะแสดงต่อหนึ่งเฟรมที่เรนเดอร์ ค่าที่สูงขึ้นใช้เวลา GPU มากขึ้นตามสัดส่วน หากขอเกินกว่าที่จอแสดงผลจะแสดงได้จะทำให้การจำลองช้าลง</string>
+<string name="frame_gen_multiplier_2x">2x</string>
+<string name="frame_gen_multiplier_3x">3x</string>
+<string name="frame_gen_multiplier_4x">4x</string>
+<string name="frame_gen_target_rate">อัตราเฟรมเป้าหมาย</string>
+<string name="frame_gen_target_rate_description">เลือกอัตราที่จอแสดงผลแสดงได้จริง ตัวคูณจะปรับขึ้นหรือลงเองเพื่อรักษาอัตรานี้ และจะย้อนกลับขั้นที่ทำให้เกมทำงานช้าลง</string>
+<string name="frame_gen_target_rate_off">ใช้ตัวคูณคงที่</string>
+<string name="frame_gen_target_rate_60">60 FPS</string>
+<string name="frame_gen_target_rate_90">90 FPS</string>
+<string name="frame_gen_target_rate_120">120 FPS</string>
+<string name="frame_gen_on">เปิด</string>
+<string name="frame_gen_off">ปิด</string>
+<string name="frame_gen_fixed">คงที่</string>
+<string name="frame_gen_flow_auto">อัตโนมัติ</string>
+<string name="frame_gen_quick_description">เปิดหรือปิดการสร้างเฟรมและเลือกตัวคูณเฟรม</string>
+<string name="frame_gen_target_rate_quick_description">สร้างเฟรมถึงอัตราเฟรมเป้าหมาย ตัวคูณจะปรับเอง</string>
+<string name="frame_gen_flow_scale_quick_description">ความละเอียดที่ใช้ประมาณการเคลื่อนไหวระหว่างเฟรม ค่าที่ต่ำกว่าช่วยประหยัดเวลา GPU</string>
+<string name="frame_gen_queue_target">เป้าหมายคิวเฟรม</string>
+<string name="frame_gen_queue_target_description">จำนวนเฟรมที่เสร็จแล้วรอคิวก่อนแสดงผลได้ คิวยาวขึ้นช่วยรับมือกับความสะดุดของ GPU แต่แลกกับเวลาตอบสนองอินพุตที่ช้าลง</string>
+<string name="frame_gen_queue_target_0">หน่วงต่ำที่สุด (ไม่บัฟเฟอร์)</string>
+<string name="frame_gen_queue_target_1">สมดุล (1 เฟรม)</string>
+<string name="frame_gen_queue_target_2">ลื่นที่สุด (2 เฟรม)</string>
+<string name="frame_gen_flow_scale_auto">ปรับการประมาณการเคลื่อนไหวให้ตรงกับเกม</string>
+<string name="frame_gen_flow_scale_auto_description">ประมาณการเคลื่อนไหวที่ความละเอียดที่เกมเรนเดอร์จริง แทนที่จะเป็นภาพที่อัปสเกลแล้ว ไม่ลดความแม่นยำเพราะการอัปสเกลไม่เพิ่มรายละเอียดการเคลื่อนไหว</string>
+<string name="frame_gen_flow_scale">ความละเอียดการประมาณการเคลื่อนไหว</string>
+<string name="frame_gen_flow_scale_description">ความละเอียดของขั้นตอน optical flow เป็นสัดส่วนของภาพส่งออก การลดค่านี้เป็นวิธีประหยัดประสิทธิภาพที่คุ้มที่สุด</string>
+<string name="frame_gen_unsupported">การสร้างเฟรมไม่พร้อมใช้งาน</string>
+<string name="frame_gen_unsupported_description">ไดรเวอร์ GPU นี้ไม่รองรับ Vulkan memory model หรือความละเอียดครึ่ง (float16) ที่เชเดอร์ Lossless Scaling ต้องใช้</string>
+<string name="lossless_scaling_setup_description">ไม่บังคับ ใส่ Lossless.dll ของคุณเองเพื่อเปิดใช้การสร้างเฟรมภายหลัง</string>
+<string name="lossless_scaling_install">ติดตั้ง Lossless.dll</string>
+<string name="lossless_scaling_install_description">การสร้างเฟรมต้องใช้สำเนา Lossless.dll จาก Lossless Scaling ที่ถูกกฎหมายของคุณเอง</string>
+<string name="lossless_scaling_replace_description">เลือกสำเนา Lossless.dll อื่น</string>
+<string name="frame_generation_support">การสร้างเฟรม</string>
+<string name="frame_generation_supported">รองรับ</string>
+<string name="frame_generation_unsupported">ไม่รองรับ (ไม่มี Vulkan memory model หรือ float16)</string>
+<string name="lossless_scaling">Lossless Scaling</string>
+<string name="lossless_scaling_description">ใส่สำเนา Lossless.dll ของคุณเองเพื่อเปิดใช้การสร้างเฟรม</string>
+<string name="lossless_scaling_installed">ติดตั้งแล้ว</string>
+<string name="lossless_scaling_not_installed">ยังไม่ได้ติดตั้ง</string>
+<string name="lossless_scaling_replace">เปลี่ยน</string>
+<string name="lossless_scaling_remove">ลบ</string>
+<string name="lossless_scaling_remove_description">ลบ Lossless.dll ที่ติดตั้งและเชเดอร์ที่เตรียมไว้</string>
+<string name="lossless_scaling_remove_confirmation">การสร้างเฟรมจะหยุดทำงานจนกว่าจะติดตั้ง Lossless.dll อีกครั้ง ไฟล์ต้นฉบับของคุณไม่ได้รับผลกระทบ</string>
+<string name="lossless_scaling_missing">ยังไม่ได้ติดตั้ง Lossless.dll</string>
+<string name="lossless_scaling_missing_description">ติดตั้งได้จาก Settings › Lossless Scaling เพื่อใช้การสร้างเฟรม</string>
+<string name="lossless_scaling_locked">ปิดเกมก่อน</string>
+<string name="lossless_scaling_locked_description">ไม่สามารถเปลี่ยน Lossless.dll ได้ขณะเกมทำงานอยู่</string>
+<string name="lossless_scaling_remove_unavailable">ไม่มีอะไรให้ลบ</string>
+<string name="lossless_scaling_remove_unavailable_description">ยังไม่ได้ติดตั้ง Lossless.dll</string>
+<string name="lossless_scaling_installing">กำลังเตรียมเชเดอร์การสร้างเฟรม…</string>
+<string name="lossless_scaling_install_success">ติดตั้ง Lossless.dll สำเร็จแล้ว</string>
+<string name="lossless_scaling_install_failed">ไม่สามารถติดตั้ง Lossless.dll ได้</string>
+<string name="error_lossless_copy_failed">ไม่สามารถคัดลอกไฟล์ที่เลือกได้</string>
+<string name="error_lossless_unreadable">ไม่สามารถอ่านไฟล์ที่เลือกได้</string>
+<string name="error_lossless_not_pe">ไฟล์ที่เลือกไม่ใช่ไลบรารี Windows โปรดเลือก Lossless.dll จากโฟลเดอร์ติดตั้ง Lossless Scaling ของคุณ</string>
+<string name="error_lossless_missing_shaders">สำเนา Lossless.dll นี้ไม่มีเชเดอร์การสร้างเฟรม อัปเดต Lossless Scaling แล้วลองอีกครั้ง</string>
+<string name="error_lossless_translation_failed">ไม่สามารถแปลเชเดอร์การสร้างเฟรมได้ เวอร์ชันนี้ของ Lossless Scaling ยังไม่รองรับ</string>
+<string name="error_lossless_cache_failed">ไม่สามารถบันทึกเชเดอร์ที่แปลแล้วลงในพื้นที่จัดเก็บได้ ตรวจสอบว่ามีพื้นที่ว่างเพียงพอ</string>
+<string name="advanced_settings">การตั้งค่าขั้นสูง</string>
+<string name="settings_description">กำหนดค่าการตั้งค่าตัวจำลอง</string>
+<string name="search_recently_played">เล่นล่าสุด</string>
+<string name="search_recently_added">เพิ่มล่าสุด</string>
+<string name="open_user_folder">เปิดโฟลเดอร์ Kuro</string>
+<string name="open_user_folder_description">จัดการไฟล์ภายในของ Kuro</string>
+<string name="app_settings_description">เปลี่ยนลักษณะการทำงานและรูปลักษณ์ของแอป</string>
+<string name="no_file_manager">ไม่พบตัวจัดการไฟล์</string>
+<string name="notification_no_directory_link">ไม่สามารถเปิดโฟลเดอร์ Kuro</string>
+<string name="notification_no_directory_link_description">โปรดค้นหาโฟลเดอร์ผู้ใช้ด้วยแถบด้านข้างของตัวจัดการไฟล์ด้วยตนเอง</string>
+<string name="manage_save_data">จัดการข้อมูลเซฟ</string>
+<string name="manage_save_data_description">พบข้อมูลเซฟ โปรดเลือกตัวเลือกด้านล่าง</string>
+<string name="import_save_warning">นำเข้าข้อมูลเซฟ</string>
+<string name="import_save_warning_description">การดำเนินการนี้จะเขียนทับข้อมูลเซฟที่มีอยู่ทั้งหมดด้วยไฟล์ที่ให้มา คุณแน่ใจหรือไม่ว่าต้องการดำเนินการต่อ?</string>
+<string name="save_files_importing">กำลังนำเข้าไฟล์เซฟ…</string>
+<string name="save_files_exporting">กำลังส่งออกไฟล์เซฟ…</string>
+<string name="save_file_imported_success">นำเข้าสำเร็จ</string>
+<string name="save_file_invalid_zip_structure">โครงสร้างไดเรกทอรีเซฟไม่ถูกต้อง</string>
+<string name="save_file_invalid_zip_structure_description">ชื่อโฟลเดอร์ย่อยแรกต้องเป็น Title ID ของเกม</string>
+<string name="install_firmware">ติดตั้งเฟิร์มแวร์</string>
+<string name="install_firmware_description">เฟิร์มแวร์ต้องอยู่ในไฟล์ ZIP และจำเป็นสำหรับการบูตเกมบางเกม</string>
+<string name="firmware_installing">กำลังติดตั้งเฟิร์มแวร์</string>
+<string name="firmware_installed_failure">ติดตั้งเฟิร์มแวร์ไม่สำเร็จ</string>
+<string name="firmware_installed_failure_description">ตรวจสอบว่าไฟล์ nca ของเฟิร์มแวร์อยู่ในรากของไฟล์ zip แล้วลองอีกครั้ง</string>
+<string name="kuro_firmware_progress_stage_unzip">กำลังแตกไฟล์เฟิร์มแวร์</string>
+<string name="kuro_firmware_progress_stage_copy">กำลังเขียนไฟล์ระบบ</string>
+<string name="kuro_firmware_progress_stage_finalize">กำลังดำเนินการขั้นสุดท้าย</string>
+<string name="firmware_uninstalled_failure">ถอนการติดตั้งเฟิร์มแวร์ไม่สำเร็จ</string>
+<string name="share_log">แชร์บันทึกการดีบัก</string>
+<string name="share_log_description">แชร์ไฟล์บันทึกของ Kuro เพื่อดีบักปัญหา</string>
+<string name="share_log_missing">ไม่พบไฟล์บันทึก</string>
+<string name="share_gpu_log">แชร์บันทึก GPU</string>
+<string name="share_gpu_log_description">แชร์ไฟล์บันทึก GPU ของ Kuro เพื่อดีบักปัญหาด้านกราฟิก</string>
+<string name="share_gpu_log_missing">ไม่พบไฟล์บันทึก GPU</string>
+<string name="install_game_content">ติดตั้งเนื้อหาเกม</string>
+<string name="install_game_content_description">ติดตั้งอัปเดตหรือ DLC ของเกม</string>
+<string name="installing_game_content">กำลังติดตั้งเนื้อหา…</string>
+<string name="install_game_content_failure">เกิดข้อผิดพลาดในการติดตั้งไฟล์ลง NAND</string>
+<string name="install_game_content_failure_description">โปรดตรวจสอบว่าเนื้อหาถูกต้องและติดตั้งไฟล์ prod.keys แล้ว</string>
+<string name="install_game_content_failure_base">ไม่อนุญาตให้ติดตั้งเกมพื้นฐานเพื่อหลีกเลี่ยงความขัดแย้งที่อาจเกิดขึ้น</string>
+<string name="install_game_content_failed_count">ข้อผิดพลาดในการติดตั้ง %1$d รายการ</string>
+<string name="install_game_content_success">ติดตั้งเนื้อหาเกมสำเร็จ</string>
+<string name="install_game_content_success_install">ติดตั้งสำเร็จ %1$d รายการ</string>
+<string name="install_game_content_success_overwrite">เขียนทับสำเร็จ %1$d รายการ</string>
+<string name="install_game_content_help_link">https://github.com/earenbaz80/Kuro/blob/main/README.md</string>
+<string name="custom_driver_not_supported">ไม่รองรับไดรเวอร์กำหนดเอง</string>
+<string name="custom_driver_not_supported_description">อุปกรณ์นี้ยังไม่รองรับการโหลดไดรเวอร์กำหนดเองในขณะนี้\nตรวจสอบตัวเลือกนี้ในอนาคตอีกครั้งเพื่อดูว่ามีการเพิ่มการรองรับหรือไม่!</string>
+<string name="manage_yuzu_data">จัดการข้อมูล Kuro</string>
+<string name="manage_yuzu_data_description">นำเข้า/ส่งออกเฟิร์มแวร์ คีย์ ข้อมูลผู้ใช้ และอื่นๆ!</string>
+<string name="game_folders">โฟลเดอร์เกม</string>
+<string name="deep_scan">สแกนเชิงลึก</string>
+<string name="add_game_folder">เพิ่มโฟลเดอร์เกม</string>
+<string name="folder_already_added">โฟลเดอร์นี้ถูกเพิ่มแล้ว!</string>
+<string name="game_folder_properties">คุณสมบัติโฟลเดอร์เกม</string>
+<string name="no_save_data_found">ไม่พบข้อมูลเซฟ</string>
+<string name="verify_installed_content">ตรวจสอบเนื้อหาที่ติดตั้ง</string>
+<string name="verify_installed_content_description">ตรวจสอบเนื้อหาที่ติดตั้งทั้งหมดเพื่อหาความเสียหาย</string>
+<string name="keys_missing">ไม่มีคีย์เข้ารหัส</string>
+<string name="keys_missing_description">ไม่สามารถถอดรหัสเฟิร์มแวร์และเกมขายปลีกได้</string>
+<string name="keys_missing_help">https://github.com/earenbaz80/Kuro/blob/main/README.md</string>
+<string name="uninstall_firmware">ถอนการติดตั้งเฟิร์มแวร์</string>
+<string name="uninstall_firmware_description">การถอนการติดตั้งเฟิร์มแวร์จะลบออกจากอุปกรณ์และอาจส่งผลต่อความเข้ากันได้ของเกม</string>
+<string name="firmware_uninstalling">กำลังถอนการติดตั้งเฟิร์มแวร์</string>
+<string name="firmware_uninstalled_success">ถอนการติดตั้งเฟิร์มแวร์สำเร็จ</string>
+<string name="keys_failed">ติดตั้งคีย์ไม่สำเร็จ</string>
+<string name="keys_install_success">ติดตั้งคีย์สำเร็จ</string>
+<string name="error_keys_copy_failed">คีย์อย่างน้อยหนึ่งรายการคัดลอกไม่สำเร็จ</string>
+<string name="error_keys_invalid_filename">ตรวจสอบว่าไฟล์คีย์ของคุณมีนามสกุล .keys แล้วลองอีกครั้ง</string>
+<string name="error_keys_failed_init">คีย์เริ่มต้นไม่สำเร็จ ตรวจสอบว่าเครื่องมือดัมป์ของคุณเป็นเวอร์ชันล่าสุดและดัมป์คีย์ใหม่</string>
+<string name="applets">ตัวเรียกใช้ Applet</string>
+<string name="applets_description">เปิด Applet ของระบบโดยใช้เฟิร์มแวร์ที่ติดตั้ง</string>
+<string name="applets_error_firmware">ยังไม่ได้ติดตั้งเฟิร์มแวร์</string>
+<string name="applets_error_applet">Applet ไม่พร้อมใช้งาน</string>
+<string name="applets_error_description"><![CDATA[โปรดตรวจสอบว่าไฟล์ <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> และ <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">เฟิร์มแวร์</a> ของคุณถูกติดตั้งแล้ว แล้วลองอีกครั้ง]]></string>
+<string name="album_applet">อัลบั้ม</string>
+<string name="album_applet_description">ดูรูปภาพที่จัดเก็บในโฟลเดอร์ภาพหน้าจอของผู้ใช้ด้วยตัวดูรูปภาพของระบบ</string>
+<string name="kuro_gallery_back">ย้อนกลับ</string>
+<string name="kuro_gallery_refresh">รีเฟรช</string>
+<string name="kuro_gallery_loading">กำลังโหลดภาพหน้าจอ…</string>
+<string name="kuro_gallery_subtitle">ภาพหน้าจอที่บันทึกไว้ใน Pictures/Kuro (%1$d)</string>
+<string name="kuro_gallery_empty">ยังไม่มีภาพหน้าจอใน Pictures/Kuro</string>
+<string name="kuro_gallery_permission_needed">Kuro ต้องได้รับอนุญาตเพื่อดูรูปภาพทั้งหมดของคุณ</string>
+<string name="kuro_gallery_grant_permission">อนุญาตการเข้าถึง</string>
+<string name="kuro_setup_title">การตั้งค่าครั้งแรก</string>
+<string name="kuro_setup_step">ขั้นตอนที่ %1$d จาก 3</string>
+<string name="kuro_setup_skip">ข้ามไปก่อน</string>
+<string name="kuro_setup_keys_text">หากต้องการเล่นเกมแรกของคุณ ให้เพิ่มไฟล์ prod.keys ไฟล์นี้จำเป็นสำหรับการถอดรหัสเกม</string>
+<string name="kuro_setup_firmware_text">ตอนนี้ให้เพิ่มเฟิร์มแวร์เป็นไฟล์ ZIP เกมหลายเกมต้องใช้เฟิร์มแวร์จึงจะทำงานได้</string>
+<string name="kuro_setup_roms_text">สุดท้าย ให้เลือกโฟลเดอร์ที่เก็บ ROM ของคุณ</string>
+<string name="kuro_setup_keys_download">ยังไม่มี prod.keys ใช่ไหม ดาวน์โหลดได้ที่ https://prodkeys.net/v23-2027/</string>
+<string name="kuro_setup_firmware_download">ยังไม่มีเฟิร์มแวร์ใช่ไหม ดาวน์โหลดได้ที่ https://prodkeys.net/v23-2027/</string>
+<string name="kuro_setup_add">เพิ่ม</string>
+<string name="kuro_setup_choose_folder">เลือกโฟลเดอร์</string>
+<string name="mii_edit_applet">แก้ไข Mii</string>
+<string name="mii_edit_applet_description">ดูและแก้ไข Mii ด้วยตัวแก้ไขของระบบ</string>
+<string name="cabinet_applet">Cabinet</string>
+<string name="cabinet_applet_description">แก้ไขและลบข้อมูลที่จัดเก็บใน amiibo</string>
+<string name="cabinet_launcher">ตัวเรียกใช้ Cabinet</string>
+<string name="cabinet_nickname_and_owner">การตั้งค่าชื่อเล่นและเจ้าของ</string>
+<string name="cabinet_game_data_eraser">ตัวลบข้อมูลเกม</string>
+<string name="cabinet_restorer">ตัวกู้คืน</string>
+<string name="cabinet_formatter">ตัวจัดรูปแบบ</string>
+<string name="gaia_is_not_real">Gaia ไม่มีจริง</string>
+<string name="copied_to_clipboard">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
+<string name="about_app_description">ตัวจำลอง Switch โอเพนซอร์ส</string>
+<string name="about_author" translatable="false">Kuro</string>
+<string name="about_created">14 ธันวาคม 2026</string>
+<string name="about_footer_title" translatable="false">Kuro emu</string>
+<string name="about_footer_created">สร้างเมื่อ %1$s</string>
+<string name="contributors">ผู้มีส่วนร่วม</string>
+<string name="contributors_description">ผู้ที่ทำให้ Kuro สำหรับ Android เป็นไปได้</string>
+<string name="contributors_link" translatable="false">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
+<string name="licenses_description">โปรเจกต์ที่ทำให้ Kuro สำหรับ Android เป็นไปได้</string>
+<string name="build">บิลด์</string>
+<string name="user_data">ข้อมูลผู้ใช้</string>
+<string name="user_data_description">นำเข้า/ส่งออกข้อมูลแอปทั้งหมด\n\nเมื่อนำเข้าข้อมูลผู้ใช้ ข้อมูลผู้ใช้ที่มีอยู่ทั้งหมดจะถูกลบ!\n\nการนำเข้าข้อมูลจาก Citron อาจทำให้เกิดปัญหา แนะนำให้นำเข้าข้อมูลที่จำเป็นทั้งหมดด้วยตนเอง</string>
+<string name="exporting_user_data">กำลังส่งออกข้อมูลผู้ใช้…</string>
+<string name="importing_user_data">กำลังนำเข้าข้อมูลผู้ใช้…</string>
+<string name="invalid_yuzu_backup">ข้อมูลสำรอง Kuro ไม่ถูกต้อง</string>
+<string name="user_data_export_success">ส่งออกข้อมูลผู้ใช้สำเร็จ</string>
+<string name="user_data_import_success">นำเข้าข้อมูลผู้ใช้สำเร็จ</string>
+<string name="user_data_export_cancelled">ยกเลิกการส่งออกแล้ว</string>
+<string name="user_data_import_failed_description">ตรวจสอบว่าโฟลเดอร์ข้อมูลผู้ใช้อยู่ในรากของโฟลเดอร์ zip และมีไฟล์กำหนดค่าอยู่ที่ config/config.ini แล้วลองอีกครั้ง</string>
+<string name="discord_link" translatable="false">https://github.com/earenbaz80/Kuro/issues</string>
+<string name="stoat_link" translatable="false">https://stt.gg/qKgFEAbH</string>
+<string name="x_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
+<string name="website_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
+<string name="github_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
+<string name="frame_limit_enable">จำกัดความเร็ว</string>
+<string name="frame_limit_enable_description">จำกัดความเร็วการจำลองเป็นเปอร์เซ็นต์ที่กำหนดของความเร็วปกติ</string>
+<string name="frame_limit_slider">เปอร์เซ็นต์จำกัดความเร็ว</string>
+<string name="frame_limit_slider_description">ระบุเปอร์เซ็นต์ที่จะจำกัดความเร็วการจำลอง 100% คือความเร็วปกติ ค่าที่สูงหรือต่ำกว่านี้จะเพิ่มหรือลดขีดจำกัดความเร็ว</string>
+<string name="turbo_speed_limit">ความเร็ว Turbo</string>
+<string name="turbo_speed_limit_description">เมื่อเปิดโหมด Turbo การจำลองจะทำงานด้วยความเร็วนี้</string>
+<string name="slow_speed_limit">ความเร็วต่ำ</string>
+<string name="slow_speed_limit_description">เมื่อเปิดโหมด Slow การจำลองจะทำงานด้วยความเร็วนี้</string>
+<string name="cpu_backend">แบ็กเอนด์ CPU</string>
+<string name="cpu_accuracy">ความแม่นยำ CPU</string>
+<string name="value_with_units">%1$s%2$s</string>
+<string name="program_args">อาร์กิวเมนต์ Homebrew</string>
+<string name="program_args_description">อาร์กิวเมนต์บรรทัดคำสั่งที่ส่งให้ homebrew ตอนเริ่มทำงาน (เช่น -noglsl)</string>
+<string name="device_name">ชื่ออุปกรณ์</string>
+<string name="use_docked_mode">โหมด Docked</string>
+<string name="use_docked_mode_description">เพิ่มความละเอียดแต่ลดประสิทธิภาพ เมื่อปิดจะใช้โหมด Handheld ซึ่งลดความละเอียดและเพิ่มประสิทธิภาพ</string>
+<string name="emulated_region">ภูมิภาคที่จำลอง</string>
+<string name="emulated_language">ภาษาที่จำลอง</string>
+<string name="select_rtc_date">เลือกวันที่ RTC</string>
+<string name="select_rtc_time">เลือกเวลา RTC</string>
+<string name="use_custom_rtc">RTC กำหนดเอง</string>
+<string name="use_custom_rtc_description">อนุญาตให้คุณตั้งนาฬิกาเรียลไทม์กำหนดเองแยกจากเวลาระบบปัจจุบัน</string>
+<string name="set_custom_rtc">ตั้งค่า RTC กำหนดเอง</string>
+<string name="fast_cpu_time">ความเร็วสัญญาณนาฬิกา CPU</string>
+<string name="fast_cpu_time_description">เพิ่มความเร็วสัญญาณนาฬิกาที่ CPU จำลองรายงาน ซึ่งจะลบตัวจำกัด FPS บางส่วน CPU ที่อ่อนกว่าอาจมีประสิทธิภาพลดลง และเกมบางเกมอาจทำงานไม่เหมาะสม</string>
+<string name="custom_cpu_ticks">ค่า CPU Ticks กำหนดเอง</string>
+<string name="custom_cpu_ticks_description">ตั้งค่าจำนวน CPU ticks กำหนดเอง ค่าที่สูงขึ้นอาจเพิ่มประสิทธิภาพ แต่อาจทำให้เกมหยุดค้างได้ แนะนำช่วง 77–21000</string>
+<string name="cpu_ticks">Ticks</string>
+<string name="memory_layout">เลย์เอาต์หน่วยความจำ</string>
+<string name="memory_layout_description">(ทดลอง) เปลี่ยนเลย์เอาต์หน่วยความจำที่จำลอง การตั้งค่านี้จะไม่เพิ่มประสิทธิภาพ แต่อาจช่วยเกมที่ใช้ความละเอียดสูงผ่านมอด อย่าใช้บนโทรศัพท์ที่มี RAM 8GB หรือน้อยกว่า ใช้งานได้เฉพาะกับแบ็กเอนด์ Dynarmic (JIT) เท่านั้น</string>
+<string name="generate">สร้าง</string>
+<string name="web_username">ชื่อผู้ใช้เว็บ</string>
+<string name="web_username_description">ชื่อผู้ใช้ที่จะแสดงในล็อบบี้ผู้เล่นหลายคน ต้องมี 4–20 ตัวอักษร ประกอบด้วยตัวอักษรและตัวเลข เครื่องหมายขีด จุด ขีดล่าง และช่องว่างเท่านั้น</string>
+<string name="network">เครือข่าย</string>
+<string name="renderer_resolution">ความละเอียด (Handheld/Docked)</string>
+<string name="renderer_vsync">โหมด VSync</string>
+<string name="renderer_scaling_filter">ตัวกรองการปรับขนาดหน้าต่าง</string>
+<string name="fsr_sharpness">ความคมชัด FSR/SGSR</string>
+<string name="fsr_sharpness_description">กำหนดว่าภาพจะดูคมขึ้นเพียงใดเมื่อใช้ตัวกรอง FSR หรือ SGSR</string>
+<string name="renderer_anti_aliasing">วิธีลดรอยหยัก (Anti-aliasing)</string>
+<string name="advanced">ขั้นสูง</string>
+<string name="renderer_accuracy">โหมด GPU</string>
+<string name="renderer_accuracy_description">ควบคุมโหมดจำลอง GPU เกมส่วนใหญ่เรนเดอร์ได้ดีในโหมด Fast แต่บางเกมยังจำเป็นต้องใช้ Accurate อนุภาคมักจะเรนเดอร์ถูกต้องเฉพาะในโหมด Accurate</string>
+<string name="dma_accuracy">ความแม่นยำ DMA</string>
+<string name="dma_accuracy_description">ควบคุมความแม่นยำของ DMA ความแม่นยำแบบ Safe สามารถแก้ปัญหาในเกมบางเกมได้ แต่อาจส่งผลต่อประสิทธิภาพในบางกรณี หากไม่แน่ใจ ให้เปิดเป็น Default</string>
+<string name="gpu_fence_behavior">พฤติกรรม GPU Fence</string>
+<string name="gpu_fence_behavior_description">ควบคุมพฤติกรรมการซิงโครไนซ์ GPU fence โหมด Immediate เร็วที่สุดแต่อาจทำให้เกิดปัญหา โหมด Balanced เข้ากันได้ดีกว่าและอาจแก้ปัญหาในเกมบางเกม โหมด Accurate ปรับปรุงความเข้ากันได้เพิ่มเติมโดยแลกกับประสิทธิภาพ โหมด Strict ช้าที่สุดแต่อาจแก้ปัญหาที่ต้องการการซิงโครไนซ์ที่เข้มงวดขึ้นได้ ค่า Default เป็นไปตามการตั้งค่า GPU Accuracy</string>
+<string name="anisotropic_filtering">การกรองแบบแอนไอโซทรอปิก</string>
+<string name="anisotropic_filtering_description">ปรับปรุงคุณภาพพื้นผิวเมื่อมองจากมุมเฉียง</string>
+<string name="vram_usage_mode">โหมดการใช้งาน VRAM</string>
+<string name="vram_usage_mode_description">ควบคุมว่าตัวจำลองจะจัดสรรและคืนหน่วยความจำ GPU มากน้อยเพียงใด</string>
+<string name="accelerate_astc">วิธีถอดรหัส ASTC</string>
+<string name="accelerate_astc_description">เลือกวิธีถอดรหัสพื้นผิวที่บีบอัดแบบ ASTC เพื่อการเรนเดอร์: CPU (ช้า ปลอดภัย), GPU (เร็ว แนะนำ) หรือ CPU Async (ไม่กระตุก แต่อาจทำให้เกิดปัญหา)</string>
+<string name="sync_memory_operations">ซิงโครไนซ์การทำงานของหน่วยความจำ</string>
+<string name="sync_memory_operations_description">รับประกันความสอดคล้องของข้อมูลระหว่างการคำนวณและการทำงานของหน่วยความจำ ตัวเลือกนี้ควรแก้ปัญหาในเกมบางเกม แต่อาจลดประสิทธิภาพในบางกรณี เกม Unreal Engine 4 มักเห็นการเปลี่ยนแปลงมากที่สุด</string>
+<string name="use_disk_shader_cache">แคชเชเดอร์บนดิสก์</string>
+<string name="use_disk_shader_cache_description">ลดการกระตุกโดยจัดเก็บและโหลดเชเดอร์ที่สร้างขึ้นไว้ในเครื่อง</string>
+<string name="renderer_force_max_clock">บังคับความเร็วสัญญาณนาฬิกาสูงสุด (เฉพาะ Adreno)</string>
+<string name="renderer_force_max_clock_description">บังคับให้ GPU ทำงานที่ความเร็วสัญญาณนาฬิกาสูงสุดเท่าที่เป็นไปได้ (ยังคงมีข้อจำกัดด้านความร้อน)</string>
+<string name="renderer_asynchronous_gpu_emulation">การจำลอง GPU แบบอะซิงโครนัส</string>
+<string name="renderer_asynchronous_gpu_emulation_description">แฮ็กนี้สามารถเพิ่มประสิทธิภาพโดยจำลอง GPU แบบอะซิงโครนัส แต่อาจแลกมากับปัญหาด้านกราฟิกและอัตราการแครชที่เพิ่มขึ้นจากการทำงานที่เกี่ยวข้องกับเวลา</string>
+<string name="renderer_reactive_flushing">ใช้ reactive flushing</string>
+<string name="renderer_reactive_flushing_description">ปรับปรุงความแม่นยำในการเรนเดอร์ในเกมบางเกมโดยแลกกับประสิทธิภาพ</string>
+<string name="enable_buffer_history">เปิดใช้งานประวัติบัฟเฟอร์</string>
+<string name="enable_buffer_history_description">เปิดใช้งานการเข้าถึงสถานะบัฟเฟอร์ก่อนหน้า ตัวเลือกนี้อาจปรับปรุงคุณภาพการเรนเดอร์และความสม่ำเสมอของประสิทธิภาพในเกมบางเกม</string>
+<string name="use_optimized_vertex_buffers">บัฟเฟอร์จุดยอดที่ปรับให้เหมาะสม</string>
+<string name="use_optimized_vertex_buffers_description">เปิดใช้งานการผูกบัฟเฟอร์จุดยอดที่ปรับให้เหมาะสมเพื่อประสิทธิภาพที่ดีขึ้น ต้องใช้ไดรเวอร์ Turnip Mesa 26.0+ หรือไดรเวอร์ QCOM จะแครชบนไดรเวอร์ Turnip รุ่นเก่า (25.3 และต่ำกว่า)</string>
+<string name="hacks">แฮ็ก</string>
+<string name="fast_gpu_time">ความเร็วสัญญาณนาฬิกา GPU</string>
+<string name="fast_gpu_time_description">ทำให้เกมเชื่อว่างาน GPU เสร็จเร็วขึ้น จึงหยุดลดความละเอียดและระยะการเรนเดอร์เพื่อให้เข้ากับความเร็วสัญญาณนาฬิกาของ Switch</string>
+<string name="skip_cpu_inner_invalidation">ข้ามการทำให้แคชภายใน CPU ไม่ถูกต้อง</string>
+<string name="skip_cpu_inner_invalidation_description">ข้ามการทำให้แคชฝั่ง CPU บางส่วนไม่ถูกต้องระหว่างการอัปเดตหน่วยความจำ ลดการใช้ CPU และปรับปรุงประสิทธิภาพ ซึ่งอาจทำให้เกิดความผิดพลาดหรือแครชในเกมบางเกม</string>
+<string name="fix_bloom_effects">แก้ไขเอฟเฟกต์ Bloom</string>
+<string name="fix_bloom_effects_description">ลบเอฟเฟกต์ bloom ใน Burnout</string>
+<string name="emulate_bgr565">จำลอง BGR565</string>
+<string name="emulate_bgr565_description">แก้ปัญหาสีกลับด้านในเกมหรืออาร์ติแฟกต์หรือเงาที่แปลกประหลาด</string>
+<string name="rescale_hack">เปิดใช้งาน Legacy Rescale Pass</string>
+<string name="rescale_hack_description">เปิดใช้งานการจัดการแบบเก่าสำหรับการตั้งค่า rescale pass ของเกมโดยใช้เส้นทาง rescale แบบรวดเร็ว</string>
+<string name="renderer_asynchronous_shaders">ใช้เชเดอร์แบบอะซิงโครนัส</string>
+<string name="renderer_asynchronous_shaders_description">คอมไพล์เชเดอร์แบบอะซิงโครนัส อาจลดการกระตุกแต่อาจทำให้เกิดความผิดพลาดได้</string>
+<string name="gpu_unswizzle_settings">การตั้งค่า GPU Unswizzle</string>
+<string name="gpu_unswizzle_settings_description">กำหนดค่าพารามิเตอร์การทำ unswizzle พื้นผิวด้วย GPU หรือปิดใช้งานทั้งหมด ปรับการตั้งค่าเหล่านี้เพื่อสมดุลระหว่างประสิทธิภาพและคุณภาพการโหลดพื้นผิว</string>
+<string name="gpu_unswizzle_enable">เปิดใช้งาน GPU Unswizzle</string>
+<string name="gpu_unswizzle_disabled">ปิดใช้งาน</string>
+<string name="gpu_unswizzle_texture_size">ขนาดพื้นผิวสูงสุดของ GPU Unswizzle</string>
+<string name="gpu_unswizzle_texture_size_description">กำหนดขนาดสูงสุด (MB) สำหรับการทำ unswizzle พื้นผิวด้วย GPU แม้ GPU จะเร็วกว่าสำหรับพื้นผิวขนาดกลางและใหญ่ แต่ CPU อาจมีประสิทธิภาพกว่าสำหรับพื้นผิวขนาดเล็กมาก ปรับค่านี้เพื่อหาจุดสมดุลระหว่างการเร่งด้วย GPU และภาระของ CPU</string>
+<string name="gpu_unswizzle_stream_size">ขนาดสตรีมของ GPU Unswizzle</string>
+<string name="gpu_unswizzle_stream_size_description">กำหนดขีดจำกัดข้อมูลต่อเฟรมสำหรับการทำ unswizzle พื้นผิวขนาดใหญ่ ค่าที่สูงขึ้นจะเร่งการโหลดพื้นผิวโดยแลกกับความหน่วงของเฟรมที่เพิ่มขึ้น ค่าที่ต่ำลงจะลดภาระ GPU แต่อาจทำให้พื้นผิวปรากฏขึ้นมาทีหลัง (pop-in)</string>
+<string name="gpu_unswizzle_chunk_size">ขนาดชังก์ของ GPU Unswizzle</string>
+<string name="gpu_unswizzle_chunk_size_description">กำหนดจำนวนชิ้นส่วนความลึกที่ประมวลผลต่อชุดสำหรับพื้นผิว 3D การเพิ่มค่านี้จะปรับปรุงประสิทธิภาพการประมวลผลบน GPU ที่ทรงพลัง แต่อาจทำให้เกิดการกระตุกหรือไดรเวอร์หมดเวลาบนฮาร์ดแวร์ที่อ่อนกว่า</string>
+<string name="gpu_unswizzle_default_button">ค่าเริ่มต้น</string>
+<string name="extensions">ส่วนขยาย</string>
+<string name="dyna_state">สถานะไดนามิกแบบขยาย</string>
+<string name="dyna_state_description">ควบคุมจำนวนคุณสมบัติที่สามารถใช้ใน ExtendedDynamicState (EDS) ค่าที่สูงขึ้นจะช่วยลดจำนวนการคอมไพล์ไปป์ไลน์ตามสถานะไดนามิกที่ไดรเวอร์รองรับ</string>
+<string name="disabled">ปิดใช้งาน</string>
+<string name="vertex_input_dynamic_state">สถานะไดนามิกของอินพุตจุดยอด</string>
+<string name="vertex_input_dynamic_state_description">การเปิดใช้คุณลักษณะนี้ช่วยให้จัดการข้อมูลอินพุตของจุดยอด (vertex input) ได้ยืดหยุ่นขึ้น และอาจลดเวลาคอมไพล์ไปป์ไลน์ในส่วน vertex/buffer</string>
+<string name="sample_shading_fraction">Sample Shading</string>
+<string name="sample_shading_fraction_description">ช่วยให้ fragment shader ทำงานแยกตามแต่ละตัวอย่างใน fragment แบบ multi-sample แทนที่จะทำงานครั้งเดียวต่อ fragment ช่วยปรับปรุงคุณภาพกราฟิกโดยแลกกับประสิทธิภาพบางส่วน</string>
+<string name="display">หน้าจอ</string>
+<string name="renderer_screen_layout">ทิศทางหน้าจอ</string>
+<string name="renderer_aspect_ratio">อัตราส่วนภาพ</string>
+<string name="vertical_alignment">การจัดแนวแนวตั้ง</string>
+<string name="picture_in_picture">ภาพซ้อนภาพ (Picture in Picture)</string>
+<string name="picture_in_picture_description">ย่อหน้าต่างเมื่อแอปไปอยู่เบื้องหลัง</string>
+<string name="warning_resolution">การขยายความละเอียดเป็น 2x ขึ้นไปมีปัญหาที่ทราบกันดี และอาจทำให้อุปกรณ์ทำงานช้าลงอย่างมาก</string>
+<string name="cpu">CPU</string>
+<string name="clocks">ความเร็วสัญญาณนาฬิกา</string>
+<string name="use_auto_stub">ใช้ Auto Stub</string>
+<string name="use_auto_stub_description">จำลองบริการและฟังก์ชันที่ขาดหายโดยอัตโนมัติ ช่วยเพิ่มความเข้ากันได้ แต่อาจทำให้แอปขัดข้องหรือไม่เสถียร</string>
+<string name="gpu">GPU</string>
+<string name="renderer_api">API</string>
+<string name="renderer_debug">การดีบักกราฟิก</string>
+<string name="renderer_debug_description">ตั้งค่า API กราฟิกเป็นโหมดดีบักที่ทำงานช้า</string>
+<string name="patch_old_qcom_drivers">การแพตช์พื้นผิว BCn</string>
+<string name="patch_old_qcom_drivers_description">แทนที่การตรวจหาประเภทพื้นผิว BCn อัตโนมัติบน GPU Adreno โดยปกติจะตรวจหาอัตโนมัติตามเวอร์ชัน Android (เปิดใช้ใน API 28 ขึ้นไป)</string>
+<string name="fastmem">Fastmem</string>
+<string name="log">การบันทึก Log</string>
+<string name="flush_by_line">ล้างบันทึกดีบักแบบทีละบรรทัด</string>
+<string name="flush_by_line_description">ล้างบันทึกดีบักทุกครั้งที่เขียนหนึ่งบรรทัด ช่วยให้ดีบักง่ายขึ้นเมื่อแอปขัดข้องหรือค้าง</string>
+<string name="extended_logging">เปิดใช้การบันทึกแบบขยาย</string>
+<string name="extended_logging_description">เพิ่มขนาดไฟล์บันทึกสูงสุดจาก 100 MiB เป็น 1 GiB</string>
+<string name="log_filter">ตัวกรองบันทึก</string>
+<string name="log_filter_description">ควบคุมหมวดหมู่บันทึกของ Kuro ตัวอย่าง: *:Info Service.LM:Debug</string>
+<string name="gpu_logging_header">การบันทึก GPU</string>
+<string name="gpu_log_level">ระดับบันทึก</string>
+<string name="gpu_log_level_description">ระดับรายละเอียดสำหรับบันทึก GPU (สูงขึ้น = รายละเอียดมากขึ้น ใช้ทรัพยากรมากขึ้น)</string>
+<string name="gpu_log_vulkan_calls">บันทึกการเรียก Vulkan API</string>
+<string name="gpu_log_vulkan_calls_description">ติดตามการเรียก Vulkan API ทั้งหมดในบัฟเฟอร์วงแหวน</string>
+<string name="gpu_log_shader_dumps">ดัมป์ SPIR-V Shader</string>
+<string name="gpu_log_shader_dumps_description">บันทึกไฟล์ไบนารี SPIR-V (.spv) ที่คอมไพล์ใหม่ไปยังโฟลเดอร์ดัมป์ ตรวจสอบด้วย spirv-dis/spirv-cross/spirv-val</string>
+<string name="dump_guest_shaders">ดัมป์ Guest (Maxwell) Shader</string>
+<string name="dump_guest_shaders_description">บันทึกไฟล์ไบต์โค้ด Maxwell guest shader (*.ash) ไปยังโฟลเดอร์ดัมป์ ตรวจสอบด้วย nvdisasm</string>
+<string name="dump_macros">ดัมป์ Maxwell Macro</string>
+<string name="dump_macros_description">บันทึกไฟล์โปรแกรม Maxwell macro (*.macro) ไปยังโฟลเดอร์ดัมป์ ตรวจสอบด้วย envydis</string>
+<string name="gpu_log_memory_tracking">ติดตามหน่วยความจำ GPU</string>
+<string name="gpu_log_memory_tracking_description">ตรวจสอบการจัดสรรและคืนหน่วยความจำ GPU</string>
+<string name="gpu_log_driver_debug">ข้อมูลดีบักไดรเวอร์</string>
+<string name="gpu_log_driver_debug_description">บันทึกข้อมูลดีบักเฉพาะไดรเวอร์ (Turnip breadcrumbs ฯลฯ)</string>
+<string name="gpu_log_ring_buffer_size">ขนาดบัฟเฟอร์วงแหวน</string>
+<string name="gpu_log_ring_buffer_size_description">จำนวนการเรียก Vulkan ล่าสุดที่ติดตาม (ค่าเริ่มต้น: 512)</string>
+<string name="gpu_log_ring_buffer_size_hint">64 ถึง 4096 รายการ</string>
+<string name="general">ทั่วไป</string>
+<string name="audio_output_engine">เอาต์พุตเสียง</string>
+<string name="audio_volume">ระดับเสียง</string>
+<string name="audio_volume_description">กำหนดระดับเสียงเอาต์พุตเสียง</string>
+<string name="buttons">ปุ่ม</string>
+<string name="button_a" translatable="false">A</string>
+<string name="button_b" translatable="false">B</string>
+<string name="button_x" translatable="false">X</string>
+<string name="button_y" translatable="false">Y</string>
+<string name="button_plus">ปุ่ม +</string>
+<string name="button_minus">ปุ่ม -</string>
+<string name="button_home">ปุ่ม Home</string>
+<string name="button_capture">ปุ่ม Capture</string>
+<string name="start_pause">Start/Pause</string>
+<string name="dpad">ปุ่มทิศทาง (D-Pad)</string>
+<string name="up">ขึ้น</string>
+<string name="down">ลง</string>
+<string name="left">ซ้าย</string>
+<string name="right">ขวา</string>
+<string name="left_stick">อนาล็อกซ้าย</string>
+<string name="control_stick">อนาล็อกควบคุม</string>
+<string name="right_stick">อนาล็อกขวา</string>
+<string name="c_stick">C-Stick</string>
+<string name="pressed">กดแล้ว</string>
+<string name="range">ช่วง</string>
+<string name="deadzone">จุดตาย (Deadzone)</string>
+<string name="modifier">ตัวปรับ</string>
+<string name="modifier_range">ช่วงตัวปรับ</string>
+<string name="triggers">ปุ่มไกปืน (Triggers)</string>
+<string name="button_l" translatable="false">L</string>
+<string name="button_r" translatable="false">R</string>
+<string name="button_zl" translatable="false">ZL</string>
+<string name="button_zr" translatable="false">ZR</string>
+<string name="button_sl_left">SL ซ้าย</string>
+<string name="button_sr_left">SR ซ้าย</string>
+<string name="button_sl_right">SL ขวา</string>
+<string name="button_sr_right">SR ขวา</string>
+<string name="button_z" translatable="false">Z</string>
+<string name="invalid">ไม่ถูกต้อง</string>
+<string name="not_set">ยังไม่ตั้งค่า</string>
+<string name="unknown">ไม่ทราบ</string>
+<string name="qualified_hat">%1$s%2$s%3$sHat %4$s</string>
+<string name="qualified_button_stick_axis">%1$s%2$s%3$sแกน %4$s</string>
+<string name="qualified_button">%1$s%2$s%3$sปุ่ม %4$s</string>
+<string name="qualified_axis">แกน %1$s%2$s</string>
+<string name="unused">ไม่ได้ใช้</string>
+<string name="input_mapping_filter">ตัวกรองการแมปอินพุต</string>
+<string name="input_mapping_filter_description">เลือกอุปกรณ์เพื่อกรองอินพุตที่จะแมป</string>
+<string name="auto_map">แมปคอนโทรลเลอร์อัตโนมัติ</string>
+<string name="auto_map_description">เลือกอุปกรณ์เพื่อลองแมปอัตโนมัติ หากใช้ Dual Joy-Con การเลือก Joy-Con ข้างหนึ่งจะกำหนดทั้งสองฝั่ง</string>
+<string name="attempted_auto_map">ลองแมปอัตโนมัติด้วย %1$s</string>
+<string name="controller_type">ประเภทคอนโทรลเลอร์</string>
+<string name="pro_controller">Pro Controller</string>
+<string name="handheld">โหมดพกพา</string>
+<string name="dual_joycons">Dual Joy-Con</string>
+<string name="left_joycon">Joy-Con ซ้าย</string>
+<string name="right_joycon">Joy-Con ขวา</string>
+<string name="gamecube_controller">GameCube Controller</string>
+<string name="invert_axis">กลับทิศแกน</string>
+<string name="invert_button">กลับสถานะปุ่ม</string>
+<string name="toggle_button">สลับปุ่ม</string>
+<string name="turbo_button">ปุ่ม Turbo</string>
+<string name="set_threshold">ตั้งค่าเกณฑ์</string>
+<string name="toggle_axis">สลับแกน</string>
+<string name="connected">เชื่อมต่อแล้ว</string>
+<string name="use_system_vibrator">ใช้ระบบสั่นของอุปกรณ์</string>
+<string name="input_overlay">โอเวอร์เลย์ปุ่มควบคุม</string>
+<string name="vibration">การสั่น</string>
+<string name="vibration_strength">ความแรงการสั่น</string>
+<string name="profile">โปรไฟล์</string>
+<string name="create_new_profile">สร้างโปรไฟล์ใหม่</string>
+<string name="enter_profile_name">ป้อนชื่อโปรไฟล์</string>
+<string name="profile_name_already_exists">มีชื่อโปรไฟล์นี้อยู่แล้ว</string>
+<string name="invalid_profile_name">ชื่อโปรไฟล์ไม่ถูกต้อง</string>
+<string name="use_global_input_configuration">ใช้การตั้งค่าอินพุตส่วนกลาง</string>
+<string name="player_num_profile">โปรไฟล์ผู้เล่น %d</string>
+<string name="delete_input_profile">ลบโปรไฟล์อินพุต</string>
+<string name="delete_input_profile_description">คุณแน่ใจหรือไม่ว่าต้องการลบโปรไฟล์นี้? ไม่สามารถกู้คืนได้</string>
+<string name="stick_map_description">ขยับอนาล็อกไปทางซ้ายแล้วขึ้น หรือกดปุ่ม</string>
+<string name="button_map_description">กดปุ่ม หรือขยับไกปืน/อนาล็อก</string>
+<string name="map_dpad_direction">แมปไปที่ D-Pad %1$s</string>
+<string name="map_control">แมปไปที่ %1$s</string>
+<string name="failed_to_load_profile">โหลดโปรไฟล์ไม่สำเร็จ</string>
+<string name="failed_to_save_profile">บันทึกโปรไฟล์ไม่สำเร็จ</string>
+<string name="reset_mapping">รีเซ็ตการแมป</string>
+<string name="reset_mapping_description">คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตการแมปทั้งหมดของคอนโทรลเลอร์นี้เป็นค่าเริ่มต้น? ไม่สามารถย้อนกลับได้</string>
+<string name="slider_default">ค่าเริ่มต้น</string>
+<string name="default_string">ค่าเริ่มต้น</string>
+<string name="loading">กำลังโหลด…</string>
+<string name="shutting_down">กำลังปิดระบบ…</string>
+<string name="reset_setting_confirmation">ต้องการรีเซ็ตการตั้งค่านี้กลับเป็นค่าเริ่มต้นหรือไม่?</string>
+<string name="reset_to_default">รีเซ็ตเป็นค่าเริ่มต้น</string>
+<string name="reset_to_default_description">รีเซ็ตการตั้งค่าขั้นสูงทั้งหมด</string>
+<string name="reset_all_settings">รีเซ็ตการตั้งค่าทั้งหมด?</string>
+<string name="reset_all_settings_description">การตั้งค่าขั้นสูงทั้งหมดจะถูกรีเซ็ตเป็นค่าเริ่มต้น ไม่สามารถย้อนกลับได้</string>
+<string name="settings_reset">รีเซ็ตการตั้งค่าแล้ว</string>
+<string name="close">ปิด</string>
+<string name="learn_more">เรียนรู้เพิ่มเติม</string>
+<string name="auto">อัตโนมัติ</string>
+<string name="submit">ส่ง</string>
+<string name="string_null">ไม่มีค่า (Null)</string>
+<string name="string_import">นำเข้า</string>
+<string name="export">ส่งออก</string>
+<string name="export_failed">ส่งออกไม่สำเร็จ</string>
+<string name="import_failed">นำเข้าไม่สำเร็จ</string>
+<string name="cancelling">กำลังยกเลิก</string>
+<string name="install">ติดตั้ง</string>
+<string name="fetch">ดึงข้อมูล</string>
+<string name="delete">ลบ</string>
+<string name="edit">แก้ไข</string>
+<string name="import_success">นำเข้าสำเร็จ</string>
+<string name="export_success">ส่งออกสำเร็จ</string>
+<string name="start">เริ่ม</string>
+<string name="global">ส่วนกลาง</string>
+<string name="custom">กำหนดเอง</string>
+<string name="import_complete">นำเข้าเสร็จสิ้น</string>
+<string name="use_global_setting">ใช้การตั้งค่าส่วนกลาง</string>
+<string name="operation_completed_successfully">ดำเนินการสำเร็จ</string>
+<string name="confirm">ยืนยัน</string>
+<string name="load">โหลด</string>
+<string name="save">บันทึก</string>
+<string name="select_gpu_driver_default">ค่าเริ่มต้น</string>
+<string name="select_gpu_driver_error">เลือกไดรเวอร์ไม่ถูกต้อง</string>
+<string name="driver_already_installed">ติดตั้งไดรเวอร์แล้ว</string>
+<string name="installed_label">%1$s (ติดตั้งแล้ว)</string>
+<string name="system_gpu_driver">ไดรเวอร์ GPU ของระบบ</string>
+<string name="installing_driver">กำลังติดตั้งไดรเวอร์…</string>
+<string name="show_releases">แสดงรุ่นที่เผยแพร่</string>
+<string name="failed_to_fetch">ดึงข้อมูลไม่สำเร็จ</string>
+<string name="error_during_fetch">เกิดข้อผิดพลาดระหว่างการดึงข้อมูล</string>
+<string name="show_downloads">แสดงการดาวน์โหลด</string>
+<string name="hide_downloads">ซ่อนการดาวน์โหลด</string>
+<string name="failed_cache_dir">ไม่สามารถใช้โฟลเดอร์แคชได้</string>
+<string name="empty_response_body">เนื้อหาการตอบกลับว่างเปล่า</string>
+<string name="successfully_installed">ติดตั้ง %1$s สำเร็จแล้ว</string>
+<string name="driver_failed_title">ติดตั้งไดรเวอร์ไม่สำเร็จ</string>
+<string name="failed_install_driver">ติดตั้งไดรเวอร์ %1$s ไม่สำเร็จ ระบบของคุณรองรับหรือไม่?</string>
+<string name="driver_empty">ไดรเวอร์ที่ดาวน์โหลดว่างเปล่า โปรดตรวจสอบอินเทอร์เน็ต</string>
+<string name="downloading">กำลังดาวน์โหลด…</string>
+<string name="installing">กำลังติดตั้ง…</string>
+<string name="latest">ล่าสุด</string>
+<string name="recommended_driver">ไดรเวอร์ที่แนะนำ:</string>
+<string name="gpu_model">รุ่น GPU</string>
+<string name="unsupported_gpu">GPU ไม่รองรับ</string>
+<string name="unsupported_gpu_warning">GPU ของคุณไม่รองรับการติดตั้งไดรเวอร์ ไม่แนะนำให้ตั้งค่าไดรเวอร์กำหนดเอง</string>
+<string name="preferences_settings">การตั้งค่า</string>
+<string name="preferences_system">ระบบ</string>
+<string name="preferences_system_description">โหมดต่อจอ, ภูมิภาค, ภาษา</string>
+<string name="preferences_graphics">กราฟิก</string>
+<string name="preferences_graphics_description">ระดับความแม่นยำ, ความละเอียด, แคชเชเดอร์</string>
+<string name="quick_settings">การตั้งค่าด่วน</string>
+<string name="cheats">สูตรโกง</string>
+<string name="enable_all_cheats">เปิดใช้สูตรโกงทั้งหมด</string>
+<string name="disable_all_cheats">ปิดใช้สูตรโกงทั้งหมด</string>
+<string name="unnamed_cheat">สูตรโกงไม่มีชื่อ</string>
+<string name="cheat_submenu_expanded">ขยายแล้ว</string>
+<string name="cheat_submenu_collapsed">ย่อแล้ว</string>
+<string name="enable_cheats_by_default">เปิดใช้สูตรโกงเป็นค่าเริ่มต้น</string>
+<string name="enable_cheats_by_default_description">เปิดใช้สูตรโกงทั่วไปเมื่อเกมเริ่มทำงาน</string>
+<string name="enable_quick_settings">เปิดใช้การตั้งค่าด่วน</string>
+<string name="enable_quick_settings_description">อนุญาตให้เข้าถึงเมนูการตั้งค่าด่วนด้วยการปัดหน้าจอและปุ่มเมนู</string>
+<string name="preferences_audio">เสียง</string>
+<string name="preferences_audio_description">เอาต์พุตเสียง, ระดับเสียง</string>
+<string name="preferences_controls">การควบคุม</string>
+<string name="preferences_controls_description">กำหนดการป้อนข้อมูลคอนโทรลเลอร์</string>
+<string name="preferences_player">ผู้เล่น %d</string>
+<string name="preferences_debug">การดีบัก</string>
+<string name="preferences_debug_description">การดีบัก CPU/GPU, API กราฟิก, fastmem</string>
+<string name="preferences_custom_paths">เส้นทางกำหนดเอง</string>
+<string name="preferences_custom_paths_description">โฟลเดอร์ข้อมูลเซฟ</string>
+<string name="custom_save_directory">โฟลเดอร์ข้อมูลเซฟ</string>
+<string name="custom_save_directory_description">กำหนดเส้นทางที่กำหนดเองสำหรับเก็บข้อมูลเซฟ</string>
+<string name="reset_to_nand">รีเซ็ตเป็นค่าเริ่มต้น</string>
+<string name="migrate_save_data">ย้ายข้อมูลเซฟ</string>
+<string name="migrate_save_data_question">ต้องการย้ายข้อมูลเซฟที่มีอยู่ไปยังตำแหน่งใหม่หรือไม่</string>
+<string name="save_migration_complete">ย้ายข้อมูลเซฟสำเร็จ</string>
+<string name="save_migration_failed">ย้ายข้อมูลเซฟไม่สำเร็จ</string>
+<string name="save_directory_set">ตั้งค่าโฟลเดอร์เซฟแล้ว</string>
+<string name="destination_has_saves">ปลายทางมีข้อมูลอยู่แล้ว ต้องการเขียนทับหรือไม่</string>
+<string name="all_files_permission_required">ต้องได้รับสิทธิ์เข้าถึงไฟล์ทั้งหมดสำหรับเส้นทางกำหนดเอง</string>
+<string name="grant_permission">อนุญาตสิทธิ์</string>
+<string name="custom_nand_directory">โฟลเดอร์ NAND</string>
+<string name="custom_nand_directory_description">กำหนดเส้นทางที่กำหนดเองสำหรับเก็บข้อมูล NAND</string>
+<string name="custom_sdmc_directory">โฟลเดอร์การ์ด SD</string>
+<string name="custom_sdmc_directory_description">กำหนดเส้นทางที่กำหนดเองสำหรับเก็บข้อมูลการ์ด SD เสมือน</string>
+<string name="path_set">ตั้งค่าเส้นทางสำเร็จ</string>
+<string name="skip_migration">ข้าม</string>
+<string name="info">ข้อมูล</string>
+<string name="info_description">รหัสโปรแกรม ผู้พัฒนา เวอร์ชัน</string>
+<string name="per_game_settings">การตั้งค่าเฉพาะเกม</string>
+<string name="per_game_settings_description">แก้ไขการตั้งค่าเฉพาะสำหรับเกมนี้</string>
+<string name="launch_options">การตั้งค่าการเริ่มเกม</string>
+<string name="path">เส้นทาง</string>
+<string name="program_id">รหัสโปรแกรม</string>
+<string name="developer">ผู้พัฒนา</string>
+<string name="version">เวอร์ชัน</string>
+<string name="copy_details">คัดลอกรายละเอียด</string>
+<string name="add_ons">ส่วนเสริม</string>
+<string name="add_ons_description">เปิด/ปิดมอด อัปเดต และ DLC</string>
+<string name="playtime">เวลาเล่น:</string>
+<string name="reset_playtime">ล้างเวลาเล่น</string>
+<string name="reset_playtime_description">รีเซ็ตเวลาเล่นของเกมปัจจุบันกลับเป็น 0 วินาที</string>
+<string name="reset_playtime_warning_description">การดำเนินการนี้จะล้างข้อมูลเวลาเล่นของเกมปัจจุบัน ต้องการดำเนินการต่อหรือไม่</string>
+<string name="playtime_reset_successfully">รีเซ็ตเวลาเล่นแล้ว</string>
+<string name="edit_playtime">แก้ไขเวลาเล่น</string>
+<string name="hours">ชั่วโมง</string>
+<string name="minutes">นาที</string>
+<string name="hours_abbr">ชม.</string>
+<string name="minutes_abbr">นาที</string>
+<string name="seconds_abbr">วินาที</string>
+<string name="hours_must_be_between_0_and_9999">ชั่วโมงต้องอยู่ระหว่าง 0 ถึง 9999</string>
+<string name="minutes_must_be_between_0_and_59">นาทีต้องอยู่ระหว่าง 0 ถึง 59</string>
+<string name="seconds_must_be_between_0_and_59">วินาทีต้องอยู่ระหว่าง 0 ถึง 59</string>
+<string name="playtime_updated_successfully">อัปเดตเวลาเล่นสำเร็จ</string>
+<string name="clear_shader_cache">ล้างแคชเชเดอร์</string>
+<string name="clear_shader_cache_description">ลบเชเดอร์ทั้งหมดที่สร้างขึ้นระหว่างเล่นเกมนี้</string>
+<string name="clear_shader_cache_warning_description">คุณจะพบอาการกระตุกมากขึ้นขณะแคชเชเดอร์สร้างใหม่</string>
+<string name="cleared_shaders_successfully">ล้างเชเดอร์สำเร็จ</string>
+<string name="driver_shader_wipe_dialog_title">ล้างเชเดอร์แล้ว</string>
+<string name="driver_shader_wipe_dialog_message">Kuro ล้างแคชเชเดอร์ทั้งหมดโดยอัตโนมัติเพื่อรักษาการตรวจสอบไปป์ไลน์ Vulkan การดำเนินการนี้จำเป็นเมื่อสลับไดรเวอร์ GPU เพื่อป้องกันการแครชและภาพเสียหาย คุณอาจพบอาการกระตุกบางส่วนขณะเชเดอร์สร้างใหม่</string>
+<string name="addons_game">ส่วนเสริม: %1$s</string>
+<string name="save_data">ข้อมูลเซฟ</string>
+<string name="save_data_description">จัดการข้อมูลเซฟเฉพาะสำหรับเกมนี้</string>
+<string name="delete_save_data">ลบข้อมูลเซฟ</string>
+<string name="delete_save_data_description">ลบข้อมูลเซฟทั้งหมดเฉพาะสำหรับเกมนี้</string>
+<string name="delete_save_data_warning_description">การดำเนินการนี้จะลบข้อมูลเซฟทั้งหมดของเกมนี้อย่างถาวรและไม่สามารถกู้คืนได้ ต้องการดำเนินการต่อหรือไม่</string>
+<string name="save_data_deleted_successfully">ลบข้อมูลเซฟสำเร็จ</string>
+<string name="select_content_type">ประเภทเนื้อหา</string>
+<string name="updates_and_dlc">อัปเดตและ DLC</string>
+<string name="mods_and_cheats">มอดและสูตรโกง</string>
+<string name="addon_notice">ประกาศสำคัญเกี่ยวกับส่วนเสริม</string>
+<string name="addon_notice_description">ในการติดตั้งมอดและสูตรโกง คุณต้องเลือกโฟลเดอร์ที่มีโฟลเดอร์ cheats/, romfs/ หรือ exefs/ เราตรวจสอบไม่ได้ว่าจะเข้ากันได้กับเกมของคุณหรือไม่ ดังนั้นโปรดระวัง!</string>
+<string name="invalid_directory">โฟลเดอร์ไม่ถูกต้อง</string>
+<string name="invalid_directory_description">โปรดตรวจสอบว่าโฟลเดอร์ที่คุณเลือกมีโฟลเดอร์ cheats/, romfs/ หรือ exefs/ แล้วลองอีกครั้ง</string>
+<string name="addon_installed_successfully">ติดตั้งส่วนเสริมสำเร็จ</string>
+<string name="verifying_content">กำลังตรวจสอบเนื้อหา…</string>
+<string name="content_install_notice">ประกาศการติดตั้งเนื้อหา</string>
+<string name="content_install_notice_description">เนื้อหาที่คุณเลือกไม่ตรงกับเกมนี้\nติดตั้งต่อไปหรือไม่?</string>
+<string name="confirm_uninstall">ยืนยันการถอนการติดตั้ง</string>
+<string name="confirm_uninstall_description">ต้องการถอนการติดตั้งส่วนเสริมนี้หรือไม่</string>
+<string name="verify_integrity">ตรวจสอบความสมบูรณ์</string>
+<string name="verifying">กำลังตรวจสอบ...</string>
+<string name="verify_success">ตรวจสอบความสมบูรณ์สำเร็จ!</string>
+<string name="verify_failure">ตรวจสอบความสมบูรณ์ไม่สำเร็จ!</string>
+<string name="verify_failure_description">เนื้อหาไฟล์อาจเสียหาย</string>
+<string name="verify_no_result">ไม่สามารถตรวจสอบความสมบูรณ์ได้</string>
+<string name="verify_no_result_description">ไม่ได้ตรวจสอบความถูกต้องของเนื้อหาไฟล์</string>
+<string name="verification_failed_for">การตรวจสอบไม่สำเร็จสำหรับไฟล์ต่อไปนี้:\n%1$s</string>
+<string name="share_game_settings">แชร์การตั้งค่า</string>
+<string name="import_config">นำเข้าการตั้งค่า</string>
+<string name="export_config">ส่งออกการตั้งค่า</string>
+<string name="share_config_failed">แชร์ไฟล์การตั้งค่าไม่สำเร็จ</string>
+<string name="loader_error_encrypted">ROM ของคุณถูกเข้ารหัส</string>
+<string name="loader_error_encrypted_roms_description"><![CDATA[โปรดปฏิบัติตามคู่มือเพื่อดัมป์<a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">คาร์ทริดจ์เกม</a>หรือ<a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">ชื่อเกมที่ติดตั้ง</a>ของคุณ]]></string>
+<string name="loader_error_encrypted_keys_description"><![CDATA[โปรดตรวจสอบว่าไฟล์ <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> ของคุณถูกติดตั้งแล้วเพื่อให้สามารถถอดรหัสเกมได้]]></string>
+<string name="loader_error_video_core">เกิดข้อผิดพลาดในการเริ่มต้นแกนวิดีโอ</string>
+<string name="loader_error_video_core_description">โดยทั่วไปเกิดจากไดรเวอร์ GPU ที่ไม่เข้ากัน การติดตั้งไดรเวอร์ GPU แบบกำหนดเองอาจแก้ปัญหานี้ได้</string>
+<string name="loader_error_switch2">ยังไม่รองรับเกม Nintendo Switch 2</string>
+<string name="loader_error_switch2_description">Kuro สามารถอ่านแพ็กเกจ Switch 2 นี้ได้ แต่บิลด์ Kuro นี้ยังไม่สามารถรันเกม Switch 2 ได้ โปรดใช้เกม Nintendo Switch แทน</string>
+<string name="loader_error_file_not_found">ไม่มีไฟล์ ROM</string>
+<string name="loader_requires_firmware">เกมต้องใช้เฟิร์มแวร์</string>
+<string name="loader_requires_firmware_description"><![CDATA[เกมนี้อาจต้องใช้เฟิร์มแวร์เพื่อทำงานอย่างถูกต้อง และคุณยังไม่ได้ติดตั้งเฟิร์มแวร์ใดๆ โปรดติดตั้งเฟิร์มแวร์ก่อนเริ่มเกม หรือกด \"ตกลง\" เพื่อเริ่มเกมต่อไป]]></string>
+<string name="searching_for_game">กำลังค้นหาเกม...</string>
+<string name="game_not_found_for_title_id">ไม่พบเกมสำหรับ Title ID: %1$s</string>
+<string name="custom_settings_failed_title">การตั้งค่ากำหนดเองล้มเหลว</string>
+<string name="custom_settings_failed_message">ใช้การตั้งค่ากำหนดเองสำหรับ %1$s ไม่สำเร็จ: %2$s</string>
+<string name="launch_with_default_settings">เริ่มด้วยการตั้งค่าเริ่มต้น</string>
+<string name="launch_cancelled">ยกเลิกการเริ่มเกม</string>
+<string name="custom_settings_failure_reasons">ไม่สามารถใช้การตั้งค่าที่ร้องขอได้ อาจเกิดจากไดรเวอร์ GPU หายไปหรือปัญหาการตั้งค่า</string>
+<string name="custom_settings_applied">ใช้การตั้งค่ากำหนดเองแล้ว</string>
+<string name="launching_game">กำลังเริ่ม %1$s...</string>
+<string name="failed_to_initialize_game">เริ่มต้นเกมไม่สำเร็จ</string>
+<string name="custom_intent_launch_message_with_settings">ต้องการเริ่ม %1$s ด้วยการตั้งค่ากำหนดเองหรือไม่?</string>
+<string name="custom_intent_launch_message">ต้องการเริ่ม %1$s หรือไม่?</string>
+<string name="custom_intent_launch_title">เริ่มเกม</string>
+<string name="launch">เริ่ม</string>
+<string name="config_write_failed">เขียนไฟล์การตั้งค่าไม่สำเร็จ</string>
+<string name="config_apply_failed">ใช้การตั้งค่าไม่สำเร็จ</string>
+<string name="config_already_exists_title">มีการตั้งค่าอยู่แล้ว</string>
+<string name="config_already_exists_message">มีการตั้งค่ากำหนดเองสำหรับ %1$s อยู่แล้ว\n\nต้องการเขียนทับการตั้งค่าที่มีอยู่หรือไม่?\n\nการดำเนินการนี้ไม่สามารถย้อนกลับได้</string>
+<string name="config_exists_prompt">กำลังตรวจสอบการตั้งค่าที่มีอยู่...</string>
+<string name="overwrite_cancelled">ยกเลิกการเขียนทับ</string>
+<string name="overwrite">เขียนทับ</string>
+<string name="driver_not_found">ไม่ได้ติดตั้งไดรเวอร์ที่จำเป็น: %s</string>
+<string name="invalid_driver_file">ไฟล์ไดรเวอร์ไม่ถูกต้อง: %s</string>
+<string name="network_unavailable">ไม่มีการเชื่อมต่อเครือข่าย โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+<string name="driver_missing_title">ต้องใช้ไดรเวอร์ GPU</string>
+<string name="driver_missing_message">การตั้งค่าเกมต้องใช้ไดรเวอร์ GPU \"%s\" ซึ่งไม่ได้ติดตั้งในอุปกรณ์ของคุณ\n\nต้องการดาวน์โหลดและติดตั้งตอนนี้หรือไม่?</string>
+<string name="driver_download_cancelled">ยกเลิกการดาวน์โหลดไดรเวอร์ ไม่สามารถเริ่มเกมได้หากไม่มีไดรเวอร์ที่จำเป็น</string>
+<string name="download">ดาวน์โหลด</string>
+<string name="emulation_exit">ออกจากระบบจำลอง</string>
+<string name="emulation_done">เสร็จสิ้น</string>
+<string name="emulation_toggle_controls">เปิด/ปิดการควบคุม</string>
+<string name="emulation_rel_stick_center">จุดศูนย์กลางอนาล็อกแบบสัมพัทธ์</string>
+<string name="emulation_dpad_slide">เลื่อน D-pad</string>
+<string name="emulation_haptics">การสั่นสะเทือนแบบสัมผัส</string>
+<string name="emulation_show_overlay">แสดงคอนโทรลเลอร์</string>
+<string name="emulation_hide_overlay">ซ่อนคอนโทรลเลอร์</string>
+<string name="emulation_toggle_all">เปิด/ปิดทั้งหมด</string>
+<string name="emulation_control_adjust">ปรับโอเวอร์เลย์</string>
+<string name="emulation_control_scale">ขนาด</string>
+<string name="emulation_control_opacity">ความทึบ</string>
+<string name="emulation_touch_overlay_reset">รีเซ็ตโอเวอร์เลย์</string>
+<string name="emulation_touch_overlay_edit">แก้ไขโอเวอร์เลย์</string>
+<string name="emulation_snap_to_grid">จับแนวตาราง</string>
+<string name="emulation_pause">หยุดการจำลอง</string>
+<string name="emulation_unpause">เล่นการจำลองต่อ</string>
+<string name="emulation_input_overlay">ตัวเลือกโอเวอร์เลย์</string>
+<string name="load_amiibo">โหลด Amiibo</string>
+<string name="touchscreen">หน้าจอสัมผัส</string>
+<string name="lock_drawer">ล็อกแถบเมนู</string>
+<string name="unlock_drawer">ปลดล็อกแถบเมนู</string>
+<string name="reset">รีเซ็ต</string>
+<string name="amiibo_title">Amiibo</string>
+<string name="amiibo_removed_message">นำ Amiibo ปัจจุบันออกแล้ว</string>
+<string name="amiibo_wrong_state">เกมปัจจุบันไม่ได้กำลังค้นหา Amiibo</string>
+<string name="amiibo_not_valid">ไฟล์ที่เลือกไม่ใช่ Amiibo ที่ถูกต้อง</string>
+<string name="amiibo_in_use">ไฟล์ที่เลือกกำลังถูกใช้งานอยู่แล้ว</string>
+<string name="amiibo_unknown_error">เกิดข้อผิดพลาดที่ไม่รู้จัก</string>
+<string name="amiibo_load_success">โหลด Amiibo แล้ว</string>
+<string name="software_keyboard">คีย์บอร์ดซอฟต์แวร์</string>
+<string name="abort_button">ยกเลิก</string>
+<string name="continue_button">ดำเนินการต่อ</string>
+<string name="system_archive_not_found">ไม่พบไฟล์เก็บถาวรของระบบ</string>
+<string name="system_archive_not_found_message">ไม่พบ %s โปรดดัมป์ไฟล์เก็บถาวรของระบบ\nการเล่นจำลองต่ออาจทำให้เกมแครชได้</string>
+<string name="system_archive_general">ไฟล์เก็บถาวรของระบบ</string>
+<string name="save_load_error">ข้อผิดพลาดการบันทึก/โหลด</string>
+<string name="fatal_error">ข้อผิดพลาดร้ายแรง</string>
+<string name="fatal_error_message">เกิดข้อผิดพลาดร้ายแรง ตรวจสอบบันทึกสำหรับรายละเอียด\nการเล่นจำลองต่ออาจทำให้เกมแครชได้</string>
+<string name="device_memory_inadequate">RAM ของอุปกรณ์: %1$s\nแนะนำ: %2$s</string>
+<string name="memory_formatted">%1$s %2$s</string>
+<string name="no_game_present">ไม่มีเกมที่บู้ตได้!</string>
+<string name="region_japan">ญี่ปุ่น</string>
+<string name="region_usa">สหรัฐอเมริกา</string>
+<string name="region_europe">ยุโรป</string>
+<string name="region_australia">ออสเตรเลีย</string>
+<string name="region_china">จีน</string>
+<string name="region_korea">เกาหลี</string>
+<string name="region_taiwan">ไต้หวัน</string>
+<string name="memory_4gb">4GB (แนะนำ)</string>
+<string name="memory_6gb">6GB (ไม่ปลอดภัย)</string>
+<string name="memory_8gb">8GB (ไม่ปลอดภัย)</string>
+<string name="clock_normal">ปกติ</string>
+<string name="clock_boost">บูสต์</string>
+<string name="clock_fast">โอเวอร์คล็อก</string>
+<string name="fast_gpu_normal">ปกติ</string>
+<string name="fast_gpu_medium">บูสต์</string>
+<string name="fast_gpu_high">โอเวอร์คล็อก</string>
+<string name="gpu_texturesizeswizzle_verysmall">เล็กมาก (16 MB)</string>
+<string name="gpu_texturesizeswizzle_small">เล็ก (32 MB)</string>
+<string name="gpu_texturesizeswizzle_normal">ปกติ (128 MB)</string>
+<string name="gpu_texturesizeswizzle_large">ใหญ่ (256 MB)</string>
+<string name="gpu_texturesizeswizzle_verylarge">ใหญ่มาก (512 MB)</string>
+<string name="gpu_swizzle_verylow">ต่ำมาก (4 MB)</string>
+<string name="gpu_swizzle_low">ต่ำ (8 MB)</string>
+<string name="gpu_swizzle_normal">ปกติ (16 MB)</string>
+<string name="gpu_swizzle_medium">ปานกลาง (32 MB)</string>
+<string name="gpu_swizzle_high">สูง (64 MB)</string>
+<string name="gpu_swizzlechunk_verylow">ต่ำมาก (32)</string>
+<string name="gpu_swizzlechunk_low">ต่ำ (64)</string>
+<string name="gpu_swizzlechunk_normal">ปกติ (128)</string>
+<string name="gpu_swizzlechunk_medium">ปานกลาง (256)</string>
+<string name="gpu_swizzlechunk_high">สูง (512)</string>
+<string name="temperature_celsius">เซลเซียส</string>
+<string name="temperature_fahrenheit">ฟาเรนไฮต์</string>
+<string name="language_japanese" translatable="false">日本語</string>
+<string name="language_english" translatable="false">English</string>
+<string name="language_french" translatable="false">Français</string>
+<string name="language_german" translatable="false">Deutsch</string>
+<string name="language_italian" translatable="false">Italiano</string>
+<string name="language_spanish" translatable="false">Español</string>
+<string name="language_chinese" translatable="false">简体中文</string>
+<string name="language_korean" translatable="false">한국어</string>
+<string name="language_dutch" translatable="false">Nederlands</string>
+<string name="language_portuguese" translatable="false">Português</string>
+<string name="language_russian" translatable="false">Русский</string>
+<string name="language_taiwanese" translatable="false">台湾</string>
+<string name="language_british_english" translatable="false">British English</string>
+<string name="language_canadian_french" translatable="false">Français canadien</string>
+<string name="language_latin_american_spanish" translatable="false">Español latinoamericano</string>
+<string name="language_simplified_chinese" translatable="false">简体中文</string>
+<string name="language_traditional_chinese" translatable="false">正體中文</string>
+<string name="language_brazilian_portuguese" translatable="false">Português do Brasil</string>
+<string name="language_polish" translatable="false">Polska</string>
+<string name="language_thai" translatable="false">แบบไทย</string>
+<string name="memory_byte_shorthand">B</string>
+<string name="memory_kilobyte">KB</string>
+<string name="memory_megabyte">MB</string>
+<string name="memory_gigabyte">GB</string>
+<string name="memory_terabyte">TB</string>
+<string name="memory_petabyte">PB</string>
+<string name="memory_exabyte">EB</string>
+<string name="renderer_vulkan" translatable="false">Vulkan</string>
+<string name="renderer_none">ไม่มี</string>
+<string name="renderer_accuracy_low">เร็ว</string>
+<string name="renderer_accuracy_high">แม่นยำ</string>
+<string name="dma_accuracy_default">ค่าเริ่มต้น</string>
+<string name="dma_accuracy_unsafe">ไม่ปลอดภัย</string>
+<string name="dma_accuracy_safe">ปลอดภัย</string>
+<string name="gpu_fence_behavior_default">ค่าเริ่มต้น</string>
+<string name="gpu_fence_behavior_immediate">ทันที</string>
+<string name="gpu_fence_behavior_balanced">สมดุล</string>
+<string name="gpu_fence_behavior_accurate">แม่นยำ</string>
+<string name="accelerate_astc_cpu" translatable="false">CPU</string>
+<string name="accelerate_astc_gpu" translatable="false">GPU</string>
+<string name="accelerate_astc_async" translatable="false">CPU Async</string>
+<string name="vram_usage_conservative">ประหยัด</string>
+<string name="vram_usage_aggressive">ใช้เต็มที่</string>
+<string name="resolution_quarter" translatable="false">0.25X (180p/270p)</string>
+<string name="resolution_half" translatable="false">0.5X (360p/540p)</string>
+<string name="resolution_three_quarter" translatable="false">0.75X (540p/810p)</string>
+<string name="resolution_one" translatable="false">1X (720p/1080p)</string>
+<string name="resolution_five_quarter" translatable="false">1.25X (900p/1350p)</string>
+<string name="resolution_three_half" translatable="false">1.5X (1080p/1620p)</string>
+<string name="resolution_two" translatable="false">2X (1440p/2160p) (Slow)</string>
+<string name="resolution_three" translatable="false">3X (2160p/3240p) (Slow)</string>
+<string name="resolution_four" translatable="false">4X (2880p/4320p) (Slow)</string>
+<string name="renderer_vsync_immediate">ทันที (ปิด)</string>
+<string name="renderer_vsync_mailbox">Mailbox</string>
+<string name="renderer_vsync_fifo">FIFO (เปิด)</string>
+<string name="renderer_vsync_fifo_relaxed">FIFO แบบผ่อนคลาย</string>
+<string name="scaling_filter_nearest_neighbor" translatable="false">Nearest Neighbor</string>
+<string name="scaling_filter_bilinear" translatable="false">Bilinear</string>
+<string name="scaling_filter_bicubic" translatable="false">Bicubic</string>
+<string name="scaling_filter_spline1" translatable="false">Spline-1</string>
+<string name="scaling_filter_gaussian" translatable="false">Gaussian</string>
+<string name="scaling_filter_lanczos" translatable="false">Lanczos</string>
+<string name="scaling_filter_scale_force" translatable="false">ScaleForce</string>
+<string name="scaling_filter_fsr" translatable="false">AMD FidelityFX Super Resolution</string>
+<string name="scaling_filter_area" translatable="false">Area</string>
+<string name="scaling_filter_zero_tangent" translatable="false">Zero-Tangent</string>
+<string name="scaling_filter_bspline" translatable="false">B-Spline</string>
+<string name="scaling_filter_mitchell" translatable="false">Mitchell</string>
+<string name="scaling_filter_mmpx" translatable="false">MMPX</string>
+<string name="scaling_filter_sgsr" translatable="false">Snapdragon GSR</string>
+<string name="scaling_filter_sgsr_edge" translatable="false">Snapdragon GSR EdgeDir</string>
+<string name="anti_aliasing_none">ไม่มี</string>
+<string name="anti_aliasing_fxaa" translatable="false">FXAA</string>
+<string name="anti_aliasing_smaa" translatable="false">SMAA</string>
+<string name="screen_layout_auto">อัตโนมัติ</string>
+<string name="screen_layout_sensor_landscape">แนวนอนตามเซ็นเซอร์</string>
+<string name="screen_layout_landscape">แนวนอน</string>
+<string name="screen_layout_reverse_landscape">แนวนอนกลับด้าน</string>
+<string name="screen_layout_sensor_portrait">แนวตั้งตามเซ็นเซอร์</string>
+<string name="screen_layout_portrait">แนวตั้ง</string>
+<string name="screen_layout_reverse_portrait">แนวตั้งกลับด้าน</string>
+<string name="ratio_default" translatable="false">16:9</string>
+<string name="ratio_force_four_three" translatable="false">4:3</string>
+<string name="ratio_force_twenty_one_nine" translatable="false">21:9</string>
+<string name="ratio_force_sixteen_ten" translatable="false">16:10</string>
+<string name="ratio_stretch">ยืดเต็มหน้าต่าง</string>
+<string name="ratio_fit_screen">พอดีหน้าจอ</string>
+<string name="cpu_backend_dynarmic" translatable="false">Dynarmic (JIT)</string>
+<string name="cpu_backend_nce" translatable="false">NCE</string>
+<string name="cpu_accuracy_accurate">แม่นยำ</string>
+<string name="cpu_accuracy_unsafe">ไม่ปลอดภัย</string>
+<string name="cpu_accuracy_paranoid">เข้มงวดมาก</string>
+<string name="cpu_accuracy_debugging">ดีบัก</string>
+<string name="freedreno_settings_title">การตั้งค่า Freedreno</string>
+<string name="gpu_driver_settings">การตั้งค่าไดรเวอร์ GPU</string>
+<string name="freedreno_presets">พรีเซ็ตด่วน</string>
+<string name="freedreno_current_settings">การตั้งค่าปัจจุบัน</string>
+<string name="freedreno_debug">การตั้งค่าขั้นสูง</string>
+<string name="freedreno_var_name">ชื่อตัวแปร (เช่น TU_DEBUG)</string>
+<string name="freedreno_var_value">ค่าตัวแปร</string>
+<string name="freedreno_add_variable">เพิ่มตัวแปร</string>
+<string name="freedreno_clear_all">ล้างทั้งหมด</string>
+<string name="freedreno_saved">บันทึกการกำหนดค่า Freedreno แล้ว</string>
+<string name="freedreno_cleared_all">ล้างตัวแปร Freedreno ทั้งหมดแล้ว</string>
+<string name="freedreno_variable_added">เพิ่มตัวแปร %1$s แล้ว</string>
+<string name="freedreno_preset_applied">ใช้พรีเซ็ต \'%1$s\' แล้ว</string>
+<string name="freedreno_error_empty_name">ชื่อตัวแปรต้องไม่ว่าง</string>
+<string name="freedreno_error_setting_variable">ตั้งค่าตัวแปรไม่สำเร็จ</string>
+<string name="freedreno_info_title">เกี่ยวกับการกำหนดค่า Freedreno</string>
+<string name="freedreno_info_description">กำหนดค่าตัวเลือกไดรเวอร์ GPU Freedreno/Turnip สำหรับการดีบัก การโพรไฟล์ และการเพิ่มประสิทธิภาพ การเปลี่ยนแปลงจะถูกบันทึกอัตโนมัติ ดูเอกสารโดยละเอียดได้ที่ https://docs.mesa3d.org/drivers/freedreno.html</string>
+<string name="freedreno_per_game_title">การตั้งค่า Freedreno</string>
+<string name="freedreno_per_game_description">กำหนดค่าการตั้งค่าไดรเวอร์ GPU สำหรับเกมนี้</string>
+<string name="freedreno_per_game_saved">บันทึกการกำหนดค่า Freedreno แล้ว</string>
+<string name="gamepad_d_pad">ปุ่มกากบาท</string>
+<string name="gamepad_left_stick">อนาล็อกซ้าย</string>
+<string name="gamepad_right_stick">อนาล็อกขวา</string>
+<string name="gamepad_home">โฮม</string>
+<string name="gamepad_screenshot">ภาพหน้าจอ</string>
+<string name="building_shaders">กำลังสร้างเชเดอร์</string>
+<string name="change_app_theme">เปลี่ยนธีมแอป</string>
+<string name="theme_default">ค่าเริ่มต้น</string>
+<string name="theme_material_you">Material You</string>
+<string name="app_settings">การตั้งค่าแอป</string>
+<string name="kuro_extra_app_settings">การตั้งค่าเพิ่มเติม</string>
+<string name="kuro_extra_app_settings_description">ตรวจสอบการอัปเดต การตั้งค่าด่วน ปุ่มยืนยัน/ย้อนกลับ และสีธีม</string>
+<string name="settings_section_extras">เพิ่มเติม</string>
+<string name="theme_and_color">ธีมและสี</string>
+<string name="fullscreen_mode">โหมดเต็มหน้าจอ</string>
+<string name="fullscreen_mode_description">ซ่อนแถบระบบ Android ในทุกหน้าจอของแอป ปัดจากขอบหน้าจอเพื่อแสดงแถบชั่วคราว</string>
+<string name="change_theme_mode">เปลี่ยนโหมดธีม</string>
+<string name="theme_mode_follow_system">ตามระบบ</string>
+<string name="theme_mode_light">สว่าง</string>
+<string name="theme_mode_dark">มืด</string>
+<string name="sdl3" translatable="false">SDL3</string>
+<string name="cubeb" translatable="false">cubeb</string>
+<string name="multiplier_x2" translatable="false">x2</string>
+<string name="multiplier_x4" translatable="false">x4</string>
+<string name="multiplier_x8" translatable="false">x8</string>
+<string name="multiplier_x16" translatable="false">x16</string>
+<string name="use_black_backgrounds">พื้นหลังสีดำ</string>
+<string name="use_black_backgrounds_description">ใช้พื้นหลังสีดำเมื่อเปิดธีมมืด</string>
+<string name="enable_folder_button">โฟลเดอร์</string>
+<string name="enable_folder_button_description">แสดงปุ่มเพิ่มโฟลเดอร์เกม</string>
+<string name="app_language">ภาษาแอป</string>
+<string name="app_language_description">เปลี่ยนภาษาของอินเทอร์เฟซแอป</string>
+<string name="app_language_system">ตามระบบ</string>
+<string name="app_language_english" translatable="false">English</string>
+<string name="app_language_spanish" translatable="false">Español</string>
+<string name="app_language_french" translatable="false">Français</string>
+<string name="app_language_german" translatable="false">Deutsch</string>
+<string name="app_language_italian" translatable="false">Italiano</string>
+<string name="app_language_portuguese" translatable="false">Português</string>
+<string name="app_language_brazilian_portuguese" translatable="false">Português do Brasil</string>
+<string name="app_language_russian" translatable="false">Русский</string>
+<string name="app_language_japanese" translatable="false">日本語</string>
+<string name="app_language_korean" translatable="false">한국어</string>
+<string name="app_language_simplified_chinese" translatable="false">简体中文</string>
+<string name="app_language_traditional_chinese" translatable="false">繁體中文</string>
+<string name="app_language_polish" translatable="false">Polski</string>
+<string name="app_language_czech" translatable="false">Čeština</string>
+<string name="app_language_norwegian" translatable="false">Norsk bokmål</string>
+<string name="app_language_hungarian" translatable="false">Magyar</string>
+<string name="app_language_ukrainian" translatable="false">Українська</string>
+<string name="app_language_vietnamese" translatable="false">Tiếng Việt</string>
+<string name="app_language_indonesian" translatable="false">Bahasa Indonesia</string>
+<string name="app_language_arabic" translatable="false">العربية</string>
+<string name="app_language_central_kurdish" translatable="false">کوردیی ناوەندی</string>
+<string name="app_language_persian" translatable="false">فارسی</string>
+<string name="app_language_hebrew" translatable="false">עברית</string>
+<string name="app_language_serbian" translatable="false">Српски</string>
+<string name="app_language_thai" translatable="false">แบบไทย</string>
+<string name="static_theme_color">สีธีม</string>
+<string name="eden_theme">Kuro</string>
+<string name="violet">ม่วง</string>
+<string name="blue">น้ำเงิน</string>
+<string name="cyan">ฟ้าอมเขียว</string>
+<string name="red">แดง</string>
+<string name="green">เขียว</string>
+<string name="yellow">เหลือง</string>
+<string name="orange">ส้ม</string>
+<string name="pink">ชมพู</string>
+<string name="gray">เทา</string>
+<string name="pause">หยุดชั่วคราว</string>
+<string name="play">เล่น</string>
+<string name="mute">ปิดเสียง</string>
+<string name="unmute">เปิดเสียง</string>
+<string name="top">บน</string>
+<string name="center">กลาง</string>
+<string name="bottom">ล่าง</string>
+<string name="applets_menu">แอปเพล็ต</string>
+<string name="applets_menu_description">เปลี่ยนส่วนหน้าและการตั้งค่าของแอปเพล็ต</string>
+<string name="applet_hle">ส่วนหน้าแบบกำหนดเอง</string>
+<string name="applet_lle">แอปเพล็ตจริง</string>
+<string name="swkbd_applet">คีย์บอร์ดซอฟต์แวร์</string>
+<string name="airplane_mode">โหมดเครื่องบิน</string>
+<string name="airplane_mode_description">ส่งโหมดเครื่องบินไปยังระบบปฏิบัติการ Switch</string>
+<string name="enable_overlay">เปิดใช้แอปเพล็ต Overlay</string>
+<string name="enable_overlay_description">เปิดใช้แอปเพล็ต Overlay ที่มีมาใน Horizon กดปุ่มโฮมค้างไว้ 1 วินาทีเพื่อแสดง</string>
+<string name="profile_manager">จัดการโปรไฟล์</string>
+<string name="profile_manager_description">จัดการโปรไฟล์ผู้ใช้</string>
+<string name="profile_add_user">เพิ่มผู้ใช้</string>
+<string name="profile_new_user">ผู้ใช้ใหม่</string>
+<string name="profile_edit_user">แก้ไขผู้ใช้</string>
+<string name="profile_edit">แก้ไข</string>
+<string name="profile_delete">ลบ</string>
+<string name="profile_username">ชื่อผู้ใช้</string>
+<string name="profile_uuid">รหัสผู้ใช้ (UUID)</string>
+<string name="profile_uuid_description">นี่คือรหัสเฉพาะของโปรไฟล์ผู้ใช้นี้ ไม่สามารถเปลี่ยนแปลงได้หลังสร้างแล้ว</string>
+<string name="profile_generate">สร้าง</string>
+<string name="profile_avatar">อวาตาร์ผู้ใช้</string>
+<string name="profile_select_image">เลือกรูปภาพ</string>
+<string name="profile_firmware_avatars">อวาตาร์จากเฟิร์มแวร์</string>
+<string name="profile_firmware_avatars_unavailable">ไม่มีอวาตาร์จากเฟิร์มแวร์ โปรดติดตั้งเฟิร์มแวร์เพื่อใช้ฟีเจอร์นี้</string>
+<string name="profile_revert_image">กลับเป็นค่าเริ่มต้น</string>
+<string name="profile_current_user">ผู้ใช้ปัจจุบัน</string>
+<string name="profile_max_users_title">ถึงจำนวนผู้ใช้สูงสุดแล้ว</string>
+<string name="profile_max_users_message">คุณสร้างโปรไฟล์ผู้ใช้ได้ไม่เกิน 8 โปรไฟล์ โปรดลบโปรไฟล์ที่มีอยู่เพื่อสร้างโปรไฟล์ใหม่</string>
+<string name="profile_delete_confirm_title">ลบโปรไฟล์ใช่ไหม</string>
+<string name="profile_delete_confirm_message">ต้องการลบ %1$s ใช่ไหม ข้อมูลบันทึกทั้งหมดของผู้ใช้นี้จะถูกลบ</string>
+<string name="profile_delete_current_user_message">ต้องการลบ %1$s ใช่ไหม นี่คือผู้ใช้ที่เลือกอยู่ในปัจจุบัน ระบบจะเลือกผู้ใช้ที่ว่างรายแรกแทน</string>
+<string name="profile_create_failed">สร้างโปรไฟล์ผู้ใช้ไม่สำเร็จ</string>
+<string name="profile_update_failed">อัปเดตโปรไฟล์ผู้ใช้ไม่สำเร็จ</string>
+<string name="profile_image_load_error">โหลดรูปภาพไม่สำเร็จ: %1$s</string>
+<string name="profile_image_save_error">บันทึกรูปภาพไม่สำเร็จ: %1$s</string>
+<string name="error">ข้อผิดพลาด</string>
+<string name="licenses">ใบอนุญาต</string>
+<string name="license_fidelityfx_fsr" translatable="false">FidelityFX-FSR</string>
+<string name="license_fidelityfx_fsr_description">High-quality upscaling from AMD</string>
+<string name="license_fidelityfx_fsr_link" translatable="false">https://github.com/GPUOpen-Effects/FidelityFX-FSR</string>
+<string name="license_fidelityfx_fsr_copyright" translatable="false">Copyright © 2021 Advanced Micro Devices, Inc.</string>
+<string name="license_fidelityfx_fsr_text" translatable="false">
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:\n\n
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.\n\n
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+    </string>
+<string name="license_cubeb" translatable="false">cubeb</string>
+<string name="license_cubeb_description" translatable="false">Cross platform audio library</string>
+<string name="license_cubeb_link" translatable="false">https://github.com/mozilla/cubeb</string>
+<string name="license_cubeb_copyright" translatable="false">Copyright © 2011 Mozilla Foundation</string>
+<string name="license_cubeb_text" translatable="false">
+Permission to use, copy, modify, and distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.\n\n
+
+THE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+    </string>
+<string name="license_dynarmic" translatable="false">Dynarmic</string>
+<string name="license_dynarmic_description" translatable="false">An ARM dynamic recompiler</string>
+<string name="license_dynarmic_link" translatable="false">https://github.com/merryhime/dynarmic</string>
+<string name="license_dynarmic_copyright" translatable="false">Copyright © 2017 merryhime</string>
+<string name="license_dynarmic_text" translatable="false">
+Permission to use, copy, modify, and/or distribute this software for
+any purpose with or without fee is hereby granted.\n\n
+
+THE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+    </string>
+<string name="license_ffmpeg" translatable="false">FFmpeg</string>
+<string name="license_ffmpeg_description" translatable="false">FFmpeg is a collection of libraries and tools to process multimedia content such as audio, video, subtitles and related metadata.</string>
+<string name="license_ffmpeg_link" translatable="false">https://github.com/FFmpeg/FFmpeg</string>
+<string name="license_ffmpeg_copyright" translatable="false">Copyright © 1991, 1999 Free Software Foundation, Inc.</string>
+<string name="license_ffmpeg_text" translatable="false">
+GNU LESSER GENERAL PUBLIC LICENSE\n
+TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION\n\n
+
+  0. This License Agreement applies to any software library or other
+program which contains a notice placed by the copyright holder or
+other authorized party saying it may be distributed under the terms of
+this Lesser General Public License (also called \"this License\").
+Each licensee is addressed as \"you\".\n\n
+
+  A \"library\" means a collection of software functions and/or data
+prepared so as to be conveniently linked with application programs
+(which use some of those functions and data) to form executables.\n\n
+
+  The \"Library\", below, refers to any such software library or work
+which has been distributed under these terms.  A \"work based on the
+Library\" means either the Library or any derivative work under
+copyright law: that is to say, a work containing the Library or a
+portion of it, either verbatim or with modifications and/or translated
+straightforwardly into another language.  (Hereinafter, translation is
+included without limitation in the term \"modification\".)\n\n
+
+  \"Source code\" for a work means the preferred form of the work for
+making modifications to it.  For a library, complete source code means
+all the source code for all modules it contains, plus any associated
+interface definition files, plus the scripts used to control compilation
+and installation of the library.\n\n
+
+  Activities other than copying, distribution and modification are not
+covered by this License; they are outside its scope.  The act of
+running a program using the Library is not restricted, and output from
+such a program is covered only if its contents constitute a work based
+on the Library (independent of the use of the Library in a tool for
+writing it).  Whether that is true depends on what the Library does
+and what the program that uses the Library does.\n\n
+
+  1. You may copy and distribute verbatim copies of the Library\'s
+complete source code as you receive it, in any medium, provided that
+you conspicuously and appropriately publish on each copy an
+appropriate copyright notice and disclaimer of warranty; keep intact
+all the notices that refer to this License and to the absence of any
+warranty; and distribute a copy of this License along with the
+Library.\n\n
+
+  You may charge a fee for the physical act of transferring a copy,
+and you may at your option offer warranty protection in exchange for a
+fee.\n\n
+
+  2. You may modify your copy or copies of the Library or any portion
+of it, thus forming a work based on the Library, and copy and
+distribute such modifications or work under the terms of Section 1
+above, provided that you also meet all of these conditions:\n\n
+
+a) The modified work must itself be a software library.\n\n
+
+b) You must cause the files modified to carry prominent notices
+stating that you changed the files and the date of any change.\n\n
+
+c) You must cause the whole of the work to be licensed at no
+charge to all third parties under the terms of this License.\n\n
+
+d) If a facility in the modified Library refers to a function or a
+table of data to be supplied by an application program that uses
+the facility, other than as an argument passed when the facility
+is invoked, then you must make a good faith effort to ensure that,
+in the event an application does not supply such function or
+table, the facility still operates, and performs whatever part of
+its purpose remains meaningful.\n\n
+
+(For example, a function in a library to compute square roots has
+a purpose that is entirely well-defined independent of the
+application.  Therefore, Subsection 2d requires that any
+application-supplied function or table used by this function must
+be optional: if the application does not supply it, the square
+root function must still compute square roots.)\n\n
+
+These requirements apply to the modified work as a whole.  If
+identifiable sections of that work are not derived from the Library,
+and can be reasonably considered independent and separate works in
+themselves, then this License, and its terms, do not apply to those
+sections when you distribute them as separate works.  But when you
+distribute the same sections as part of a whole which is a work based
+on the Library, the distribution of the whole must be on the terms of
+this License, whose permissions for other licensees extend to the
+entire whole, and thus to each and every part regardless of who wrote
+it.\n\n
+
+Thus, it is not the intent of this section to claim rights or contest
+your rights to work written entirely by you; rather, the intent is to
+exercise the right to control the distribution of derivative or
+collective works based on the Library.\n\n
+
+In addition, mere aggregation of another work not based on the Library
+with the Library (or with a work based on the Library) on a volume of
+a storage or distribution medium does not bring the other work under
+the scope of this License.\n\n
+
+  3. You may opt to apply the terms of the ordinary GNU General Public
+License instead of this License to a given copy of the Library.  To do
+this, you must alter all the notices that refer to this License, so
+that they refer to the ordinary GNU General Public License, version 2,
+instead of to this License.  (If a newer version than version 2 of the
+ordinary GNU General Public License has appeared, then you can specify
+that version instead if you wish.)  Do not make any other change in
+these notices.\n\n
+
+  Once this change is made in a given copy, it is irreversible for
+that copy, so the ordinary GNU General Public License applies to all
+subsequent copies and derivative works made from that copy.\n\n
+
+  This option is useful when you wish to copy part of the code of
+the Library into a program that is not a library.\n\n
+
+  4. You may copy and distribute the Library (or a portion or
+derivative of it, under Section 2) in object code or executable form
+under the terms of Sections 1 and 2 above provided that you accompany
+it with the complete corresponding machine-readable source code, which
+must be distributed under the terms of Sections 1 and 2 above on a
+medium customarily used for software interchange.\n\n
+
+  If distribution of object code is made by offering access to copy
+from a designated place, then offering equivalent access to copy the
+source code from the same place satisfies the requirement to
+distribute the source code, even though third parties are not
+compelled to copy the source along with the object code.\n\n
+
+  5. A program that contains no derivative of any portion of the
+Library, but is designed to work with the Library by being compiled or
+linked with it, is called a \"work that uses the Library\".  Such a
+work, in isolation, is not a derivative work of the Library, and
+therefore falls outside the scope of this License.\n\n
+
+  However, linking a \"work that uses the Library\" with the Library
+creates an executable that is a derivative of the Library (because it
+contains portions of the Library), rather than a \"work that uses the
+library\".  The executable is therefore covered by this License.
+Section 6 states terms for distribution of such executables.\n\n
+
+  When a \"work that uses the Library\" uses material from a header file
+that is part of the Library, the object code for the work may be a
+derivative work of the Library even though the source code is not.
+Whether this is true is especially significant if the work can be
+linked without the Library, or if the work is itself a library.  The
+threshold for this to be true is not precisely defined by law.\n\n
+
+  If such an object file uses only numerical parameters, data
+structure layouts and accessors, and small macros and small inline
+functions (ten lines or less in length), then the use of the object
+file is unrestricted, regardless of whether it is legally a derivative
+work.  (Executables containing this object code plus portions of the
+Library will still fall under Section 6.)\n\n
+
+  Otherwise, if the work is a derivative of the Library, you may
+distribute the object code for the work under the terms of Section 6.
+Any executables containing that work also fall under Section 6,
+whether or not they are linked directly with the Library itself.\n\n
+
+  6. As an exception to the Sections above, you may also combine or
+link a \"work that uses the Library\" with the Library to produce a
+work containing portions of the Library, and distribute that work
+under terms of your choice, provided that the terms permit
+modification of the work for the customer\'s own use and reverse
+engineering for debugging such modifications.\n\n
+
+  You must give prominent notice with each copy of the work that the
+Library is used in it and that the Library and its use are covered by
+this License.  You must supply a copy of this License.  If the work
+during execution displays copyright notices, you must include the
+copyright notice for the Library among them, as well as a reference
+directing the user to the copy of this License.  Also, you must do one
+of these things:\n\n
+
+a) Accompany the work with the complete corresponding
+machine-readable source code for the Library including whatever
+changes were used in the work (which must be distributed under
+Sections 1 and 2 above); and, if the work is an executable linked
+with the Library, with the complete machine-readable \"work that
+uses the Library\", as object code and/or source code, so that the
+user can modify the Library and then relink to produce a modified
+executable containing the modified Library.  (It is understood
+that the user who changes the contents of definitions files in the
+Library will not necessarily be able to recompile the application
+to use the modified definitions.)\n\n
+
+b) Use a suitable shared library mechanism for linking with the
+Library.  A suitable mechanism is one that (1) uses at run time a
+copy of the library already present on the user\'s computer system,
+rather than copying library functions into the executable, and (2)
+will operate properly with a modified version of the library, if
+the user installs one, as long as the modified version is
+interface-compatible with the version that the work was made with.\n\n
+
+c) Accompany the work with a written offer, valid for at
+least three years, to give the same user the materials
+specified in Subsection 6a, above, for a charge no more
+than the cost of performing this distribution.\n\n
+
+d) If distribution of the work is made by offering access to copy
+from a designated place, offer equivalent access to copy the above
+specified materials from the same place.\n\n
+
+e) Verify that the user has already received a copy of these
+materials or that you have already sent this user a copy.\n\n
+
+  For an executable, the required form of the \"work that uses the
+Library\" must include any data and utility programs needed for
+reproducing the executable from it.  However, as a special exception,
+the materials to be distributed need not include anything that is
+normally distributed (in either source or binary form) with the major
+components (compiler, kernel, and so on) of the operating system on
+which the executable runs, unless that component itself accompanies
+the executable.\n\n
+
+  It may happen that this requirement contradicts the license
+restrictions of other proprietary libraries that do not normally
+accompany the operating system.  Such a contradiction means you cannot
+use both them and the Library together in an executable that you
+distribute.\n\n
+
+  7. You may place library facilities that are a work based on the
+Library side-by-side in a single library together with other library
+facilities not covered by this License, and distribute such a combined
+library, provided that the separate distribution of the work based on
+the Library and of the other library facilities is otherwise
+permitted, and provided that you do these two things:\n\n
+
+a) Accompany the combined library with a copy of the same work
+based on the Library, uncombined with any other library
+facilities.  This must be distributed under the terms of the
+Sections above.\n\n
+
+b) Give prominent notice with the combined library of the fact
+that part of it is a work based on the Library, and explaining
+where to find the accompanying uncombined form of the same work.\n\n
+
+  8. You may not copy, modify, sublicense, link with, or distribute
+the Library except as expressly provided under this License.  Any
+attempt otherwise to copy, modify, sublicense, link with, or
+distribute the Library is void, and will automatically terminate your
+rights under this License.  However, parties who have received copies,
+or rights, from you under this License will not have their licenses
+terminated so long as such parties remain in full compliance.\n\n
+
+  9. You are not required to accept this License, since you have not
+signed it.  However, nothing else grants you permission to modify or
+distribute the Library or its derivative works.  These actions are
+prohibited by law if you do not accept this License.  Therefore, by
+modifying or distributing the Library (or any work based on the
+Library), you indicate your acceptance of this License to do so, and
+all its terms and conditions for copying, distributing or modifying
+the Library or works based on it.\n\n
+
+  10. Each time you redistribute the Library (or any work based on the
+Library), the recipient automatically receives a license from the
+original licensor to copy, distribute, link with or modify the Library
+subject to these terms and conditions.  You may not impose any further
+restrictions on the recipients\' exercise of the rights granted herein.
+You are not responsible for enforcing compliance by third parties with
+this License.\n\n
+
+  11. If, as a consequence of a court judgment or allegation of patent
+infringement or for any other reason (not limited to patent issues),
+conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot
+distribute so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you
+may not distribute the Library at all.  For example, if a patent
+license would not permit royalty-free redistribution of the Library by
+all those who receive copies directly or indirectly through you, then
+the only way you could satisfy both it and this License would be to
+refrain entirely from distribution of the Library.\n\n
+
+If any portion of this section is held invalid or unenforceable under any
+particular circumstance, the balance of the section is intended to apply,
+and the section as a whole is intended to apply in other circumstances.\n\n
+
+It is not the purpose of this section to induce you to infringe any
+patents or other property right claims or to contest validity of any
+such claims; this section has the sole purpose of protecting the
+integrity of the free software distribution system which is
+implemented by public license practices.  Many people have made
+generous contributions to the wide range of software distributed
+through that system in reliance on consistent application of that
+system; it is up to the author/donor to decide if he or she is willing
+to distribute software through any other system and a licensee cannot
+impose that choice.\n\n
+
+This section is intended to make thoroughly clear what is believed to
+be a consequence of the rest of this License.\n\n
+
+  12. If the distribution and/or use of the Library is restricted in
+certain countries either by patents or by copyrighted interfaces, the
+original copyright holder who places the Library under this License may add
+an explicit geographical distribution limitation excluding those countries,
+so that distribution is permitted only in or among countries not thus
+excluded.  In such case, this License incorporates the limitation as if
+written in the body of this License.\n\n
+
+  13. The Free Software Foundation may publish revised and/or new
+versions of the Lesser General Public License from time to time.
+Such new versions will be similar in spirit to the present version,
+but may differ in detail to address new problems or concerns.\n\n
+
+Each version is given a distinguishing version number.  If the Library
+specifies a version number of this License which applies to it and
+"any later version\", you have the option of following the terms and
+conditions either of that version or of any later version published by
+the Free Software Foundation.  If the Library does not specify a
+license version number, you may choose any version ever published by
+the Free Software Foundation.\n\n
+
+  14. If you wish to incorporate parts of the Library into other free
+programs whose distribution conditions are incompatible with these,
+write to the author to ask for permission.  For software which is
+copyrighted by the Free Software Foundation, write to the Free
+Software Foundation; we sometimes make exceptions for this.  Our
+decision will be guided by the two goals of preserving the free status
+of all derivatives of our free software and of promoting the sharing
+and reuse of software generally.\n\n
+
+NO WARRANTY\n\n
+
+  15. BECAUSE THE LIBRARY IS LICENSED FREE OF CHARGE, THERE IS NO
+WARRANTY FOR THE LIBRARY, TO THE EXTENT PERMITTED BY APPLICABLE LAW.
+EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR
+OTHER PARTIES PROVIDE THE LIBRARY \"AS IS\" WITHOUT WARRANTY OF ANY
+KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE
+LIBRARY IS WITH YOU.  SHOULD THE LIBRARY PROVE DEFECTIVE, YOU ASSUME
+THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.\n\n
+
+  16. IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN
+WRITING WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MAY MODIFY
+AND/OR REDISTRIBUTE THE LIBRARY AS PERMITTED ABOVE, BE LIABLE TO YOU
+FOR DAMAGES, INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR
+CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE
+LIBRARY (INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DATA BEING
+RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR A
+FAILURE OF THE LIBRARY TO OPERATE WITH ANY OTHER SOFTWARE), EVEN IF
+SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGES.
+    </string>
+<string name="license_opus" translatable="false">Opus</string>
+<string name="license_opus_description" translatable="false">Modern audio compression for the internet</string>
+<string name="license_opus_link" translatable="false">https://github.com/xiph/opus</string>
+<string name="license_opus_copyright" translatable="false">Copyright 2001–2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo</string>
+<string name="license_opus_text" translatable="false">
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:\n\n
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.\n\n
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.\n\n
+
+- Neither the name of Internet Society, IETF or IETF Trust, nor the
+names of specific contributors, may be used to endorse or promote
+products derived from this software without specific prior written
+permission.\n\n
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS\'\' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n
+
+Opus is subject to the royalty-free patent licenses which are
+specified at:\n\n
+
+Xiph.Org Foundation:
+https://datatracker.ietf.org/ipr/1524/ \n\n
+
+Microsoft Corporation:
+https://datatracker.ietf.org/ipr/1914/ \n\n
+
+Broadcom Corporation:
+https://datatracker.ietf.org/ipr/1526/
+    </string>
+<string name="license_sirit" translatable="false">Sirit</string>
+<string name="license_sirit_description" translatable="false">A runtime SPIR-V assembler</string>
+<string name="license_sirit_link" translatable="false">https://github.com/ReinUsesLisp/sirit</string>
+<string name="license_sirit_copyright" translatable="false">Copyright © 2019, sirit All rights reserved.</string>
+<string name="license_sirit_text" translatable="false">
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:\n
+* Redistributions of source code must retain the above copyright
+  notice, this list of conditions and the following disclaimer.\n
+* Redistributions in binary form must reproduce the above copyright
+  notice, this list of conditions and the following disclaimer in the
+  documentation and/or other materials provided with the distribution.\n
+* Neither the name of the organization nor the
+  names of its contributors may be used to endorse or promote products
+  derived from this software without specific prior written permission.\n\n
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL COPYRIGHT HOLDER BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    </string>
+<string name="license_adreno_tools" translatable="false">Adreno Tools</string>
+<string name="license_adreno_tools_description" translatable="false">A library for applying rootless Adreno GPU driver modifications/replacements</string>
+<string name="license_adreno_tools_link" translatable="false">https://github.com/bylaws/libadrenotools</string>
+<string name="license_adreno_tools_copyright" translatable="false">Copyright © 2021, Billy Laws</string>
+<string name="license_adreno_tools_text" translatable="false">
+BSD 2-Clause License\n\n
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:\n\n
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.\n\n
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.\n\n
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    </string>
+<string name="external_content">เนื้อหาภายนอก</string>
+<string name="add_folders">เพิ่มโฟลเดอร์</string>
+<string name="percent">%1$d%%</string>
+<string name="settings_section_controls">การควบคุม</string>
+<string name="settings_section_emulation">การจำลอง</string>
+<string name="settings_section_data">ข้อมูล</string>
+<string name="controller_test">ทดสอบคอนโทรลเลอร์</string>
+<string name="controller_test_description">ตรวจสอบไจโรสโคปและการสั่นของคอนโทรลเลอร์ที่เชื่อมต่อ</string>
+<string name="controller_test_back">กลับ</string>
+<string name="controller_test_unknown_controller">คอนโทรลเลอร์</string>
+<string name="controller_test_no_controllers">ไม่มีคอนโทรลเลอร์เชื่อมต่อ</string>
+<string name="controller_test_no_controllers_description">เชื่อมต่อคอนโทรลเลอร์ไร้สายหรือ USB แล้วจะแสดงที่นี่โดยอัตโนมัติ</string>
+<string name="controller_test_gyro">ไจโรสโคป</string>
+<string name="controller_test_gyro_x">แกน X</string>
+<string name="controller_test_gyro_y">แกน Y</string>
+<string name="controller_test_gyro_z">แกน Z</string>
+<string name="controller_test_gyro_missing">คอนโทรลเลอร์นี้ไม่รายงานข้อมูลไจโรสโคป</string>
+<string name="controller_test_gyro_waiting">กำลังรอข้อมูลไจโรสโคป...</string>
+<string name="controller_test_gyro_no_data">ไม่ได้รับข้อมูลไจโรสโคป</string>
+<string name="controller_test_gyro_stopped">สัญญาณไจโรสโคปหยุดแล้ว</string>
+<string name="controller_test_gyro_active">ไจโรสโคปทำงานอยู่</string>
+<string name="controller_test_gyro_hint">ขยับหรือหมุนคอนโทรลเลอร์เพื่อตรวจสอบแกน</string>
+<string name="controller_test_gyro_pad">ตัวแสดงแกน X และ Y ของไจโรสโคป</string>
+<string name="controller_test_vibrator">การสั่น</string>
+<string name="controller_test_vibration_available">คอนโทรลเลอร์นี้รองรับการสั่น</string>
+<string name="controller_test_vibration_unavailable">คอนโทรลเลอร์นี้ไม่รายงานตัวสั่น</string>
+<string name="controller_test_vibrate">ทดสอบการสั่น</string>
+<string name="controller_test_vibrating">กำลังสั่น...</string>
+<string name="controller_test_vibration_hint">กดปุ่มเพื่อส่งแรงสั่นระยะสั้น</string>
+<string name="controller_test_phone_vibrate">ทดสอบการสั่นของโทรศัพท์</string>
+<string name="controller_test_compatibility_title">ความเข้ากันได้</string>
+<string name="controller_test_compatibility_gyro">ไจโรสโคป: Android 12 (API 31) หรือใหม่กว่า หากคอนโทรลเลอร์รายงานไจโรสโคป Android 11 หรือเก่ากว่าไม่สามารถอ่านได้</string>
+<string name="controller_test_compatibility_vibration">การสั่นของคอนโทรลเลอร์: Android 12 หรือใหม่ก่าสำหรับคอนโทรลเลอร์ Bluetooth ส่วนใหญ่ หากคอนโทรลเลอร์รองรับการสั่น คอนโทรลเลอร์ USB หรือทั่วไปบางรุ่นไม่รองรับ</string>
+<string name="controller_test_compatibility_joycon">การสั่นของ Joy-Con: Android 12 หรือใหม่กว่า เปิด Bluetooth และอนุญาตอุปกรณ์ใกล้เคียง (Bluetooth) ใช้ Bluetooth HID และอาจไม่ทำงานบนโทรศัพท์ทุกเครื่อง</string>
+<string name="controller_test_compatibility_phone">การสั่นของโทรศัพท์: เฉพาะอุปกรณ์ที่มีฮาร์ดแวร์สั่น</string>
+<string name="controller_test_gyro_requires_android12">การทดสอบไจโรสโคปต้องใช้ Android 12 หรือใหม่กว่า</string>
+<string name="controller_test_joycon_vibration_requires">การสั่นของ Joy-Con ต้องใช้ Android 12 หรือใหม่กว่า เปิด Bluetooth และอนุญาตอุปกรณ์ใกล้เคียง (Bluetooth)</string>
+<string name="device_profile">โปรไฟล์อุปกรณ์</string>
+<string name="device_profile_description">ปรับกราฟิกและประสิทธิภาพให้เหมาะที่สุดโดยอัตโนมัติ หรือเลือกโปรไฟล์ด้วยตนเอง</string>
+<string name="device_profile_back">กลับ</string>
+<string name="device_profile_device_info">อุปกรณ์</string>
+<string name="device_profile_recommended">แนะนำ: %1$s</string>
+<string name="device_profile_detected">ตรวจพบจาก RAM และ SoC</string>
+<string name="device_profile_mode_auto">อัตโนมัติ</string>
+<string name="device_profile_mode_auto_description">เลือกและใช้โปรไฟล์ที่แนะนำสำหรับอุปกรณ์นี้โดยอัตโนมัติ</string>
+<string name="device_profile_mode_performance">ประสิทธิภาพ</string>
+<string name="device_profile_mode_performance_description">ความละเอียด 0.75X โหมด GPU เร็ว ไม่มีการลดรอยหยัก ตัวกรอง nearest และเชเดอร์แบบอะซิงโครนัส เน้นความเร็ว</string>
+<string name="device_profile_mode_balanced">สมดุล</string>
+<string name="device_profile_mode_balanced_description">ความละเอียด 1X โหมด GPU เร็ว ตัวกรอง bilinear แคชเชเดอร์ และเชเดอร์แบบอะซิงโครนัส สมดุลระหว่างความเร็วและภาพ</string>
+<string name="device_profile_mode_quality">คุณภาพ</string>
+<string name="device_profile_mode_quality_description">ความละเอียด 1.5X โหมด GPU แม่นยำ FXAA และการขยายภาพ FSR เน้นคุณภาพภาพ</string>
+<string name="device_profile_applied">ใช้โปรไฟล์แล้ว: %1$s</string>
+<string name="device_profile_keep_current">การตั้งค่าปัจจุบันจะคงอยู่จนกว่าคุณจะเลือกโหมด</string>
+<string name="device_profile_note">โปรไฟล์จะเปลี่ยนการตั้งค่าการจำลองทั่วไป โปรไฟล์รายเกมจะเก็บค่าของตัวเอง</string>
+<string name="device_profile_model">รุ่น: %1$s</string>
+<string name="device_profile_soc">SoC: %1$s</string>
+<string name="device_profile_ram">RAM: %1$s</string>
+<string name="language_picker_title">เลือกภาษาของคุณ</string>
+<string name="language_picker_detected">ภาษาอุปกรณ์: %1$s</string>
+<string name="language_picker_continue">ดำเนินการต่อ</string>
+<string name="cast_unavailable">ไม่สามารถแคสต์ได้บนอุปกรณ์นี้</string>
+</resources>

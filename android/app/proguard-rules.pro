@@ -1,3 +1,0 @@
--keep class com.switchos.emulator.NativeBridge { *; }
--keep class com.switchos.emulator.RomParseResult { *; }
--keep class com.switchos.emulator.Pfs0EntryInfo { *; }
