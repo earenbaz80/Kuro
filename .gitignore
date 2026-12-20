@@ -87,8 +87,8 @@ local.properties
 *.aab
 captures/
 
-# JDK 21 for the Android build (Gradle rejects newer JDKs).
-vendor/jdk21/
+# Local folders: JDK 21 for the Android build, other Eden checkouts, etc.
+vendor/
 tools/glslang/
 
 # F0 fixtures: homebrew NRO files and build output. Never committed, never in the APK.

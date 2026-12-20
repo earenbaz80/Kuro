@@ -775,7 +775,7 @@ class MainActivity : Activity() {
         )
 
         // 160 Hz high band + 80 Hz low band, amplitude 0.5 each, duplicated for both Joy-Con halves.
-        // Derived from vendor/eden/src/input_common/helpers/joycon_protocol/rumble.cpp.
+        // Derived from src/input_common/helpers/joycon_protocol/rumble.cpp.
         private val RUMBLE_STRONG = byteArrayOf(
             0x80.toByte(), 0x88.toByte(), 0x20, 0x62,
             0x80.toByte(), 0x88.toByte(), 0x20, 0x62
