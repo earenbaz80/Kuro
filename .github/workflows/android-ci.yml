@@ -2,9 +2,7 @@ name: Android CI
 
 on:
   push:
-    # eden-fork is the temporary branch for the full Eden fork migration;
-    # remove it once the branch is merged into main.
-    branches: [main, eden-fork]
+    branches: [main]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:

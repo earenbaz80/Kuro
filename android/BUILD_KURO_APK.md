@@ -43,12 +43,9 @@ Queda en `vendor/jdk21/jdk-21.../`. El `.gitignore` ya lo excluye.
 ## 2. Obtener el código
 
 ```bash
-# mientras la migración no esté en main, usá la rama eden-fork
-git clone -b eden-fork https://github.com/earenbaz80/Kuro.git
+git clone https://github.com/earenbaz80/Kuro.git
 cd Kuro
 ```
-
-Cuando `eden-fork` se fusione en `main`, alcanza con `git clone https://github.com/earenbaz80/Kuro.git`.
 
 Kuro es un fork de Eden: este repositorio ya trae el código de Eden (`src/`, `externals/`,
 `CMakeLists.txt`) con los cambios de Kuro aplicados en el árbol. La app está en `src/android/app` y
@@ -290,14 +287,13 @@ android/scripts/release-kuro.sh 1.1.2 --upload
 ```
 
 `--upload` necesita `GITHUB_TOKEN` o una credencial guardada de `git credential` para `github.com`.
-Sin `--upload` no se sube nada. Publicá desde `main` cuando la rama esté lista; la rama de migración
-al fork es `eden-fork`. El cuerpo de la release lista los commits desde el tag anterior; para usar
-otro texto, pasá `RELEASE_NOTES=archivo.md`.
+Sin `--upload` no se sube nada. Publicá desde `main` cuando la rama esté lista. El cuerpo de la
+release lista los commits desde el tag anterior; para usar otro texto, pasá `RELEASE_NOTES=archivo.md`.
 
 ### Integración continua
 
-`.github/workflows/android-ci.yml` corre en cada push a `main` y a `eden-fork` (mientras dure la
-migración al fork), en tags `v*`, en pull requests y al lanzarlo a mano (`workflow_dispatch`):
+`.github/workflows/android-ci.yml` corre en cada push a `main`, en tags `v*`, en pull requests y al
+lanzarlo a mano (`workflow_dispatch`):
 
 - `switchui-tests`: tests unitarios del módulo `switchui` con `demo-build`.
 - `kuro-app-tests`: descarga las fuentes Java de SDL3 que necesita la compilación y corre

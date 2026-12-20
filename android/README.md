@@ -10,7 +10,7 @@ Proyecto nativo de Android Studio generado junto al prototipo web.
 - `switchui-demo/`: app mínima para ver esas pantallas con datos de ejemplo.
 - Los cambios que antes se aplicaban como parches ya están aplicados en el árbol (quedaron en `main` hasta el tag `v1.1.2`).
 - `scripts/`: `build-kuro-apk.sh` arma el APK de Kuro completo desde la raíz del repositorio (Eden y Kuro), `build-kuro-apk-fast.sh` reutiliza las librerías nativas ya compiladas y `release-kuro.sh` prepara versión, APK y `SHA256SUMS` (con `--upload` publica en GitHub).
-- `.github/workflows/android-ci.yml`: instala los paquetes con `sdkmanager`, ejecuta los tests de `switchui` y de la app (con las fuentes Java de SDL), y arma el APK solo en tags `v*` o a mano. Corre también en la rama `eden-fork` mientras dure la migración al fork. Ver `BUILD_KURO_APK.md` para los detalles.
+- `.github/workflows/android-ci.yml`: instala los paquetes con `sdkmanager`, ejecuta los tests de `switchui` y de la app (con las fuentes Java de SDL), y arma el APK solo en tags `v*` o a mano. Ver `BUILD_KURO_APK.md` para los detalles.
 - `BUILD_KURO_APK.md`: pasos completos para compilar el APK de Kuro desde cero.
 
 ## Compilar el demo de la UI (`switchui-demo`)
