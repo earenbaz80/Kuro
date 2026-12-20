@@ -1702,6 +1702,7 @@ object KuroNativeSettings {
             val playerIndex = it[0]
             NativeInput.getSupportedStyleTags(playerIndex).getOrNull(value)?.let { style ->
                 NativeInput.setStyleIndex(playerIndex, style)
+                InputHandler.updateControllerData()
             }
             return
         }

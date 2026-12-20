@@ -180,6 +180,8 @@ object InputHandler {
     private const val NINTENDO_VENDOR_ID = 0x057E
     private const val JOYCON_LEFT_GUID = "0000000000002006000000000000057e"
     private const val JOYCON_RIGHT_GUID = "0000000000002007000000000000057e"
+    private const val PLAYER_COUNT = 10
+    private const val MOTION_STYLE_CHECK_MILLIS = 500L
 
     private data class ControllerSensorRegistration(
         val sensorManager: SensorManager,
@@ -193,6 +195,17 @@ object InputHandler {
     private var controllerMotionThread: HandlerThread? = null
     private var controllerMotionHandler: Handler? = null
     private var controllerMotionActive = false
+    private var lastMotionStyles: List<Int>? = null
+
+    private val motionStyleCheckRunnable = object : Runnable {
+        override fun run() {
+            if (!controllerMotionActive) {
+                return
+            }
+            syncMotionMappingsIfStyleChanged()
+            controllerMotionHandler?.postDelayed(this, MOTION_STYLE_CHECK_MILLIS)
+        }
+    }
 
     /**
      * The phone's sensors feed Player 1/Handheld through the virtual gamepad. When a
@@ -272,10 +285,15 @@ object InputHandler {
             // Joy-Con is used even if the other half is still present in the settings.
             val connectedDevices = devices.filter { it.toDeviceKey() in connectedKeys }
             val availableDevices = connectedDevices.ifEmpty { devices }
+            // A connected Joy-Con half always feeds its motion slot, even when the
+            // player's button mappings only use the other half (for example after
+            // auto-mapping while the style was a single Joy-Con).
             val leftJoyCon =
                 availableDevices.firstOrNull { it.toDeviceKey().first == JOYCON_LEFT_GUID }
+                    ?: connectedJoyConParam(JOYCON_LEFT_GUID)
             val rightJoyCon =
                 availableDevices.firstOrNull { it.toDeviceKey().first == JOYCON_RIGHT_GUID }
+                    ?: connectedJoyConParam(JOYCON_RIGHT_GUID)
             val fallback = availableDevices.first()
             val style = NativeInput.getStyleIndex(playerIndex)
             if (style == NpadStyleIndex.None) {
@@ -318,7 +336,36 @@ object InputHandler {
             NativeConfig.saveGlobalConfig()
             NativeInput.reloadInputDevices()
         }
+        lastMotionStyles = currentMotionStyles()
         refreshPhoneMotionShadowed()
+    }
+
+    private fun connectedJoyConParam(guid: String): ParamPackage? =
+        androidControllers.values
+            .firstOrNull { it.getGUID().lowercase() == guid }
+            ?.let { device ->
+                ParamPackage().apply {
+                    set("engine", "android")
+                    set("guid", device.getGUID())
+                    set("port", device.getPort())
+                }
+            }
+
+    private fun currentMotionStyles(): List<Int> =
+        (0 until PLAYER_COUNT).map { NativeInput.getStyleIndex(it).int }
+
+    /**
+     * HIDCore can pick another Npad style while the game runs (for example when the
+     * game's controller applet switches a player to Dual Joy-Con). Re-map the motion
+     * sensors when that happens so each Joy-Con half feeds its own slot.
+     */
+    fun syncMotionMappingsIfStyleChanged() {
+        val styles = currentMotionStyles()
+        if (styles == lastMotionStyles) {
+            return
+        }
+        lastMotionStyles = styles
+        ensureMotionMappings()
     }
 
     fun startControllerMotion() {
@@ -331,11 +378,14 @@ object InputHandler {
             controllerMotionThread = thread
             controllerMotionHandler = Handler(thread.looper)
         }
+        controllerMotionHandler?.removeCallbacks(motionStyleCheckRunnable)
+        controllerMotionHandler?.postDelayed(motionStyleCheckRunnable, MOTION_STYLE_CHECK_MILLIS)
         syncControllerSensors()
     }
 
     fun stopControllerMotion() {
         controllerMotionActive = false
+        controllerMotionHandler?.removeCallbacks(motionStyleCheckRunnable)
         controllerSensorRegistrations.keys.toList().forEach { unregisterControllerSensor(it) }
         controllerMotionThread?.quitSafely()
         controllerMotionThread = null
