@@ -22,13 +22,13 @@ dependencyResolutionManagement {
 }
 
 include(":app")
-// Switch UI lives in one place: <workspace>/android/switchui.
+// Switch UI lives in one place: <repo>/android/switchui.
 // CI can point SWITCHUI_DIR (or -Pswitchui.dir=...) to its checkout of that module.
 val switchUiDir = providers.gradleProperty("switchui.dir")
     .orElse(providers.environmentVariable("SWITCHUI_DIR"))
     .orNull
     ?.let { file(it) }
-    ?: file("../../../../android/switchui")
+    ?: file("../../android/switchui")
 require(switchUiDir.isDirectory) {
     "Switch UI module not found at ${switchUiDir.path}. " +
         "Keep it in android/switchui or set SWITCHUI_DIR to that directory."

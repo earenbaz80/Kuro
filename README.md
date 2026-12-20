@@ -1,89 +1,75 @@
-<!--
-# SPDX-FileCopyrightText: Copyright 2025 Eden Emulator Project
-# SPDX-License-Identifier: GPL-3.0-or-later
+# Kuro
 
-# SPDX-FileCopyrightText: 2018 yuzu Emulator Project
-# SPDX-License-Identifier: GPL-2.0-or-later
--->
-<!-- lang: en-GB -->
+Kuro es un emulador de Nintendo Switch para Android basado en Eden/yuzu, con una interfaz propia inspirada en Nintendo Switch.
 
-<h1 align="center">
-  <br>
-  <a href="https://git.eden-emu.dev/eden-emu/eden"><img src="./dist/qt_themes/default/icons/256x256/eden.png" alt="Eden" width="200"></a>
-  <br>
-  <b>Eden</b>
-  <br>
-</h1>
+**Español** | [English](README.en.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
-<h4 align="center"><b>Eden</b> is a free and open-source (FOSS) Switch 1 emulator started by developer Camille LaVey.
-<br>
-Written in C++, with builds for Windows, Linux, macOS, Android, FreeBSD and more.
-</h4>
+## Características
 
-<p align="center">
-    </a>
-    <a href="https://discord.gg/HstXbPch7X">
-        <img src="https://img.shields.io/discord/1367654015269339267?color=5865F2&label=Eden&logo=discord&logoColor=white"
-            alt="Discord">
-    </a>
-    <a href="https://stt.gg/qKgFEAbH">
-        <img src="https://img.shields.io/revolt/invite/qKgFEAbH?color=d61f3a&label=Stoat"
-            alt="Stoat">
-    </a>
-</p>
+- Home Menu propio con carrusel de juegos, controles de mando y accesos rápidos.
+- Ajustes en estilo Nintendo Switch: apariencia, idioma, controles, emulación, gráficos, audio y datos.
+- Iconos e identidad visual propios en el Home Menu y los Ajustes, en lugar de los iconos de Material.
+- Ajustes y pantallas de controles de jugador migrados a Jetpack Compose.
+- Perfiles de dispositivo para optimizar automáticamente el rendimiento según el teléfono.
+- Gestión de controladores de la GPU, incluido soporte para Turnip en GPU Adreno.
+- Ajustes de gráficos: precisión de la GPU, resolución, filtros de escalado, FSR/SGSR, antialiasing y caché de shaders.
+- Soporte para mandos y Joy-Con, vibración, giroscopio y superposición de entrada.
+- Superposición de rendimiento, efectos de posprocesado, generación de frames y escalado.
+- Búsqueda automática de `prod.keys`, firmware y carpetas de ROMs.
+- Exportación de diagnóstico (versión, dispositivo, GPU, configuración y registros, incluido el log principal `kuro_log.txt`) para reportar fallos.
+- Galería integrada para ver las capturas guardadas por Kuro.
+- Traducciones en español, alemán, inglés y otros idiomas.
 
-<p align="center">
-  <a href="#compatibility">Compatibility</a> |
-  <a href="#contribute">Contribute</a> |
-  <a href="#building">Building</a> |
-  <a href="#download">Download</a> |
-  <a href="#license">License</a>
-</p>
+## Requisitos
 
-## Compatibility
+- Android 13 o superior.
+- Dispositivo `arm64-v8a`.
+- Tus propios archivos `prod.keys` y firmware de Nintendo Switch. Kuro no incluye claves, firmware ni juegos.
 
-The emulator is capable of running most commercial games at full speed, provided you meet the necessary hardware requirements.
+## Instalación
 
-A list of supported games will be available in future. Please be patient.
+Descarga el APK más reciente desde la sección [Releases](https://github.com/earenbaz80/Kuro/releases/latest) e instálalo en tu teléfono.
 
-Check out our [website](https://eden-emu.dev) for the latest news on exciting features, monthly progress reports, and more!
+## Compilación
 
-[![Packaging status](https://repology.org/badge/vertical-allrepos/eden-emulator.svg)](https://repology.org/project/eden-emulator/versions)
+Los pasos completos para compilar el APK de Kuro están en [`android/BUILD_KURO_APK.md`](android/BUILD_KURO_APK.md).
 
-## Contribute
+Resumen:
 
-To contribute to Eden; be it financially, code, bug reports, or otherwise, see our [Contributing guidelines](./CONTRIBUTING.md).
+```bash
+android/scripts/build-kuro-apk.sh
+```
 
-## Documentation
+Si ya compilaste las librerías nativas y solo cambiaste Kotlin, recursos o la interfaz:
 
-We have a user manual! See our [User Handbook](./docs/user/README.md).
+```bash
+android/scripts/build-kuro-apk-fast.sh
+```
 
-## Building
+Este repo es un fork de Eden: el código de Eden y la app ya están incluidos, así que no hay que clonar Eden ni aplicar parches. El APK queda en `src/android/app/build/outputs/apk/mainline/release/Kuro.apk`. El APK actual usa la versión `1.1.2`. Para preparar una versión nueva: `android/scripts/release-kuro.sh <versión>`.
 
-See the [General Build Guide](docs/Build.md)
+## Estructura
 
-For information on provided development tooling, see the [Tools directory](./tools)
+- `android/BUILD_KURO_APK.md`: guía de compilación del APK completo.
+- `android/scripts/`: scripts para compilar el APK, preparar una release y las herramientas de diagnóstico.
+- `android/switchui/`: biblioteca Compose con las pantallas de la interfaz de Kuro.
+- `android/switchui-demo/`: demo de la interfaz con datos de ejemplo.
+- `android/hid-probe/`: herramienta de diagnóstico para mandos HID.
+- `src/`: código de Eden; `src/android/app` es la app Kuro.
+- `README.eden.md`: README original de Eden.
+- `web/`: prototipo web anterior de la interfaz.
 
-## Download
+## Documentación
 
-You can download the latest releases from [our release page](https://git.eden-emu.dev/eden-emu/eden/releases).
+- [Documentación de Android](android/README.md)
+- [Guía de compilación del APK](android/BUILD_KURO_APK.md)
+- [Sonda HID de Kuro](android/hid-probe/README.md)
+- [Rumble real en Joy-Con desde Android](android/docs/RUMBLE_JOYCON_ANDROID.md)
+- [Banco de pruebas F0](android/docs/F0_BANCO_DE_PRUEBAS.md)
+- [Fixtures de F0](tests/fixtures/README.md)
 
-Save us some bandwidth! We have [mirrors available](./docs/user/ThirdParty.md#mirrors) as well.
+## Créditos y licencia
 
-## License
+Kuro se distribuye bajo la licencia **GPL-3.0**. Conserva las licencias y créditos de Eden/yuzu y de los proyectos de código abierto que hacen posible el emulador. El código de Eden está incluido como fork; su licencia y créditos están en `LICENSE.txt`, `LICENSES/` y `README.eden.md`.
 
-Eden is licensed under the GPLv3 (or any later version). Refer to the [LICENSE.txt](https://git.eden-emu.dev/eden-emu/eden/src/branch/master/LICENSE.txt) file.
-
-## Special thanks
-
-Super special thanks to Cloudflare for preventing the git server from blowing up.
-
-- Yuzu
-- Ryujinx
-- Sudachi
-- Citron
-- Torzu
-- Suyu
-- Ryubing
-
-And everyone who continues or had contributed to the project! <3
+Consulta [`LICENSE`](LICENSE) para el texto completo de la licencia.
