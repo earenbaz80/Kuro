@@ -10,7 +10,6 @@
 // Other platforms do, and thus have conflicting VulkanMemoryAllocator symbols
 #include <cmath>
 #include <sstream>
-#include "core/launch_params.h"
 #if defined(QT_STATICPLUGIN) && !defined(__APPLE__)
 #undef VMA_IMPLEMENTATION
 #endif
@@ -24,16 +23,15 @@
 #endif
 
 #include <boost/algorithm/string/split.hpp>
-#include "frontend_common/firmware_manager.h"
-#include "frontend_common/settings_generator.h"
+#include <boost/algorithm/string/replace.hpp>
 #include "render/performance_overlay.h"
+
 #ifdef HAS_RESHADE
 #include "configuration/configure_post_processing.h"
 #include "video_core/post_processing/fx_preset.h"
 #endif
 
 #include "main_window.h"
-#include "network/network.h"
 #include "qt_common/discord/discord.h"
 #include "ui_main.h"
 
@@ -62,6 +60,9 @@
 #include "applets/qt_profile_select.h"
 #include "applets/qt_software_keyboard.h"
 #include "applets/qt_web_browser.h"
+
+// GCC can ICE if launch_params.h imports network before the profile applet headers.
+#include "core/launch_params.h"
 
 #include "configuration/configure_dialog.h"
 #include "configuration/configure_input.h"
@@ -147,6 +148,7 @@
 #endif
 
 import common.settings;
+import network;
 
 // These are wrappers to avoid the calls to CreateDirectory and CreateFile because of the Windows
 // defines.
@@ -163,9 +165,7 @@ static FileSys::VirtualFile VfsDirectoryCreateFileWrapper(const FileSys::Virtual
 // Frontend //
 #include "core/play_time_manager.h"
 
-#ifdef ENABLE_UPDATE_CHECKER
-#include "frontend_common/update_checker.h"
-#endif
+import frontend;
 
 // Common //
 import common.fs;
@@ -183,14 +183,19 @@ import common;
 #include "core/hle/service/acc/profile_manager.h"
 #include "core/hle/service/am/applet_manager.h"
 #include "core/hle/service/am/frontend/applet_web_browser_types.h"
+#include "core/hle/service/filesystem/filesystem.h"
 
 #include "core/file_sys/common_funcs.h"
+#include "core/file_sys/content_archive.h"
 #include "core/file_sys/romfs.h"
 #include "core/file_sys/savedata_factory.h"
+#include "core/file_sys/patch_manager.h"
+
+#include "core/loader/loader.h"
+
 #include "core/memory/dmnt_cheat_types.h"
 
 #include "core/tools/renderdoc.h"
-
 
 #include "core/crypto/key_manager.h"
 

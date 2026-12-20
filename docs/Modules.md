@@ -25,6 +25,8 @@ This code base is currently in the middle of a conversion to use C++20 Named Mod
     - [nvnflinger](#nvnflinger)
     - [Frontend](#frontend)
     - [The Rest](#the-rest)
+  - [Network](#network)
+  - [Frontend Common](#frontend-common)
 
 ## Web Service
 
@@ -158,3 +160,31 @@ Exports `EmuWindow`, `FramebufferLayout`, and `GraphicsContext`.
 `import common;`
 
 Anything not covered here (e.g. `DynamicLibrary`, `algorithm`, `web_result`) is included in the primary common module.
+
+## Network
+
+`import network;`
+
+Exports symbols:
+
+- `AnnounceMultiplayerRoom::*` (Room, Member, Backend etc)
+- `Core::AnnounceMultiplayerSession`
+- `Network::{Init,Shutdown,GetRoom,GetRoomMember}`
+- `Network::Packet`
+- Room/RoomMember utilities and structs
+- Network socket/protocol types
+- `WebService::WebResult`
+
+## Frontend Common
+
+`import frontend;`
+
+Exports symbols:
+
+- `Config` (abstract base class for ini config files)
+- `ContentManager` - Remove DLC/updates/etc, install NSPs/NCAs, verify content etc.
+- `FrontendCommon::DataManager` - data directory management, `ReadableBytesSize`
+- `FirmwareManager` - key/firmware verification and management
+- `FrontendCommon::{GetModFolder,InstallMod}`
+- `FrontendCommon::GenerateSettings`
+- `UpdateChecker::GetUpdate`

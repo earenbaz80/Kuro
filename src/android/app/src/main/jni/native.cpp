@@ -34,7 +34,6 @@
 #include <core/file_sys/patch_manager.h>
 #include <core/file_sys/savedata_factory.h>
 #include <core/loader/nro.h>
-#include <frontend_common/content_manager.h>
 #include <jni.h>
 
 extern "C" {
@@ -75,8 +74,6 @@ extern "C" {
 #include "core/hle/service/filesystem/filesystem.h"
 #include "core/hle/service/set/system_settings_server.h"
 #include "core/loader/loader.h"
-#include "frontend_common/config.h"
-#include "frontend_common/firmware_manager.h"
 #include "hid_core/frontend/emulated_controller.h"
 #include "hid_core/hid_core.h"
 #include "hid_core/hid_types.h"
@@ -90,11 +87,6 @@ extern "C" {
 #include "video_core/vulkan_common/vulkan_instance.h"
 #include "video_core/vulkan_common/vulkan_surface.h"
 #include "video_core/shader_notify.h"
-#include "network/announce_multiplayer_session.h"
-
-#ifdef ENABLE_UPDATE_CHECKER
-#include "frontend_common/update_checker.h"
-#endif
 
 #ifdef ENABLE_WEB_SERVICE
 import web_service;
@@ -107,6 +99,10 @@ import common;
 import common.settings;
 import common.scm;
 import common.android;
+import common.net;
+
+import network;
+import frontend;
 
 #define jconst [[maybe_unused]] const auto
 #define jauto [[maybe_unused]] auto

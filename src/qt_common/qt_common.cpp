@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "core/hle/service/filesystem/filesystem.h"
-#include "frontend_common/data_manager.h"
 #include "hid_core/hid_core.h"
-#include "network/network.h"
 #include "qt_common.h"
 
 #include "common/logging.h"
@@ -41,6 +39,9 @@ import common.memory;
 import common.fs;
 import common.scm;
 import common.frontend;
+
+import network;
+import frontend;
 
 using namespace Common::Literals;
 

@@ -7,6 +7,7 @@
 #include <format>
 #include <optional>
 #include <thread>
+#include <algorithm>
 
 #include <hid_core/hid_types.h>
 #include <jni.h>
