@@ -43,9 +43,12 @@ Queda en `vendor/jdk21/jdk-21.../`. El `.gitignore` ya lo excluye.
 ## 2. Obtener el código
 
 ```bash
-git clone https://github.com/earenbaz80/Kuro.git
+# mientras la migración no esté en main, usá la rama eden-fork
+git clone -b eden-fork https://github.com/earenbaz80/Kuro.git
 cd Kuro
 ```
+
+Cuando `eden-fork` se fusione en `main`, alcanza con `git clone https://github.com/earenbaz80/Kuro.git`.
 
 Kuro es un fork de Eden: este repositorio ya trae el código de Eden (`src/`, `externals/`,
 `CMakeLists.txt`) con los cambios de Kuro aplicados en el árbol. La app está en `src/android/app` y
