@@ -157,7 +157,7 @@ If your initial configure failed:
 - Evaluate the error and find any related settings
 - See the [CPM docs](CPMUtil.md) to see if you may need to forcefully bundle any packages
 
-Otherwise, feel free to ask for help in Stoat or Discord.
+Otherwise, feel free to ask for help by opening an [issue](https://github.com/earenbaz80/Kuro/issues) on GitHub.
 
 ## Caveats
 

@@ -6,7 +6,7 @@ Eden has lots of different ways that you can contribute to its efforts, even wit
   - Liberapay: <https://liberapay.com/crueter>
   - PayPal: `business@eden-emu.dev`
   - Bitcoin: `bc1pknzdackezf6s5nxqwn6hx940a7e0k3lk7ggpczp9u4jn4a25lnyqrgvdxx`
-- Join our [Discord](https://discord.gg/HstXbPch7X) community
+- Open an [issue](https://github.com/earenbaz80/Kuro/issues) on GitHub
 - Submit [bug reports or feature requests](https://github.com/eden-emulator/Issue-Reports/issues), or on [Codeberg](https://codeberg.org/eden-emu/eden/issues)
 - Contribute to our [translation efforts](./dist/languages/README.md)
 
@@ -31,7 +31,7 @@ Eden is free, open-source, copyleft software, licensed under the terms of the [G
 
 ### Pull Requests
 
-Pull requests are only to be merged by core developers when properly tested and discussions conclude on Discord or other communication channels. Labels are recommended but not required. However, all PRs MUST be namespaced and optionally typed:
+Pull requests are only to be merged by core developers when properly tested and discussions conclude on GitHub or other communication channels. Labels are recommended but not required. However, all PRs MUST be namespaced and optionally typed:
 
 ```txt
 [cmake] refactor: CPM over submodules
@@ -76,6 +76,6 @@ To test your changes, ensure to read the [build documentation](./docs/Build.md) 
 
 ## Non-code Contributions
 
-Alongside the other contribution methods listed up top, you can also choose to contribute through documentation, organization, or community guides. These can be done either through the code contribution methods described above, or created externally and shared via our Discord community.
+Alongside the other contribution methods listed up top, you can also choose to contribute through documentation, organization, or community guides. These can be done either through the code contribution methods described above, or created externally and shared in [Kuro Issues](https://github.com/earenbaz80/Kuro/issues).
 
 If you have an external tool/page that you believe would be handy to integrate/link into Eden, please additionally email our developers at [`developers@eden-emu.dev`](mailto:developers@eden-emu.dev).
