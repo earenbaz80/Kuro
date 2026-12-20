@@ -151,7 +151,7 @@ TOKEN="${GITHUB_TOKEN:-}"
 if [ -z "${TOKEN}" ]; then
     GITHUB_USER="${GITHUB_USER:-earenbaz80}"
     TOKEN="$(printf 'protocol=https\nhost=github.com\nusername=%s\n\n' "${GITHUB_USER}" \
-        | git credential fill 2>/dev/null | sed -n 's/^password=//p' | head -1)"
+        | git credential fill 2>/dev/null | sed -n 's/^password=//p')"
 fi
 if [ -z "${TOKEN}" ]; then
     echo "No hay token de GitHub. Definí GITHUB_TOKEN o guardá la credencial de git." >&2
@@ -172,7 +172,7 @@ else
         echo
         echo "Cambios:"
         if [ -n "${PREV_TAG}" ]; then
-            git -C "${ROOT_HOST}" log --pretty='- %s' "${PREV_TAG}..${TAG}" | head -40
+            git -C "${ROOT_HOST}" log -40 --first-parent --pretty='- %s' "${PREV_TAG}..${TAG}"
         else
             echo "- Primer release de esta versión."
         fi
