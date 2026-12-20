@@ -6,6 +6,11 @@ package com.switchos.switchui
 internal val switchStringExtraTranslations: Map<SwitchLanguage, Map<String, String>> = mapOf(
         SwitchLanguage.DE to mapOf(
             "Battery" to "Akku",
+            "Full" to "Voll",
+            "High" to "Hoch",
+            "Medium" to "Mittel",
+            "Low" to "Niedrig",
+            "Critical" to "Kritisch",
             "Collapse" to "Einklappen",
             "Expand" to "Ausklappen",
             "Theme" to "Design",

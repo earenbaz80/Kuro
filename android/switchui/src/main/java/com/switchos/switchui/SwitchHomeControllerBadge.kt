@@ -23,6 +23,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** Coarse battery level reported for a controller. */
+internal enum class SwitchBatteryLevel { UNKNOWN, CRITICAL, LOW, MEDIUM, HIGH, FULL }
+
+/**
+ * Android reports Joy-Con charge only in coarse steps (Full, High, Normal, Low, Critical),
+ * which reach the app as 100, 70, 55, 10 and 5 %. Map any percentage to that level instead
+ * of showing a fake exact number.
+ */
+internal fun controllerBatteryLevel(percent: Int): SwitchBatteryLevel = when {
+    percent < 0 -> SwitchBatteryLevel.UNKNOWN
+    percent >= 90 -> SwitchBatteryLevel.FULL
+    percent >= 60 -> SwitchBatteryLevel.HIGH
+    percent >= 35 -> SwitchBatteryLevel.MEDIUM
+    percent >= 15 -> SwitchBatteryLevel.LOW
+    else -> SwitchBatteryLevel.CRITICAL
+}
+
 /** Controller pill at the top of the home: glyph, type and battery. */
 @Composable
 internal fun ControllerBadge(
@@ -31,12 +48,12 @@ internal fun ControllerBadge(
     controller: SwitchController,
     barStyle: String
 ) {
-    val battery = controller.batteryPercent
+    val level = controllerBatteryLevel(controller.batteryPercent)
     val batteryColor = when {
         controller.charging -> Color(0xFF22C55E)
-        battery < 0 -> palette.textSecondary
-        battery <= 20 -> Color(0xFFEF4444)
-        battery <= 50 -> Color(0xFFF59E0B)
+        level == SwitchBatteryLevel.UNKNOWN -> palette.textSecondary
+        level == SwitchBatteryLevel.LOW || level == SwitchBatteryLevel.CRITICAL -> Color(0xFFEF4444)
+        level == SwitchBatteryLevel.MEDIUM -> Color(0xFFF59E0B)
         else -> palette.textSecondary
     }
     val badgeShape = RoundedCornerShape(50)
@@ -93,11 +110,18 @@ internal fun ControllerBadge(
             tint = batteryColor,
             modifier = Modifier.size(16.dp)
         )
-        val batteryText = if (battery >= 0) "$battery%" else ""
-        if (controller.charging || battery >= 0) {
+        val batteryText = when (level) {
+            SwitchBatteryLevel.FULL -> t(lang, "Llena", "Full")
+            SwitchBatteryLevel.HIGH -> t(lang, "Alta", "High")
+            SwitchBatteryLevel.MEDIUM -> t(lang, "Media", "Medium")
+            SwitchBatteryLevel.LOW -> t(lang, "Baja", "Low")
+            SwitchBatteryLevel.CRITICAL -> t(lang, "Crítica", "Critical")
+            SwitchBatteryLevel.UNKNOWN -> ""
+        }
+        if (controller.charging || level != SwitchBatteryLevel.UNKNOWN) {
             Text(
                 text = when {
-                    controller.charging && battery >= 0 ->
+                    controller.charging && level != SwitchBatteryLevel.UNKNOWN ->
                         batteryText + " · " + t(lang, "Cargando", "Charging")
                     controller.charging -> t(lang, "Cargando", "Charging")
                     else -> batteryText
