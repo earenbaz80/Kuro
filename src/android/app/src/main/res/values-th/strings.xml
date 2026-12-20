@@ -535,7 +535,7 @@
 <string name="user_data_export_cancelled">ยกเลิกการส่งออกแล้ว</string>
 <string name="user_data_import_failed_description">ตรวจสอบว่าโฟลเดอร์ข้อมูลผู้ใช้อยู่ในรากของโฟลเดอร์ zip และมีไฟล์กำหนดค่าอยู่ที่ config/config.ini แล้วลองอีกครั้ง</string>
 <string name="discord_link" translatable="false">https://github.com/earenbaz80/Kuro/issues</string>
-<string name="stoat_link" translatable="false">https://stt.gg/qKgFEAbH</string>
+<string name="stoat_link" translatable="false">https://github.com/earenbaz80/Kuro/issues</string>
 <string name="x_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
 <string name="website_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
 <string name="github_link" translatable="false">https://github.com/earenbaz80/Kuro</string>

@@ -7837,7 +7837,7 @@ bool MainWindow::LoadROM(const QString& filename, Service::AM::FrontendAppletPar
                     GetResultStatusString(Loader::ResultStatus(error_id)));
                 if (error_id != u16(Loader::ResultStatus::ErrorUnsupportedSwitch2)) {
                     description =
-                        tr("%1<br>Please redump your files or ask on Discord/Stoat for help.",
+                        tr("%1<br>Please redump your files or open an issue on GitHub for help.",
                            "%1 signifies an error string.")
                             .arg(description);
                 }
