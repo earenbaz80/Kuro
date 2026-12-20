@@ -23,13 +23,6 @@ target_sources(frontend_common PUBLIC FILE_SET frontend_common_modules
     settings_generator.ixx
     mod_manager.ixx)
 
-if (ENABLE_UPDATE_CHECKER)
-    target_compile_definitions(frontend_common PRIVATE ENABLE_UPDATE_CHECKER)
-    target_sources(frontend_common PRIVATE update_checker.cpp)
-    target_sources(frontend_common PUBLIC FILE_SET frontend_common_modules
-        TYPE CXX_MODULES FILES update_checker.ixx)
-endif()
-
 create_target_directory_groups(frontend_common)
 target_link_libraries(frontend_common
     PUBLIC core SimpleIni::SimpleIni

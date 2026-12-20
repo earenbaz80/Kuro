@@ -49,6 +49,4 @@ bool DownloadFile(const std::string& url, std::string* data = nullptr,
                   std::optional<std::string> expected_hash = {},
                   QtCommon::Frontend::QtProgressDialog* progress = nullptr, int max_attempts = 3);
 
-void DownloadAsset(const Common::Net::Asset& asset);
-
 } // namespace QtCommon::Net

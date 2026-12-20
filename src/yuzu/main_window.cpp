@@ -143,10 +143,6 @@
 
 #include "qt_common/render/emu_thread.h"
 
-#ifdef ENABLE_UPDATE_CHECKER
-#include "updater/update_dialog.h"
-#endif
-
 import common.settings;
 import network;
 
@@ -846,16 +842,6 @@ MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QSt
     UpdateWindowTitle();
 
     show();
-
-#ifdef ENABLE_UPDATE_CHECKER
-    if (UISettings::values.check_for_updates) {
-        update_future = QtConcurrent::run(
-            []() -> std::optional<Common::Net::Release> { return UpdateChecker::GetUpdate(); });
-        update_watcher.connect(&update_watcher, &QFutureWatcher<QString>::finished, this,
-                               &MainWindow::OnEmulatorUpdateAvailable);
-        update_watcher.setFuture(update_future);
-    }
-#endif
 
     // Setup content providers.
     QtCommon::SetupContentProviders();
@@ -10072,17 +10058,6 @@ void MainWindow::OnCaptureScreenshot() {
 #endif
     render_window->CaptureScreenshot(filename);
 }
-
-#ifdef ENABLE_UPDATE_CHECKER
-void MainWindow::OnEmulatorUpdateAvailable() {
-    std::optional<Common::Net::Release> version = update_future.result();
-    if (!version)
-        return;
-
-    UpdateDialog dialog(version.value(), this);
-    dialog.exec();
-}
-#endif
 
 std::string MainWindow::CreateTASFramesString(
     std::array<size_t, InputCommon::TasInput::PLAYER_NUMBER> frames) const {

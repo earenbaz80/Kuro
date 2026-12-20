@@ -99,7 +99,6 @@ import common;
 import common.settings;
 import common.scm;
 import common.android;
-import common.net;
 
 import network;
 import frontend;
@@ -1947,102 +1946,6 @@ JNIEXPORT void JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_updatePowerState(
     g_is_charging.store(isCharging, std::memory_order_relaxed);
     g_has_battery.store(hasBattery, std::memory_order_relaxed);
 }
-
-JNIEXPORT jboolean JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_isUpdateCheckerEnabled(
-        JNIEnv* env,
-        jobject obj) {
-#ifdef ENABLE_UPDATE_CHECKER
-    return JNI_TRUE;
-#else
-    return JNI_FALSE;
-#endif
-    }
-
-JNIEXPORT jboolean JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_isNightlyBuild(
-    JNIEnv* env,
-    jobject obj) {
-#ifdef NIGHTLY_BUILD
-    return JNI_TRUE;
-#else
-    return JNI_FALSE;
-#endif
-}
-
-#ifdef ENABLE_UPDATE_CHECKER
-
-
-JNIEXPORT jobject JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_checkForUpdate(
-        JNIEnv* env,
-        jobject obj) {
-    std::optional<Common::Net::Release> release = UpdateChecker::GetUpdate();
-    if (!release) return nullptr;
-
-    const std::string tag = release->tag_name;
-    const std::string title = release->name;
-    const std::string body = release->body;
-    const std::string url = release->html_url;
-
-    // Android *should* only ever define a single asset.
-    // If not, something has gone wrong, but the Kotlin side can handle it.
-    const auto assets = Common::Net::GetPlatformAssets(release.value());
-
-    jclass updateResultClass = env->FindClass("org/yuzu/yuzu_emu/NativeLibrary$UpdateResult");
-    if (!updateResultClass) {
-        LOG_ERROR(Frontend, "Could not find UpdateResult class");
-        return nullptr;
-    }
-
-    jmethodID updateResultCtor = env->GetMethodID(updateResultClass, "<init>", "()V");
-
-    if (!updateResultCtor) {
-        LOG_ERROR(Frontend, "Could not find UpdateResult ctor");
-        env->DeleteLocalRef(updateResultClass);
-        return nullptr;
-    }
-
-    jmethodID setTag = env->GetMethodID(updateResultClass, "setTag", "(Ljava/lang/String;)V");
-    jmethodID setTitle = env->GetMethodID(updateResultClass, "setTitle", "(Ljava/lang/String;)V");
-    jmethodID setBody = env->GetMethodID(updateResultClass, "setBody", "(Ljava/lang/String;)V");
-    jmethodID setUrl = env->GetMethodID(updateResultClass, "setUrl", "(Ljava/lang/String;)V");
-    jmethodID addAsset = env->GetMethodID(updateResultClass, "addAsset", "(Ljava/lang/String;)V");
-
-    jobject updateResult = env->NewObject(updateResultClass, updateResultCtor);
-
-    LOG_DEBUG(Frontend, "Tag: {}", tag);
-    LOG_DEBUG(Frontend, "Title: {}", title);
-    LOG_DEBUG(Frontend, "Body: {}", body);
-    LOG_DEBUG(Frontend, "Url: {}", url);
-
-    const auto jtag = env->NewStringUTF(tag.c_str());
-    const auto jtitle = env->NewStringUTF(title.c_str());
-    const auto jbody = env->NewStringUTF(body.c_str());
-    const auto jurl = env->NewStringUTF(url.c_str());
-
-    env->CallVoidMethod(updateResult, setTag, jtag);
-    env->CallVoidMethod(updateResult, setTitle, jtitle);
-    env->CallVoidMethod(updateResult, setBody, jbody);
-    env->CallVoidMethod(updateResult, setUrl, jurl);
-
-    // TODO(crueter): Handling for multiple assets?
-    // TODO(crueter): Digest verification
-    // Maybe another data class x(
-    for (const Common::Net::NamedAsset &a : assets) {
-        const auto jaurl = env->NewStringUTF(a.asset.browser_download_url.c_str());
-        env->CallVoidMethod(updateResult, addAsset, jaurl);
-        env->DeleteLocalRef(jaurl);
-    }
-
-    env->DeleteLocalRef(jtag);
-    env->DeleteLocalRef(jtitle);
-    env->DeleteLocalRef(jbody);
-    env->DeleteLocalRef(jurl);
-
-    env->DeleteLocalRef(updateResultClass);
-
-    return updateResult;
-}
-
-#endif
 
 JNIEXPORT jstring JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_getBuildVersion(
         JNIEnv* env,

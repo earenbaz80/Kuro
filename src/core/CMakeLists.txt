@@ -565,8 +565,6 @@ add_library(core STATIC
     hle/service/bcat/news/msgpack.h
     hle/service/bcat/news/news_data_service.cpp
     hle/service/bcat/news/news_data_service.h
-    hle/service/bcat/news/builtin_news.cpp
-    hle/service/bcat/news/builtin_news.h
     hle/service/bcat/news/news_storage.cpp
     hle/service/bcat/news/news_storage.h
     hle/service/bcat/news/news_database_service.cpp

@@ -25,11 +25,6 @@ if (YUZU_STATIC_BUILD)
     add_compile_definitions(QT_STATICPLUGIN)
 endif()
 
-# Build identifiers
-if (NIGHTLY_BUILD)
-    add_compile_definitions(NIGHTLY_BUILD)
-endif()
-
 # Legacy (android only)
 if (YUZU_LEGACY)
     message(WARNING "Making legacy build. Performance may suffer.")

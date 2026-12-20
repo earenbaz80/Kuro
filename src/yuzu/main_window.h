@@ -39,16 +39,7 @@
 #include <QtDBus/QDBusInterface>
 #endif
 
-#ifdef ENABLE_UPDATE_CHECKER
-#include <QFuture>
-#include <QFutureWatcher>
-#endif
-
 #include "qt_common/config/qt_config.h"
-
-#ifdef ENABLE_UPDATE_CHECKER
-import common.net;
-#endif
 
 import common.uuid;
 import common.types;
@@ -466,10 +457,6 @@ private slots:
     void OnEmulationStopped();
     void OnEmulationStopTimeExpired();
 
-#ifdef ENABLE_UPDATE_CHECKER
-    void OnEmulatorUpdateAvailable();
-#endif
-
 private:
     void RemovePlayTimeData(u64 program_id);
     bool SelectRomFSDumpTarget(const FileSys::ContentProvider&, u64 program_id,
@@ -523,11 +510,6 @@ private:
     std::unique_ptr<DiscordRPC::DiscordInterface> discord_rpc;
     std::unique_ptr<PlayTime::PlayTimeManager> play_time_manager;
     std::shared_ptr<InputCommon::InputSubsystem> input_subsystem;
-
-#ifdef ENABLE_UPDATE_CHECKER
-    QFuture<std::optional<Common::Net::Release>> update_future;
-    QFutureWatcher<std::optional<Common::Net::Release>> update_watcher;
-#endif
 
     MultiplayerState* multiplayer_state = nullptr;
 

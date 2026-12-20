@@ -45,9 +45,6 @@ if (ARCHITECTURE_arm64)
 endif()
 
 target_link_libraries(yuzu-android PRIVATE ${FFmpeg_LIBRARIES} OpenSSL::SSL jacinth::jacinth)
-if (ENABLE_UPDATE_CHECKER)
-    target_compile_definitions(yuzu-android PUBLIC ENABLE_UPDATE_CHECKER)
-endif()
 
 set(CPACK_PACKAGE_EXECUTABLES ${CPACK_PACKAGE_EXECUTABLES} yuzu-android)
 

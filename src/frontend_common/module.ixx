@@ -10,6 +10,3 @@ export import :firmware;
 export import :mod;
 export import :generator;
 
-#ifdef ENABLE_UPDATE_CHECKER
-export import :update;
-#endif
