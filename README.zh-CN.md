@@ -7,6 +7,8 @@ Kuro 是一款基于 Eden/yuzu 的 Android 版 Nintendo Switch 模拟器，拥�
 ## 功能
 
 - 独立主菜单，包含游戏轮播、手柄状态指示和快捷操作。
+- 主菜单和设置使用自有图标和自有视觉风格，不再使用 Material 图标。
+- 设置和玩家控制屏幕已迁移到 Jetpack Compose。
 - Nintendo Switch 风格设置：外观、语言、控制、模拟、图形、音频和数据。
 - 设备配置可根据手机自动优化性能。
 - GPU 驱动管理，包括在 Adreno GPU 上支持 Turnip。
@@ -14,6 +16,7 @@ Kuro 是一款基于 Eden/yuzu 的 Android 版 Nintendo Switch 模拟器，拥�
 - 支持手柄和 Joy-Con、震动、陀螺仪和按键叠加层。
 - 性能叠加层、后处理效果、帧生成和画面放大。
 - 内置图库，用于查看 Kuro 保存的截图。
+- 诊断导出（版本、设备、GPU、配置和日志，含主日志 `kuro_log.txt`）用于报告问题。
 - 支持西班牙语、德语、英语等多种语言。
 
 ## 系统要求

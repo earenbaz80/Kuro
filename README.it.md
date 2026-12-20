@@ -7,6 +7,8 @@ Kuro è un emulatore Nintendo Switch per Android basato su Eden/yuzu, con un'int
 ## Funzionalità
 
 - Menu iniziale personalizzato con carosello dei giochi, indicatori dei controller e scorciatoie rapide.
+- Icone e identità visiva proprie nel menu iniziale e nelle impostazioni, al posto delle icone Material.
+- Impostazioni e schermate dei controlli dei giocatori migrate a Jetpack Compose.
 - Impostazioni in stile Nintendo Switch: aspetto, lingua, controlli, emulazione, grafica, audio e dati.
 - Profili del dispositivo per ottimizzare automaticamente le prestazioni in base al telefono.
 - Gestione dei driver GPU, incluso il supporto Turnip sulle GPU Adreno.
@@ -14,6 +16,7 @@ Kuro è un emulatore Nintendo Switch per Android basato su Eden/yuzu, con un'int
 - Supporto per controller e Joy-Con, vibrazione, giroscopio e overlay di input.
 - Overlay delle prestazioni, effetti di post-elaborazione, generazione dei frame e upscaling.
 - Galleria integrata per gli screenshot salvati da Kuro.
+- Esportazione diagnostica (versione, dispositivo, GPU, configurazione e registri, incluso il registro principale `kuro_log.txt`) per segnalare problemi.
 - Traduzioni in spagnolo, tedesco, inglese e altre lingue.
 
 ## Requisiti

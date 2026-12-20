@@ -191,6 +191,10 @@ El APK es solo `arm64-v8a` y pide Android 13 o más (`minSdk 33` del flavor `mai
 firmware ni claves. El APK Release usa `versionName` `1.1.2`, no es depurable y se firma con
 `debug.keystore` si no definís `ANDROID_KEYSTORE_FILE`.
 
+**Interfaz.** El Home Menu y los Ajustes usan iconos e identidad visual propios en lugar de los
+iconos de Material. Los Ajustes y las pantallas de controles de jugador están migrados a Jetpack
+Compose.
+
 **Tiempo de carga de Police Stories.** Con el arreglo de subidas del parche
 `0003-upload-subblock.patch`, al abrir el juego aparecen los logos y el menú de título a unos 60 FPS
 en unos 20 segundos desde que tocás Start (medido en un teléfono con Adreno 840). Antes tardaba
@@ -210,8 +214,15 @@ adb shell run-as dev.eden.eden_emulator.debug cat kuro_crash.log > kuro_crash.tx
 ```
 
 La traza del abort (`SetTerminateResult: result=0x1a80a`, `Break: Userspace PANIC!` y las direcciones
-de `nnSdk`) queda también en `files/log/eden_log.txt`, dentro de
-`/storage/emulated/0/Android/data/dev.eden.eden_emulator.debug/`.
+de `nnSdk`) queda también en `files/log/kuro_log.txt`, dentro de
+`/storage/emulated/0/Android/data/dev.eden.eden_emulator.debug/`. `kuro_log.txt` es el nombre actual
+del log; `eden_log.txt` se sigue leyendo como nombre legado.
+
+**Diagnóstico y log.** El log principal de Kuro es `kuro_log.txt`, en `files/log/` dentro de la
+carpeta de datos de la app. La opción de exportar diagnóstico de los Ajustes arma un ZIP con
+`info/diagnostics.txt` (versión, dispositivo y GPU), `config/config.ini` y los registros:
+`kuro_log.txt` y su versión anterior `kuro_log.txt.old.txt`, el legado `eden_log.txt` (y su
+`.old.txt`) y `kuro_crash.log`. No incluye claves, firmware, juegos ni guardados.
 
 ## 8. Si algo falla
 
