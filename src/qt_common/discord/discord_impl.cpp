@@ -72,7 +72,7 @@ std::string DiscordImpl::GetGameString(const std::string& title) {
 static constexpr char DEFAULT_DISCORD_TEXT[] = "Kuro is an emulator for the Nintendo Switch";
 static constexpr char DEFAULT_DISCORD_IMAGE[] =
     "https://raw.githubusercontent.com/earenbaz80/Kuro/refs/heads/main/dist/qt_themes/default/icons/256x256/"
-    "eden.png";
+    "kuro.png";
 
 void DiscordImpl::UpdateGameStatus(std::string_view game_url, bool has_boxart) {
     const std::string url = std::string{has_boxart ? game_url : DEFAULT_DISCORD_IMAGE};

@@ -7,8 +7,8 @@
       "layers" : [
         {
           "fill" : "none",
-          "image-name" : "dev.eden_emu.eden.svg",
-          "name" : "dev.eden_emu.eden",
+          "image-name" : "dev.kuro.kuro.svg",
+          "name" : "dev.kuro.kuro",
           "position" : {
             "scale" : 1.8,
             "translation-in-points" : [

@@ -9162,7 +9162,7 @@ void MainWindow::OpenURL(const QUrl& url) {
 }
 
 void MainWindow::OnOpenModsPage() {
-    OpenURL(QUrl(QStringLiteral("https://github.com/eden-emulator/yuzu-mod-archive")));
+    OpenURL(QUrl(QStringLiteral("https://github.com/earenbaz80/Kuro")));
 }
 
 void MainWindow::OnOpenUserHandbook() {

@@ -371,7 +371,7 @@ void SetupApplication() {
 
     // Fix the Wayland appId. This needs to match the name of the .desktop file without the .desktop
     // suffix.
-    QGuiApplication::setDesktopFileName(QStringLiteral("dev.eden_emu.eden"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("dev.kuro.kuro"));
 #endif
 
     // Enables the core to make the qt created contexts current on std::threads

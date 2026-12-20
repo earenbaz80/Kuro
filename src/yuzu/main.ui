@@ -15,7 +15,7 @@
   </property>
   <property name="windowIcon">
    <iconset resource="yuzu.qrc">
-    <normaloff>:/img/eden.ico</normaloff>:/img/eden.ico</iconset>
+    <normaloff>:/img/kuro.ico</normaloff>:/img/kuro.ico</iconset>
   </property>
   <property name="tabShape">
    <enum>QTabWidget::TabShape::Rounded</enum>
