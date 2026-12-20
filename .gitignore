@@ -114,3 +114,6 @@ server.js
 
 # Local backup archives
 .backups/
+
+# Gradle build folders in subprojects (switchui, app, etc.)
+build/
