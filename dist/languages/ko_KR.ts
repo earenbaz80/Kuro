@@ -6603,16 +6603,6 @@ Drag points to change position, or double-click table cells to edit values.</sou
         <translation>웹 서비스 구성은 공개 방이 호스팅되지 않을 때만 변경할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>디스코드 알림</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>디스코드 상태에 현재 게임 표시</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

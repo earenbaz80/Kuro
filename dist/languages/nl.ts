@@ -6514,16 +6514,6 @@ Versleep punten om de positie te veranderen, of dubbelklik op tabelcellen om waa
         <translation>De configuratie van de webservice kan alleen worden gewijzigd als er geen openbare ruimte wordt gehost.</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Aanwezigheid in Discord</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>Toon huidige game in uw Discord-status</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

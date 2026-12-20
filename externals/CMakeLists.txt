@@ -89,24 +89,6 @@ endif()
 # Vulkan stuff
 AddDependentPackages(vulkan-headers vulkan-utility-libraries)
 
-# DiscordRPC
-if (USE_DISCORD_PRESENCE)
-    if (ARCHITECTURE_arm64)
-        add_compile_definitions(RAPIDJSON_ENDIAN=RAPIDJSON_LITTLEENDIAN)
-    endif()
-
-    AddJsonPackage(discord-rpc)
-
-    if (DiscordRPC_ADDED)
-        target_include_directories(discord-rpc INTERFACE ${DiscordRPC_SOURCE_DIR}/include)
-        add_library(DiscordRPC::discord-rpc ALIAS discord-rpc)
-
-        if (NOT CXX_CL)
-            target_compile_options(discord-rpc PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:-w>)
-        endif()
-    endif()
-endif()
-
 # SimpleIni
 AddJsonPackage(simpleini)
 

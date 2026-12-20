@@ -6588,16 +6588,6 @@ Trascina i punti per cambiare posizione, oppure clicca due volte la cella in tab
         <translation>La configurazione del servizio web può essere cambiata solo quando non si sta ospitando una stanza pubblica.</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Discord Presence</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>Mostra il gioco in uso nel tuo stato di Discord</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

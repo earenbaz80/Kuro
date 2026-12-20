@@ -6517,16 +6517,6 @@ Arrossegui els punts per a canviar la posició, o faci doble clic a les cel·les
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Presència al Discord</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>Mostrar el joc actual al seu estat de Discord</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

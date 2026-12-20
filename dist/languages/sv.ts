@@ -6611,16 +6611,6 @@ Dra punkterna för att ändra position, eller dubbelklicka på tabellcellerna f�
         <translation>Webbtjänstkonfigurationen kan endast ändras när ett offentligt rum inte är värd.</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Discord-närvaro</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>Visa aktuellt spel i din Discord-status</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

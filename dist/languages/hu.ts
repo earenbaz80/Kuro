@@ -6498,16 +6498,6 @@ Húzd a pontokat a pozíció megváltoztatásához, vagy kattints duplán a táb
         <translation>A webes szolgáltatás konfigurációja csak akkor módosítható, ha nincs nyilvános szoba megnyitva.</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Discord jelenlét</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>Jelenlegi játék megjelenítése a Discord állapotodban</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

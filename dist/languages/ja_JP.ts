@@ -6521,16 +6521,6 @@ Drag points to change position, or double-click table cells to edit values.</sou
         <translation>Webサービスの設定は、公開ルームがホストされていない時にのみ変更することができます。</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Discord 連携</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>Discordのステータスに実行中のゲームを表示</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

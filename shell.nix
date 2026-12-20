@@ -22,6 +22,6 @@ pkgs.mkShellNoCC {
     # eden-cli
     SDL3
     # optional components
-    discord-rpc gamemode
+    gamemode
   ];
 }

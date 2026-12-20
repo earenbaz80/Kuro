@@ -6599,16 +6599,6 @@ Arrastre los puntos para cambiar de posición, o haga doble clic en las celdas d
         <translation>La configuración del servicio web solo puede ser cambiada cuando una sala pública no esté siendo alojada.</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Presencia de Discord</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>Mostrar el juego actual en el estado de Discord</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

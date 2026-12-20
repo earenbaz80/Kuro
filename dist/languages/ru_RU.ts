@@ -6594,16 +6594,6 @@ Drag points to change position, or double-click table cells to edit values.</sou
         <translation>Настройки веб-службы могут быть изменены только в том случае, когда не хостится публичная комната.</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Discord Presence</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>Показывать текущую игру в вашем статусе Discord</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

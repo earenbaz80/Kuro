@@ -11,7 +11,6 @@
 #include <QRegularExpressionValidator>
 
 #include <QtConcurrentRun>
-#include "qt_common/config/uisettings.h"
 #include "ui_configure_web.h"
 
 import common.settings;

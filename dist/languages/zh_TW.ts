@@ -6545,16 +6545,6 @@ Drag points to change position, or double-click table cells to edit values.</sou
         <translation>公共房间未被开放时，才能更改 Web 服务配置项。</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="82"/>
-        <source>Discord Presence</source>
-        <translation>Discord 狀態</translation>
-    </message>
-    <message>
-        <location filename="../../src/yuzu/configuration/configure_web.ui" line="88"/>
-        <source>Show Current Game in your Discord Status</source>
-        <translation>在 Discord 遊戲狀態上顯示目前的遊戲</translation>
-    </message>
-    <message>
         <location filename="../../src/yuzu/configuration/configure_web.cpp" line="75"/>
         <source>All Good</source>
         <comment>Tooltip</comment>

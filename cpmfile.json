@@ -45,13 +45,6 @@
         "repo": "mozilla/cubeb",
         "version": "fa02160712"
     },
-    "discord-rpc": {
-        "find_args": "MODULE",
-        "hash": "7efa4068ba89cce86db8dabea76e05dce53d1ad03925351f492b0cef79dd9d7229917dfed47e42c966805be108c6a5caaa6347f3e4f81d39caa92c108fc3d02c",
-        "package": "DiscordRPC",
-        "repo": "eden-emulator/discord-rpc",
-        "version": "2f5ef314a8"
-    },
     "enet": {
         "find_args": "MODULE",
         "hash": "a0d2fa8c957704dd49e00a726284ac5ca034b50b00d2b20a94fa1bbfbb80841467834bfdc84aa0ed0d6aab894608fd6c86c3b94eee46343f0e6d9c22e391dbf9",
