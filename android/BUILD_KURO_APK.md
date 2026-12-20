@@ -55,12 +55,14 @@ y `web/` (prototipo web). No hay que clonar Eden aparte ni aplicar parches.
 La base de Eden es el commit `bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6`. Los cambios que antes
 se aplicaban como parches (`0001`–`0009`: arreglos de build, manejador de fallos, carga rápida,
 perfil por defecto, capa nativa, rendimiento multimedia, optimización del build Debug y la app Kuro
-completa) ya están aplicados acá; quedaron en el historial de `main` hasta el tag `v1.1.2`. El README
-original de Eden está en `README.eden.md`.
+completa) ya están aplicados en el árbol. La historia de `main` solo tiene commits de Kuro; los
+commits de Eden no están en esta rama. El README original de Eden está en `README.eden.md`.
 
-Para ver qué cambió Kuro sobre Eden:
+Para ver qué cambió Kuro sobre Eden, traé el commit base de Eden y comparalo:
 
 ```bash
+git remote add eden https://git.eden-emu.dev/eden-emu/eden.git   # si no existe
+git fetch eden bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6
 git diff bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6..HEAD
 ```
 
@@ -340,17 +342,21 @@ manual.
 El remoto `eden` del repositorio apunta a `https://git.eden-emu.dev/eden-emu/eden.git`. La base
 actual de Eden es `bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6`.
 
+`main` no comparte historia con Eden: solo tiene commits de Kuro. Por eso `git merge` no sirve.
+Para actualizar, traé Eden y aplicá el diff entre la base y el commit nuevo:
+
 ```bash
 git fetch eden
 git log --oneline -5 FETCH_HEAD
-git merge <commit de Eden>        # o git rebase <commit de Eden>
+git diff bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6..FETCH_HEAD | git apply -3
 ```
 
 Los conflictos aparecerán sobre todo en `src/android/app`, que es donde está la mayor parte de Kuro,
 y además en `src/core`, `src/common`, `src/video_core`, `src/input_common`, `src/shader_recompiler`
 y `.github/workflows`. Después de resolverlos, compilá con `android/scripts/build-kuro-apk.sh` y
-probá el APK. `git diff <commit base>..HEAD` muestra todo lo que es de Kuro sobre ese Eden.
+probá el APK. `git diff <commit base>..HEAD` muestra todo lo que es de Kuro sobre ese Eden; si Eden
+avanza, actualizá el hash de la base en esta guía.
 
 El workflow de CI de Eden (`.github/workflows/android-kotlin-ci.yml`) no está en esta rama: usa
 `android-actions/setup-android@v3`, que falla, y clona la rama `main` de Kuro en vez de usar
-`android/switchui` local. Si un merge lo trae de vuelta, borralo o desactivalo.
+`android/switchui` local. Si el diff lo trae de vuelta, borralo o desactivalo.
