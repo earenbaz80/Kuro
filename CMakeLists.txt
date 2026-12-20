@@ -64,7 +64,6 @@ if (YUZU_STATIC_ROOM)
     set(ENABLE_QT OFF)
     set(YUZU_CMD OFF)
     set(ENABLE_CUBEB OFF)
-    set(USE_DISCORD_PRESENCE OFF)
     set(BUILD_TESTING OFF)
     set(ENABLE_WEB_SERVICE OFF)
     set(ENABLE_LIBUSB OFF)
@@ -255,8 +254,6 @@ mark_as_advanced(FORCE ENABLE_OPENGL)
 
 option(ENABLE_WEB_SERVICE "Enable web services (multiplayer, etc.)" ON)
 option(ENABLE_WIFI_SCAN "Enable WiFi scanning" OFF)
-
-cmake_dependent_option(USE_DISCORD_PRESENCE "Enables Discord Rich Presence" OFF "ENABLE_QT" OFF)
 
 option(YUZU_TESTS "Compile tests" "${BUILD_TESTING}")
 
@@ -578,10 +575,6 @@ if (NOT YUZU_STATIC_ROOM)
 
     if (NOT ANDROID)
         find_package(SDL3)
-    endif()
-
-    if (USE_DISCORD_PRESENCE)
-        find_package(DiscordRPC)
     endif()
 
     if (ENABLE_CUBEB)

@@ -95,10 +95,6 @@ struct KeyboardInitializeParameters;
 struct ProfileSelectParameters;
 } // namespace Core::Frontend
 
-namespace DiscordRPC {
-class DiscordInterface;
-}
-
 namespace PlayTime {
 class PlayTimeManager;
 }
@@ -304,7 +300,6 @@ private:
     void BootGameFromList(const QString& filename, StartGameType with_config);
     void ShutdownGame();
 
-    void SetDiscordEnabled(bool state);
     void LoadAmiibo(const QString& filename);
 
     bool SelectAndSetCurrentUser(const Core::Frontend::ProfileSelectParameters& parameters);
@@ -507,7 +502,6 @@ private:
 
     std::unique_ptr<Ui::MainWindow> ui;
 
-    std::unique_ptr<DiscordRPC::DiscordInterface> discord_rpc;
     std::unique_ptr<PlayTime::PlayTimeManager> play_time_manager;
     std::shared_ptr<InputCommon::InputSubsystem> input_subsystem;
 

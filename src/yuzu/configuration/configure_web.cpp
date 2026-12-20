@@ -27,10 +27,6 @@ ConfigureWeb::ConfigureWeb(QWidget* parent)
 
     ui->edit_username->setValidator(username_validator);
 
-#ifndef USE_DISCORD_PRESENCE
-    ui->discord_group->setVisible(false);
-#endif
-
     SetConfiguration();
     RetranslateUI();
 }
@@ -55,12 +51,9 @@ void ConfigureWeb::SetConfiguration() {
     ui->edit_username->setText(QString::fromStdString(Settings::values.eden_username.GetValue()));
 
     VerifyLogin();
-
-    ui->toggle_discordrpc->setChecked(UISettings::values.enable_discord_presence.GetValue());
 }
 
 void ConfigureWeb::ApplyConfiguration() {
-    UISettings::values.enable_discord_presence = ui->toggle_discordrpc->isChecked();
     Settings::values.eden_username = ui->edit_username->text().toStdString();
 }
 

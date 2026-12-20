@@ -147,9 +147,6 @@ struct Values {
 #endif
                                             "enable_gamemode", Category::UiGeneral};
 
-    // Discord RPC
-    Setting<bool> enable_discord_presence{linkage, false, "enable_discord_presence", Category::Ui};
-
     // logging
     Setting<bool> show_console{linkage, false, "showConsole", Category::Ui};
 

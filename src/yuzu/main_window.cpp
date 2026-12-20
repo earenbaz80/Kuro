@@ -32,7 +32,6 @@
 #endif
 
 #include "main_window.h"
-#include "qt_common/discord/discord.h"
 #include "ui_main.h"
 
 // Other Yuzu stuff //
@@ -312,12 +311,6 @@ static void RemoveTitlebarFilter() {
 #endif
 
 using namespace Common::Literals;
-
-#include "qt_common/discord/discord.h"
-
-#ifdef USE_DISCORD_PRESENCE
-#include "qt_common/discord/discord_impl.h"
-#endif
 
 #ifdef QT_STATICPLUGIN
 #include <QtPlugin>
@@ -817,9 +810,6 @@ MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QSt
 
     default_theme_paths = QIcon::themeSearchPaths();
     UpdateUITheme();
-
-    SetDiscordEnabled(UISettings::values.enable_discord_presence.GetValue());
-    discord_rpc->Update();
 
     play_time_manager = std::make_unique<PlayTime::PlayTimeManager>();
 
@@ -8053,7 +8043,6 @@ bool MainWindow::OnShutdownBegin() {
     }
 
     QtCommon::system->SetShuttingDown(true);
-    discord_rpc->Pause();
 
     RequestGameExit();
     QtCommon::emu_thread->disconnect();
@@ -8110,7 +8099,6 @@ void MainWindow::OnEmulationStopped() {
 
     emulation_running = false;
 
-    discord_rpc->Update();
     Common::FeralGamemode::Stop();
 
     // The emulation is stopped, so closing the window or not does not matter anymore
@@ -8973,7 +8961,6 @@ void MainWindow::OnStartGame() {
     play_time_manager->SetProgramId(QtCommon::system->GetApplicationProcessProgramID());
     play_time_manager->Start();
 
-    discord_rpc->Update();
     Common::FeralGamemode::Start();
 }
 
@@ -9387,7 +9374,6 @@ void MainWindow::OnConfigure() {
     // (The Controls tab sets controllers up itself: the overlay gives them back first)
     SetCheatOverlayFocus(false);
     const auto old_theme = UISettings::values.theme;
-    const bool old_discord_presence = UISettings::values.enable_discord_presence.GetValue();
     const auto old_language_index = Settings::values.language_index.GetValue();
     const bool old_gamemode = UISettings::values.enable_gamemode.GetValue();
 
@@ -9462,9 +9448,6 @@ void MainWindow::OnConfigure() {
 
     if (UISettings::values.theme != old_theme) {
         UpdateUITheme();
-    }
-    if (UISettings::values.enable_discord_presence.GetValue() != old_discord_presence) {
-        SetDiscordEnabled(UISettings::values.enable_discord_presence.GetValue());
     }
     if (UISettings::values.enable_gamemode.GetValue() != old_gamemode) {
         SetGamemodeEnabled(UISettings::values.enable_gamemode.GetValue());
@@ -10564,18 +10547,6 @@ void MainWindow::OnLanguageChanged(const QString& locale) {
     ui->retranslateUi(this);
     multiplayer_state->retranslateUi();
     UpdateWindowTitle();
-}
-
-void MainWindow::SetDiscordEnabled([[maybe_unused]] bool state) {
-#ifdef USE_DISCORD_PRESENCE
-    if (state)
-        discord_rpc = std::make_unique<DiscordRPC::DiscordImpl>(*QtCommon::system);
-    else
-        discord_rpc = std::make_unique<DiscordRPC::NullImpl>();
-#else
-    discord_rpc = std::make_unique<DiscordRPC::NullImpl>();
-#endif
-    discord_rpc->Update();
 }
 
 void MainWindow::SetGamemodeEnabled(bool state) {

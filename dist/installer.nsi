@@ -175,7 +175,6 @@ Section Uninstall
   DeleteRegKey HKCU "Software\Classes\.kip"
   DeleteRegKey HKCU "Software\Classes\$(^Name)"
 
-  DeleteRegKey HKCU "Software\Classes\discord-1397286652128264252"
 
   DeleteRegKey HKCU "${PRODUCT_UNINST_KEY}"
   DeleteRegKey HKCU "${PRODUCT_DIR_REGKEY}"

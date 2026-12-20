@@ -39,21 +39,10 @@ add_library(qt_common STATIC
     qt_string_lookup.h
     qt_compat.h
 
-    discord/discord.h
     render/context.h
     render/emu_thread.h render/emu_thread.cpp)
 
 create_target_directory_groups(qt_common)
-
-if (USE_DISCORD_PRESENCE)
-    target_sources(qt_common PRIVATE
-        discord/discord_impl.cpp
-        discord/discord_impl.h
-    )
-    target_link_libraries(qt_common PUBLIC DiscordRPC::discord-rpc)
-
-    target_compile_definitions(qt_common PUBLIC USE_DISCORD_PRESENCE)
-endif()
 
 # TODO(crueter)
 target_link_libraries(qt_common PRIVATE Qt6::Widgets)
