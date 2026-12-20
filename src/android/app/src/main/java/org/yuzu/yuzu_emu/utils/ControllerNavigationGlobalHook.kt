@@ -129,7 +129,9 @@ object ControllerNavigationGlobalHook {
             if (!isControllerInput(event)) {
                 return delegate.dispatchKeyEvent(event)
             }
-            if (!isConfirmAction(event.keyCode) && !isBackAction(event.keyCode)) {
+            if (!isConfirmAction(event.keyCode) && !isBackAction(event.keyCode) &&
+                !SwitchControllerMapping.isFocusNavigationKey(event.keyCode)
+            ) {
                 return delegate.dispatchKeyEvent(event)
             }
 
@@ -394,6 +396,14 @@ object ControllerNavigationGlobalHook {
                 event.source,
                 SwitchControllerDetection.deviceFor(event)
             )
+        }
+
+        private fun isConfirmAction(keyCode: Int): Boolean {
+            return keyCode == KeyEvent.KEYCODE_BUTTON_A
+        }
+
+        private fun isBackAction(keyCode: Int): Boolean {
+            return keyCode == KeyEvent.KEYCODE_BUTTON_B
         }
 
         private fun isControllerMotion(event: MotionEvent): Boolean {
