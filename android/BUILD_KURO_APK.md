@@ -353,9 +353,143 @@ git diff bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6..FETCH_HEAD | git apply -3
 
 Los conflictos aparecerán sobre todo en `src/android/app`, que es donde está la mayor parte de Kuro,
 y además en `src/core`, `src/common`, `src/video_core`, `src/input_common`, `src/shader_recompiler`
-y `.github/workflows`. Después de resolverlos, compilá con `android/scripts/build-kuro-apk.sh` y
-probá el APK. `git diff <commit base>..HEAD` muestra todo lo que es de Kuro sobre ese Eden; si Eden
-avanza, actualizá el hash de la base en esta guía.
+y `.github/workflows`. `git apply -3` aplica los cambios que no chocan y deja los que chocan en el
+árbol y en el índice (`UU` en `git status`), con los marcadores `<<<<<<< ours` (lo que ya está en
+`main`, de Kuro) y `>>>>>>> theirs` (lo que viene de Eden). Al terminar, borrá los marcadores, hacé
+`git add` de cada archivo resuelto, compilá con `android/scripts/build-kuro-apk.sh` y probá el APK.
+`git diff <commit base>..HEAD` muestra todo lo que es de Kuro sobre ese Eden; si Eden avanza, actualizá
+el hash de la base en esta guía.
+
+### Conflictos con el diff actual de Eden (`bdfc5a1..dac08f9fc5`)
+
+Con la base `bdfc5a1` y el commit actual de Eden (`dac08f9fc5`, 11 commits nuevos), el diff toca 160
+archivos y deja 3 archivos en conflicto (5 hunks). Los tres vienen del mismo cambio de Eden en
+Android (`d0429c78eb`: botón START, quick menu y drawer). El resto se aplica limpio.
+
+#### `EmulationActivity.kt` (1 hunk)
+
+Archivo: `src/android/app/src/main/java/org/yuzu/yuzu_emu/activities/EmulationActivity.kt`, en
+`dispatchKeyEvent`. Choca el botón `KEYCODE_BUTTON_MODE` de Kuro (saca captura de pantalla) con el
+bloque nuevo de `KEYCODE_BUTTON_START` de Eden (`consumedStartDevices`, `onControllerStartPressed()`
+y `notifyControllerInput()`). Son dos `if (isControllerInput && ...)` independientes que comparten la
+misma llave de cierre. Resolución: dejá los dos bloques, cada uno con su `if` y su `}`:
+
+```kotlin
+        if (isControllerInput && event.keyCode == KeyEvent.KEYCODE_BUTTON_START) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                consumedStartDevices.remove(event.deviceId)
+            }
+            if (consumedStartDevices.contains(event.deviceId)) {
+                if (event.action == KeyEvent.ACTION_UP) {
+                    consumedStartDevices.remove(event.deviceId)
+                }
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                val navHostFragment =
+                    supportFragmentManager.findFragmentById(R.id.fragment_container) as? NavHostFragment
+                val emulationFragment =
+                    navHostFragment?.childFragmentManager?.primaryNavigationFragment as? EmulationFragment
+                if (emulationFragment?.onControllerStartPressed() == true) {
+                    consumedStartDevices.add(event.deviceId)
+                    notifyControllerInput()
+                    return true
+                }
+            }
+        }
+
+        if (isControllerInput && event.keyCode == KeyEvent.KEYCODE_BUTTON_MODE) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                currentEmulationFragment()?.takeScreenshot()
+            }
+            return true
+        }
+```
+
+#### `EmulationFragment.kt` (1 hunk)
+
+Archivo: `src/android/app/src/main/java/org/yuzu/yuzu_emu/fragments/EmulationFragment.kt`, en
+`onConfigurationChanged`. En `main`, Kuro cerraba el drawer con `isOpen`/`close()`, fijaba
+`b.surfaceInputOverlay.layout` y llamaba a `updateInputOverlayVisibility()`. Eden cambia el manejo
+del drawer y del overlay en pantalla chica (`closeDrawers()`, `showInputOverlay`, `setVisible()` con
+`shouldShowOverlay`) y mueve `layout =` dentro del `if (!isInFoldableLayout)`. El `git apply -3` no
+deja aplicada la línea `val showInputOverlay = ...` de Eden: agregala a mano. Resolución: quedate con
+la estructura de Eden y conservá la llamada final a `updateInputOverlayVisibility()` de Kuro:
+
+```kotlin
+        updateScreenLayout()
+        val showInputOverlay = BooleanSetting.SHOW_INPUT_OVERLAY.getBoolean()
+        if (emulationActivity?.isInPictureInPictureMode == true) {
+            b.drawerLayout.closeDrawers()
+            if (showInputOverlay) {
+                b.surfaceInputOverlay.setVisible(visible = false, gone = false)
+            }
+        } else {
+            val shouldShowOverlay = if (args.overlayGamelessEditMode) {
+                true
+            } else {
+                showInputOverlay && emulationViewModel.emulationStarted.value &&
+                    !hasPhysicalControllerConnected
+            }
+            b.surfaceInputOverlay.setVisible(shouldShowOverlay)
+            if (!isInFoldableLayout) {
+                b.surfaceInputOverlay.layout =
+                    if (newConfig.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                        OverlayLayout.Portrait
+                    } else {
+                        OverlayLayout.Landscape
+                    }
+            }
+        }
+        updateInputOverlayVisibility()
+```
+
+`updateInputOverlayVisibility()` es de Kuro: fija `setOverlayControlsEnabled`, `alpha` y
+`visibility` del overlay (y el caso PiP). Fijate que `setVisible(shouldShowOverlay)` de Eden y esa
+llamada se pisan; si preferís dejar solo la lógica de Eden, quitala.
+
+#### `ControllerNavigationGlobalHook.kt` (3 hunks)
+
+Archivo: `src/android/app/src/main/java/org/yuzu/yuzu_emu/utils/ControllerNavigationGlobalHook.kt`.
+Eden agrega `Gravity`, `DrawerLayout` y `gameplayKeyPresses` para su nueva lógica de drawer y botón
+START; en `main` están los imports y campos de la repetición de stick/D-pad con `Handler`, `Looper`
+y `SystemClock`, más los imports de `switchui`. Los tres conflictos son de imports y campos: se
+conservan los dos lados.
+
+- Hunk 1 (imports `android.os`): dejá los tres de Kuro y agregá el de Eden:
+  ```kotlin
+  import android.os.Handler
+  import android.os.Looper
+  import android.os.SystemClock
+  import android.view.Gravity
+  ```
+- Hunk 2 (imports `androidx`/`switchui`): dejá los de Kuro y agregá `DrawerLayout`:
+  ```kotlin
+  import androidx.drawerlayout.widget.DrawerLayout
+  import androidx.fragment.app.DialogFragment
+  import androidx.fragment.app.Fragment
+  import androidx.fragment.app.FragmentActivity
+  import androidx.fragment.app.FragmentManager
+  import androidx.recyclerview.widget.RecyclerView
+  import com.switchos.switchui.SwitchControllerDetection
+  import com.switchos.switchui.SwitchControllerKeyAction
+  import com.switchos.switchui.SwitchControllerMapping
+  import com.switchos.switchui.SwitchStickDirection
+  ```
+- Hunk 3 (campos de `ControllerNavigationWindowCallback`): dejá los de Kuro y agregá el mapa de
+  Eden:
+  ```kotlin
+        private val handler = Handler(Looper.getMainLooper())
+        private var stickDirection: Int? = null
+        private var stickRepeat: Runnable? = null
+        private var stickRepeatCount = 0
+        private var stickDownTime = 0L
+        private val gameplayKeyPresses = mutableMapOf<Pair<Int, Int>, Boolean>()
+  ```
+
+El resto de `ControllerNavigationGlobalHook.kt` (la lógica nueva de `dispatchKeyEvent`, que usa
+`gameplayKeyPresses` y `shouldBypassInGameplay()`) se aplica sin conflicto; `shouldBypassInGameplay()`
+es de Kuro y sigue en el archivo.
 
 El workflow de CI de Eden (`.github/workflows/android-kotlin-ci.yml`) no está en esta rama: usa
 `android-actions/setup-android@v3`, que falla, y clona la rama `main` de Kuro en vez de usar
