@@ -346,10 +346,15 @@ actual de Eden es `bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6`.
 Para actualizar, traé Eden y aplicá el diff entre la base y el commit nuevo:
 
 ```bash
-git fetch eden
-git log --oneline -5 FETCH_HEAD
-git diff bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6..FETCH_HEAD | git apply -3
+git fetch eden master
+git log --oneline -5 eden/master
+git diff bdfc5a1207d8a3e3fcb4eb18c0b79e85a52ea6c6..eden/master | git apply -3
 ```
+
+No uses `FETCH_HEAD` con `git fetch eden` sin rama: el remoto publica muchas ramas y `FETCH_HEAD`
+toma la primera (por ejemplo `2ndAdjustmentVulkanV3-…`); el diff sale de otra rama y `git apply -3`
+falla con cientos de errores. Usá `eden/master` (o `git fetch eden master`, que deja `FETCH_HEAD`
+en master).
 
 Los conflictos aparecerán sobre todo en `src/android/app`, que es donde está la mayor parte de Kuro,
 y además en `src/core`, `src/common`, `src/video_core`, `src/input_common`, `src/shader_recompiler`
@@ -490,6 +495,32 @@ conservan los dos lados.
 El resto de `ControllerNavigationGlobalHook.kt` (la lógica nueva de `dispatchKeyEvent`, que usa
 `gameplayKeyPresses` y `shouldBypassInGameplay()`) se aplica sin conflicto; `shouldBypassInGameplay()`
 es de Kuro y sigue en el archivo.
+
+El hunk de Eden en `dispatchKeyEvent` (ese que se aplica sin conflicto) llama a `isConfirmAction` y
+`isBackAction`, pero `git apply -3` no aplica las definiciones que Eden agregó más abajo (Kuro había
+reescrito esa zona): sin ellas `:app:compileMainlineReleaseKotlin` falla con `Unresolved reference:
+isConfirmAction` e `isBackAction`. Agregá las dos funciones después de `isControllerInput`:
+
+```kotlin
+        private fun isConfirmAction(keyCode: Int): Boolean {
+            return keyCode == KeyEvent.KEYCODE_BUTTON_A
+        }
+
+        private fun isBackAction(keyCode: Int): Boolean {
+            return keyCode == KeyEvent.KEYCODE_BUTTON_B
+        }
+```
+
+Y ampliá el filtro de `dispatchKeyEvent` para que las teclas de foco de Kuro sigan entrando (si no,
+el D-pad y el stick dejan de mover el foco en los menús):
+
+```kotlin
+            if (!isConfirmAction(event.keyCode) && !isBackAction(event.keyCode) &&
+                !SwitchControllerMapping.isFocusNavigationKey(event.keyCode)
+            ) {
+                return delegate.dispatchKeyEvent(event)
+            }
+```
 
 El workflow de CI de Eden (`.github/workflows/android-kotlin-ci.yml`) no está en esta rama: usa
 `android-actions/setup-android@v3`, que falla, y clona la rama `main` de Kuro en vez de usar
