@@ -136,7 +136,7 @@ void LogSettings() {
                 settings_list.push_front(std::format("{}: {}", name, setting->Canonicalize()));
         }
     }
-    LOG_INFO(Config, "Eden Configuration:");
+    LOG_INFO(Config, "Kuro Configuration:");
     for (auto const& e : settings_list)
         LOG_INFO(Config, "{}", e);
 #define LOG_PATH(NAME) \

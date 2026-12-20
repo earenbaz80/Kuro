@@ -623,20 +623,20 @@ ConfigurePlayerAssignment::ConfigurePlayerAssignment(QWidget* parent) : QWidget(
     auto* steam_title = new QLabel(tr("Bypass Steam Input"), steam_box);
     steam_title->setFont(title_font);
     auto* steam_note = new QLabel(
-        tr("Eden reads your controllers directly instead of through Steam's virtual "
-           "controllers, so Steam Input layouts don't apply in Eden. Try this if a controller "
+        tr("Kuro reads your controllers directly instead of through Steam's virtual "
+           "controllers, so Steam Input layouts don't apply in Kuro. Try this if a controller "
            "doesn't work under Steam, such as the Steam Controller or a newer controller. Takes "
-           "effect after restarting Eden; connected controllers may be assigned to different "
+           "effect after restarting Kuro; connected controllers may be assigned to different "
            "players."),
         steam_box);
     steam_note->setWordWrap(true);
     steam_note->setObjectName(QStringLiteral("note"));
-    steam_restart = new QLabel(tr("Restart Eden to apply this change."), steam_box);
+    steam_restart = new QLabel(tr("Restart Kuro to apply this change."), steam_box);
     steam_text->addWidget(steam_title);
     steam_text->addWidget(steam_note);
     steam_layout->addLayout(steam_text, 1);
     steam_switch = new ToggleSwitch(steam_box);
-    steam_switch->setToolTip(tr("On: Eden reads the controllers directly"));
+    steam_switch->setToolTip(tr("On: Kuro reads the controllers directly"));
     steam_layout->addWidget(steam_switch, 0, Qt::AlignVCenter);
     original_bypass = Settings::values.console_bypass_steam.GetValue();
     steam_switch->setChecked(original_bypass);
@@ -895,8 +895,8 @@ ConfigurePlayerAssignment::ConfigurePlayerAssignment(QWidget* parent) : QWidget(
                  "built-in controls always come last: connect a controller and it becomes "
                  "Player 1, so a docked handheld plays like a console."));
     add_about(tr("Steam Controller"),
-              tr("Under Steam, turn on Bypass Steam Input (Steam Input card) so Eden reads the "
-                 "Steam Controller itself. Steam Input layouts then don't apply in Eden."));
+              tr("Under Steam, turn on Bypass Steam Input (Steam Input card) so Kuro reads the "
+                 "Steam Controller itself. Steam Input layouts then don't apply in Kuro."));
     layout->addWidget(about);
     layout->addStretch(1);
 
@@ -1007,7 +1007,7 @@ void ConfigurePlayerAssignment::UpdateModeUi() {
         break;
     default:
         mode_info->setText(tr("Controllers are assigned in each player's tab. When a game "
-                              "requests controller setup, Eden's controller applet is shown."));
+                              "requests controller setup, Kuro's controller applet is shown."));
         break;
     }
     now_box->setVisible(automatic);
@@ -1476,7 +1476,7 @@ void ConfigurePlayerAssignment::RefreshPlayers() {
                         ? tr("Turns off P%1's controller and frees the player. Turn the "
                              "controller on to join again.")
                               .arg(player + 1)
-                        : tr("Press a button on this controller first, so Eden can tell it "
+                        : tr("Press a button on this controller first, so Kuro can tell it "
                              "from the others like it."));
                 turn_off->setEnabled(live && entry.turn_off == 2);
                 QSizePolicy keep = turn_off->sizePolicy();

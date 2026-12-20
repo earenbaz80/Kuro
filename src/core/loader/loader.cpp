@@ -297,7 +297,7 @@ constexpr std::array<const char*, 69> RESULT_MESSAGES{
     "The INI file contains more than the maximum allowable number of KIP files.",
     "Integrity verification could not be performed for this file.",
     "Integrity verification failed.",
-    "Switch 2 (Ounce) games are not supported by this Eden build. Package metadata can be read, "
+    "Switch 2 (Ounce) games are not supported by this Kuro build. Package metadata can be read, "
     "but Switch 2 game execution is not implemented.",
 };
 
