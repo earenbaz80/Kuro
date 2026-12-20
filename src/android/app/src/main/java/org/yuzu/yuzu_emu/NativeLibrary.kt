@@ -290,16 +290,6 @@ object NativeLibrary {
     external fun getCpuSummary(): String
 
     /**
-     * Checks for available updates.
-     */
-    external fun checkForUpdate(): UpdateResult?
-
-    /**
-     * Returns whether the update checker is enabled through CMAKE options.
-     */
-    external fun isUpdateCheckerEnabled(): Boolean
-
-    /**
      * Returns whether or not this is a nightly build.
      */
     external fun isNightlyBuild(): Boolean

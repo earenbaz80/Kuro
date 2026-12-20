@@ -1124,9 +1124,7 @@ object KuroNativeSettings {
 
     private fun appExtraSections(context: Context): List<SwitchSettingsSection> {
         val entries = mutableListOf<SwitchSettingEntry>()
-        if (NativeLibrary.isUpdateCheckerEnabled()) {
-            entries.addAll(entries(context, listOf(BooleanSetting.ENABLE_UPDATE_CHECKS.key)))
-        }
+        entries.addAll(entries(context, listOf(BooleanSetting.ENABLE_UPDATE_CHECKS.key)))
         entries.addAll(
             entries(
                 context,

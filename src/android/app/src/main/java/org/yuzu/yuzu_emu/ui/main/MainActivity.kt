@@ -60,6 +60,7 @@ import org.yuzu.yuzu_emu.ui.SplashLanguagePicker
 import com.switchos.switchui.SwitchLanguage
 import org.yuzu.yuzu_emu.updater.APKDownloader
 import org.yuzu.yuzu_emu.updater.APKInstaller
+import org.yuzu.yuzu_emu.updater.KuroUpdateChecker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -177,7 +178,7 @@ class MainActivity : AppCompatActivity(), ThemeProvider {
         // Dismiss previous notifications (should not happen unless a crash occurred)
         EmulationActivity.stopForegroundService(this)
 
-        if (!firstTimeSetup && NativeLibrary.isUpdateCheckerEnabled() && BooleanSetting.ENABLE_UPDATE_CHECKS.getBoolean()) {
+        if (!firstTimeSetup && BooleanSetting.ENABLE_UPDATE_CHECKS.getBoolean()) {
              checkForUpdates()
         }
         setInsets()
@@ -279,8 +280,11 @@ class MainActivity : AppCompatActivity(), ThemeProvider {
     }
 
     private fun checkForUpdates() {
+        val currentVersion = runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        }.getOrDefault("")
         Thread {
-            val latestVersion = NativeLibrary.checkForUpdate()
+            val latestVersion = KuroUpdateChecker.checkForUpdate(currentVersion)
             if (latestVersion != null) {
                 runOnUiThread {
                     showUpdateDialog(latestVersion)
