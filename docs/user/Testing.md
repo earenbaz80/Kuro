@@ -33,7 +33,7 @@ For regressions/bugs from PRs or commits:
         - [ ] Occurs on previous stable release? (before this particular PR).
             - If it occurs on previous stable release:
                 - [ ] Occurs on previous-previous stable release?
-                    - And so on and so forth... some bugs come from way before Eden was even conceived.
+                    - And so on and so forth... some bugs come from way before Kuro was even conceived.
             - Otherwise, try bisecting between the previous stable release AND the latest `HEAD` of master
                 - [ ] Occurs in given commit?
 - [ ] Occurs in PR?
