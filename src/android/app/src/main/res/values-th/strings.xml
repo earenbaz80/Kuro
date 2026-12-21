@@ -914,8 +914,8 @@
 <string name="loader_error_encrypted_keys_description"><![CDATA[โปรดตรวจสอบว่าไฟล์ <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> ของคุณถูกติดตั้งแล้วเพื่อให้สามารถถอดรหัสเกมได้]]></string>
 <string name="loader_error_video_core">เกิดข้อผิดพลาดในการเริ่มต้นแกนวิดีโอ</string>
 <string name="loader_error_video_core_description">โดยทั่วไปเกิดจากไดรเวอร์ GPU ที่ไม่เข้ากัน การติดตั้งไดรเวอร์ GPU แบบกำหนดเองอาจแก้ปัญหานี้ได้</string>
-<string name="loader_error_switch2">ยังไม่รองรับเกม Nintendo Switch 2</string>
-<string name="loader_error_switch2_description">Kuro สามารถอ่านแพ็กเกจ Switch 2 นี้ได้ แต่บิลด์ Kuro นี้ยังไม่สามารถรันเกม Switch 2 ได้ โปรดใช้เกม Nintendo Switch แทน</string>
+<string name="loader_error_switch2">ตรวจพบเกม Nintendo Switch 2</string>
+<string name="loader_error_switch2_description"><![CDATA[Kuro สามารถอ่านแพ็กเกจ Switch 2 นี้ได้ แต่การรันเกม Switch 2 ยังอยู่ระหว่างการพัฒนา ติดตามความคืบหน้าได้ที่ <a href=\"https://github.com/earenbaz80/Kuro\">GitHub ของ Kuro</a> ตอนนี้โปรดใช้เกม Nintendo Switch แทน]]></string>
 <string name="loader_error_file_not_found">ไม่มีไฟล์ ROM</string>
 <string name="loader_requires_firmware">เกมต้องใช้เฟิร์มแวร์</string>
 <string name="loader_requires_firmware_description"><![CDATA[เกมนี้อาจต้องใช้เฟิร์มแวร์เพื่อทำงานอย่างถูกต้อง และคุณยังไม่ได้ติดตั้งเฟิร์มแวร์ใดๆ โปรดติดตั้งเฟิร์มแวร์ก่อนเริ่มเกม หรือกด \"ตกลง\" เพื่อเริ่มเกมต่อไป]]></string>

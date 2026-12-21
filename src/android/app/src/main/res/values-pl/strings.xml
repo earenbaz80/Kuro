@@ -1071,7 +1071,7 @@
     <string name="device_profile_model">Model: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">Gry na Nintendo Switch 2 nie są jeszcze obsługiwane</string>
-    <string name="loader_error_switch2_description">Kuro może odczytać ten pakiet Switch 2, ale ta wersja Kuro nie może jeszcze uruchamiać gier Switch 2. Użyj zamiast tego gry na Nintendo Switch.</string>
+    <string name="loader_error_switch2">Wykryto grę na Nintendo Switch 2</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro może odczytać ten pakiet Switch 2, ale uruchamianie gier Switch 2 jest wciąż w fazie rozwoju. Śledź postępy na <a href=\"https://github.com/earenbaz80/Kuro\">GitHubie Kuro</a>. Na razie użyj gry na Nintendo Switch.]]></string>
     <string name="cast_unavailable">Przesyłanie nie jest dostępne na tym urządzeniu</string>
 </resources>

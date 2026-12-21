@@ -1437,7 +1437,7 @@ Wirklich fortfahren?</string>
     <string name="device_profile_model">Modell: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">Nintendo-Switch-2-Spiele werden noch nicht unterstützt</string>
-    <string name="loader_error_switch2_description">Kuro kann dieses Switch-2-Paket lesen, aber diese Version kann noch keine Switch-2-Spiele ausführen. Verwende stattdessen ein Nintendo-Switch-Spiel.</string>
+    <string name="loader_error_switch2">Nintendo-Switch-2-Spiel erkannt</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro kann dieses Switch-2-Paket lesen, aber die Ausführung von Switch-2-Spielen ist noch in Entwicklung. Folge dem Fortschritt auf <a href=\"https://github.com/earenbaz80/Kuro\">Kuros GitHub</a>. Verwende vorerst ein Nintendo-Switch-Spiel.]]></string>
     <string name="cast_unavailable">Übertragen ist auf diesem Gerät nicht verfügbar</string>
 </resources>

@@ -743,8 +743,8 @@
     <string name="device_profile_model">مۆدێل: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">یارییەکانی Nintendo Switch 2 هێشتا پشتگیری نەکراون</string>
-    <string name="loader_error_switch2_description">Kuro دەتوانێت ئەم پاکێجەی Switch 2 بخوێنێتەوە، بەڵام ئەم وەشانی Kuro هێشتا ناتوانێت یارییەکانی Switch 2 جێبەجێ بکات. لە جیاتی ئەوە یارییەکی Nintendo Switch بەکاربهێنە.</string>
+    <string name="loader_error_switch2">یارییەکی Nintendo Switch 2 دۆزرایەوە</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro دەتوانێت ئەم پاکێجەی Switch 2 بخوێنێتەوە، بەڵام جێبەجێکردنی یارییەکانی Switch 2 هێشتا لە قۆناغی گەشەپێداندایە. پێشکەوتن بەدوادا بگەڕێ لە <a href=\"https://github.com/earenbaz80/Kuro\">GitHub ی Kuro</a>. لە ئێستادا، یارییەکی Nintendo Switch بەکاربهێنە.]]></string>
     <string name="cast_unavailable">پەخشکردن لەسەر ئەم ئامێرە بەردەست نییە</string>
 
     <!-- App Language -->

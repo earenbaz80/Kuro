@@ -923,8 +923,8 @@
     <string name="device_profile_model">Model: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">Game Nintendo Switch 2 belum didukung</string>
-    <string name="loader_error_switch2_description">Kuro dapat membaca paket Switch 2 ini, tetapi versi Kuro ini belum dapat menjalankan game Switch 2. Gunakan game Nintendo Switch sebagai gantinya.</string>
+    <string name="loader_error_switch2">Game Nintendo Switch 2 terdeteksi</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro dapat membaca paket Switch 2 ini, tetapi menjalankan game Switch 2 masih dalam pengembangan. Ikuti perkembangannya di <a href=\"https://github.com/earenbaz80/Kuro\">GitHub Kuro</a>. Untuk saat ini, gunakan game Nintendo Switch.]]></string>
     <string name="cast_unavailable">Casting tidak tersedia di perangkat ini</string>
 
     <!-- App Language -->

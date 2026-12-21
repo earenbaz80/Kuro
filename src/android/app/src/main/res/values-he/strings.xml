@@ -782,8 +782,8 @@
     <string name="device_profile_model">דגם: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">משחקי Nintendo Switch 2 אינם נתמכים עדיין</string>
-    <string name="loader_error_switch2_description">Kuro יכול לקרוא את חבילת ה-Switch 2 הזו, אבל גרסת Kuro הזו עדיין לא יכולה להפעיל משחקי Switch 2. השתמשו במשחק Nintendo Switch במקום.</string>
+    <string name="loader_error_switch2">זוהה משחק Nintendo Switch 2</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro יכול לקרוא את חבילת ה-Switch 2 הזו, אבל הפעלת משחקי Switch 2 עדיין בפיתוח. עקבו אחרי ההתקדמות ב<a href=\"https://github.com/earenbaz80/Kuro\">GitHub של Kuro</a>. בינתיים, השתמשו במשחק Nintendo Switch.]]></string>
     <string name="cast_unavailable">שידור אינו זמין במכשיר זה</string>
 
     <!-- App Language -->

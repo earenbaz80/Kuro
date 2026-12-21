@@ -908,8 +908,8 @@
     <string name="loader_error_encrypted_keys_description"><![CDATA[Por favor, compruebe que su archivo <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> está instalado, para que los juegos sean desencriptados.]]></string>
     <string name="loader_error_video_core">Ocurrió un error al inicializar el núcleo de video, posiblemente debido a una incompatibilidad con el driver seleccionado</string>
     <string name="loader_error_video_core_description">Esto suele deberse a un controlador de la GPU incompatible. La instalación de un controlador de la GPU personalizado puede resolver este problema.</string>
-    <string name="loader_error_switch2">Los juegos de Nintendo Switch 2 aún no son compatibles</string>
-    <string name="loader_error_switch2_description">Kuro puede leer este paquete de Switch 2, pero esta versión de Kuro todavía no puede ejecutar juegos de Switch 2. Usa un juego de Nintendo Switch.</string>
+    <string name="loader_error_switch2">Se detectó un juego de Nintendo Switch 2</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro puede leer este paquete de Switch 2, pero la ejecución de juegos de Switch 2 todavía está en desarrollo. Sigue el progreso en <a href=\"https://github.com/earenbaz80/Kuro\">GitHub de Kuro</a>. Por ahora, usa un juego de Nintendo Switch.]]></string>
     <string name="loader_error_file_not_found">Archivo ROM no existe</string>
 
     <string name="loader_requires_firmware">El juego requiere firmware</string>

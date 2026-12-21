@@ -1388,7 +1388,7 @@
     <string name="device_profile_model">型号：%1$s</string>
     <string name="device_profile_soc">SoC：%1$s</string>
     <string name="device_profile_ram">RAM：%1$s</string>
-    <string name="loader_error_switch2">尚不支持 Nintendo Switch 2 游戏</string>
-    <string name="loader_error_switch2_description">Kuro 可以读取此 Switch 2 包，但此 Kuro 版本尚无法运行 Switch 2 游戏。请改用 Nintendo Switch 游戏。</string>
+    <string name="loader_error_switch2">检测到 Nintendo Switch 2 游戏</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro 可以读取此 Switch 2 包，但 Switch 2 游戏的运行仍在开发中。请在 <a href=\"https://github.com/earenbaz80/Kuro\">Kuro 的 GitHub</a> 上关注进展。目前请改用 Nintendo Switch 游戏。]]></string>
     <string name="cast_unavailable">此设备不支持投屏</string>
 </resources>

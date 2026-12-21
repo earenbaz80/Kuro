@@ -587,8 +587,8 @@
     <string name="loader_error_encrypted_keys_description"><![CDATA[Обавезно инсталирајте датотеку <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> да би игре могле да се дешифрују.]]></string>
     <string name="loader_error_video_core">Дошло је до грешке приликом иницијализације видео језгра</string>
     <string name="loader_error_video_core_description">То обично узрокује некомпатибилни ГПУ драјвер. Инсталирање прилагођеног ГПУ управљачког програма може решити овај проблем.</string>
-    <string name="loader_error_switch2">Игре за Nintendo Switch 2 још нису подржане</string>
-    <string name="loader_error_switch2_description">Kuro може да прочита овај Switch 2 пакет, али ова верзија Kuro-а још не може да покрене игре за Switch 2. Користите игру за Nintendo Switch.</string>
+    <string name="loader_error_switch2">Откривена је игра за Nintendo Switch 2</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro може да прочита овај Switch 2 пакет, али покретање игара за Switch 2 још је у развоју. Пратите напредак на <a href=\"https://github.com/earenbaz80/Kuro\">GitHub-у Kuro-а</a>. За сада користите игру за Nintendo Switch.]]></string>
     <string name="loader_error_file_not_found">РОМ датотека не постоји</string>
 
     <string name="loader_requires_firmware">Игра захтева firmware</string>

@@ -404,7 +404,8 @@ object NativeLibrary {
         val ErrorUnknown = 6
         val ErrorLoader = 7
         // Loader::ResultStatus::ErrorUnsupportedSwitch2 in src/core/loader/loader.h
-        val LoaderErrorUnsupportedSwitch2 = 68
+        // Shows the Switch 2 in-development dialog (loader_error_switch2*).
+        val LoaderErrorSwitch2 = 68
 
         val captionId: Int
         var descriptionId: Int
@@ -414,7 +415,7 @@ object NativeLibrary {
                 descriptionId = R.string.loader_error_video_core_description
             }
 
-            ErrorLoader + LoaderErrorUnsupportedSwitch2 -> {
+            ErrorLoader + LoaderErrorSwitch2 -> {
                 captionId = R.string.loader_error_switch2
                 descriptionId = R.string.loader_error_switch2_description
             }

@@ -1040,8 +1040,8 @@
     <string name="loader_error_encrypted_keys_description"><![CDATA[Please ensure your <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> file is installed so that games can be decrypted.]]></string>
     <string name="loader_error_video_core">An error occurred initializing the video core</string>
     <string name="loader_error_video_core_description">This is usually caused by an incompatible GPU driver. Installing a custom GPU driver may resolve this problem.</string>
-    <string name="loader_error_switch2">Nintendo Switch 2 games are not supported yet</string>
-    <string name="loader_error_switch2_description">Kuro can read this Switch 2 package, but this Kuro build cannot execute Switch 2 games yet. Use a Nintendo Switch game instead.</string>
+    <string name="loader_error_switch2">Nintendo Switch 2 game detected</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro can read this Switch 2 package, but running Switch 2 games is still in development. Follow progress on <a href=\"https://github.com/earenbaz80/Kuro\">Kuro\'s GitHub</a>. For now, use a Nintendo Switch game.]]></string>
     <string name="loader_error_file_not_found">ROM file does not exist</string>
 
     <string name="loader_requires_firmware">Game Requires Firmware</string>

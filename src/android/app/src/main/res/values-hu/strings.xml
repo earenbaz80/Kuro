@@ -877,8 +877,8 @@
     <string name="device_profile_model">Modell: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">A Nintendo Switch 2 játékok még nem támogatottak</string>
-    <string name="loader_error_switch2_description">A Kuro képes beolvasni ezt a Switch 2 csomagot, de ez a Kuro verzió még nem tud Switch 2 játékokat futtatni. Használjon helyette Nintendo Switch játékot.</string>
+    <string name="loader_error_switch2">Nintendo Switch 2 játék észlelve</string>
+    <string name="loader_error_switch2_description"><![CDATA[A Kuro képes beolvasni ezt a Switch 2 csomagot, de a Switch 2 játékok futtatása még fejlesztés alatt áll. Kövesse a fejlesztést a <a href=\"https://github.com/earenbaz80/Kuro\">Kuro GitHubján</a>. Egyelőre használjon Nintendo Switch játékot.]]></string>
     <string name="cast_unavailable">Az átvitel nem érhető el ezen az eszközön</string>
 
     <!-- App Language -->

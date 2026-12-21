@@ -751,8 +751,8 @@
     <string name="device_profile_model">Modell: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">Nintendo Switch 2-spill støttes ikke ennå</string>
-    <string name="loader_error_switch2_description">Kuro kan lese denne Switch 2-pakken, men denne Kuro-versjonen kan ennå ikke kjøre Switch 2-spill. Bruk et Nintendo Switch-spill i stedet.</string>
+    <string name="loader_error_switch2">Nintendo Switch 2-spill oppdaget</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro kan lese denne Switch 2-pakken, men kjøring av Switch 2-spill er fortsatt under utvikling. Følg fremdriften på <a href=\"https://github.com/earenbaz80/Kuro\">Kuros GitHub</a>. Bruk et Nintendo Switch-spill inntil videre.]]></string>
     <string name="cast_unavailable">Overføring er ikke tilgjengelig på denne enheten</string>
 
     <!-- App Language -->

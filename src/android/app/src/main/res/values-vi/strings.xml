@@ -742,8 +742,8 @@
     <string name="device_profile_model">Model: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">Trò chơi Nintendo Switch 2 chưa được hỗ trợ</string>
-    <string name="loader_error_switch2_description">Kuro có thể đọc gói Switch 2 này, nhưng bản dựng Kuro này chưa thể chạy trò chơi Switch 2. Hãy dùng trò chơi Nintendo Switch thay thế.</string>
+    <string name="loader_error_switch2">Đã phát hiện trò chơi Nintendo Switch 2</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro có thể đọc gói Switch 2 này, nhưng việc chạy trò chơi Switch 2 vẫn đang được phát triển. Theo dõi tiến độ trên <a href=\"https://github.com/earenbaz80/Kuro\">GitHub của Kuro</a>. Hiện tại, hãy dùng trò chơi Nintendo Switch.]]></string>
     <string name="cast_unavailable">Truyền phát không khả dụng trên thiết bị này</string>
 
     <!-- App Language -->

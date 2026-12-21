@@ -1397,7 +1397,7 @@
     <string name="device_profile_model">الطراز: %1$s</string>
     <string name="device_profile_soc">نظام الرقاقة: %1$s</string>
     <string name="device_profile_ram">ذاكرة الوصول العشوائي: %1$s</string>
-    <string name="loader_error_switch2">ألعاب Nintendo Switch 2 غير مدعومة بعد</string>
-    <string name="loader_error_switch2_description">يستطيع Kuro قراءة حزمة Switch 2 هذه، لكن إصدار Kuro هذا لا يمكنه تشغيل ألعاب Switch 2 بعد. استخدم لعبة Nintendo Switch بدلاً من ذلك.</string>
+    <string name="loader_error_switch2">تم اكتشاف لعبة Nintendo Switch 2</string>
+    <string name="loader_error_switch2_description"><![CDATA[يستطيع Kuro قراءة حزمة Switch 2 هذه، لكن تشغيل ألعاب Switch 2 لا يزال قيد التطوير. تابع التقدم على <a href=\"https://github.com/earenbaz80/Kuro\">GitHub الخاص بـ Kuro</a>. في الوقت الحالي، استخدم لعبة Nintendo Switch.]]></string>
     <string name="cast_unavailable">البث غير متاح على هذا الجهاز</string>
 </resources>

@@ -903,8 +903,8 @@
     <string name="device_profile_model">مدل: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">رم: %1$s</string>
-    <string name="loader_error_switch2">بازی‌های Nintendo Switch 2 هنوز پشتیبانی نمی‌شوند</string>
-    <string name="loader_error_switch2_description">Kuro می‌تواند این بسته Switch 2 را بخواند، اما این نسخه Kuro هنوز نمی‌تواند بازی‌های Switch 2 را اجرا کند. به‌جای آن از یک بازی Nintendo Switch استفاده کنید.</string>
+    <string name="loader_error_switch2">یک بازی Nintendo Switch 2 شناسایی شد</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro می‌تواند این بسته Switch 2 را بخواند، اما اجرای بازی‌های Switch 2 هنوز در حال توسعه است. پیشرفت را در <a href=\"https://github.com/earenbaz80/Kuro\">گیت‌هاب Kuro</a> دنبال کنید. فعلاً از یک بازی Nintendo Switch استفاده کنید.]]></string>
     <string name="cast_unavailable">پخش روی این دستگاه در دسترس نیست</string>
 
     <!-- App Language -->

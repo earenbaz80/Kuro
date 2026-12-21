@@ -1222,7 +1222,7 @@
     <string name="device_profile_model">Модель: %1$s</string>
     <string name="device_profile_soc">SoC: %1$s</string>
     <string name="device_profile_ram">RAM: %1$s</string>
-    <string name="loader_error_switch2">Ігри для Nintendo Switch 2 ще не підтримуються</string>
-    <string name="loader_error_switch2_description">Kuro може прочитати цей пакет Switch 2, але ця збірка Kuro ще не може запускати ігри Switch 2. Використайте натомість гру для Nintendo Switch.</string>
+    <string name="loader_error_switch2">Виявлено гру для Nintendo Switch 2</string>
+    <string name="loader_error_switch2_description"><![CDATA[Kuro може прочитати цей пакет Switch 2, але запуск ігор Switch 2 ще в розробці. Стежте за прогресом на <a href=\"https://github.com/earenbaz80/Kuro\">GitHub Kuro</a>. Поки що використовуйте гру для Nintendo Switch.]]></string>
     <string name="cast_unavailable">Трансляція недоступна на цьому пристрої</string>
 </resources>
