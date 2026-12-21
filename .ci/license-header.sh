@@ -72,10 +72,10 @@ check_header() {
 	# separate things out as spaces to make our lives 100000000x easier
 	content="$(head -n5 < "$2" | tr -d '\r' | tr '\n' ' ')"
 
-	# accept any copyright holder and year, but require both SPDX lines
+	# accept any year, but require both SPDX lines and the Kuro copyright holder
 	case "$content" in
-		*"$begin SPDX-FileCopyrightText: Copyright"*"$begin SPDX-License-Identifier: $LICENSE"*|\
-		*"$begin SPDX-License-Identifier: $LICENSE"*"$begin SPDX-FileCopyrightText: Copyright"*)
+		*"$begin SPDX-FileCopyrightText: Copyright"*"$HOLDER"*"$begin SPDX-License-Identifier: $LICENSE"*|\
+		*"$begin SPDX-License-Identifier: $LICENSE"*"$begin SPDX-FileCopyrightText: Copyright"*"$HOLDER"*)
 			;;
 		*)
 			# SRC_FILES is Kotlin/C++
@@ -213,9 +213,9 @@ if [ "$UPDATE" = "true" ]; then
 		esac
 
 		# This is fun
-		match="$begin SPDX-FileCopyrightText.*$HOLDER"
+		match="$begin SPDX-FileCopyrightText.*"
 
-		# basically if the copyright holder is already defined we can just replace the year
+		# if a copyright line is already defined, replace it with the canonical header line
 		if head -n5 < "$file" | grep -e "$match" >/dev/null; then
 			replace=$(header_line1 "$begin")
 			sed "s|$match|$replace|" "$file" > "$file".bak
