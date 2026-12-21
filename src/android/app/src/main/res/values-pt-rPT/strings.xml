@@ -279,26 +279,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Launcher de miniaplicativos</string>
     <string name="applets_description">Inicie miniaplicativos do sistema usando o firmware instalado</string>
-    <string name="applets_error_applet">Miniaplicativo não disponível</string>
     <string name="album_applet">Álbum</string>
-    <string name="album_applet_description">Visualize imagens armazenadas na pasta de capturas de telas do usuário com o visualizador de imagens do sistema</string>
-    <string name="mii_edit_applet">Editor de Mii</string>
-    <string name="mii_edit_applet_description">Visualize e edite os Miis com o editor do sistema</string>
-    <string name="cabinet_applet">Arquivo</string>
-    <string name="cabinet_applet_description">Edite e delete dados armazenados nos amiibos</string>
-    <string name="cabinet_launcher">Inicializador do Arquivo</string>
-    <string name="cabinet_nickname_and_owner">Apelido e configurações do proprietário</string>
-    <string name="cabinet_game_data_eraser">Apagar dados de jogo</string>
-    <string name="cabinet_restorer">Restaurar</string>
-    <string name="cabinet_formatter">Formatar</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia não é real</string>
     <string name="copied_to_clipboard">Copiado para a área de transferência</string>
-    <string name="about_app_description">Um emulador Switch de código aberto</string>
-    <string name="contributors">Contribuidores</string>
     <string name="licenses_description">Projetos que tornam o Kuro para Android possível</string>
-    <string name="build">Versão</string>
     <string name="user_data">Dado de utilizados</string>
     <string name="exporting_user_data">A exportar dados de utilizados...</string>
     <string name="importing_user_data">A importar dados de utilizador...</string>
@@ -720,7 +705,6 @@ uma tentativa de mapeamento automático</string>
     <string name="screen_layout_portrait">Portrait</string>
     <string name="screen_layout_reverse_portrait">Retrato invertido</string>
 
-    <string name="ratio_stretch">Esticar à janela</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Preciso</string>
@@ -796,12 +780,6 @@ uma tentativa de mapeamento automático</string>
     <string name="frame_gen_queue_target_0">Menor latência (sem buffer)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

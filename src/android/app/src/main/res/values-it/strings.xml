@@ -312,26 +312,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Avvia applet</string>
     <string name="applets_description">Avvia applet di sistema usando il firmware installato</string>
-    <string name="applets_error_applet">Applet non disponibile</string>
     <string name="album_applet">Album</string>
-    <string name="album_applet_description">Visualizza le immagini salvate nella cartella screenshots dell\'utente con il visualizzatore immagini di sistema</string>
-    <string name="mii_edit_applet">Modifica Mii</string>
-    <string name="mii_edit_applet_description">Visualizza e modifica Mii con l\'editor di sistema</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">Modifica ed elimina i dati salvati sugli amiibo</string>
-    <string name="cabinet_launcher">Avvia Cabinet</string>
-    <string name="cabinet_nickname_and_owner">Impostazioni nickname e proprietario</string>
-    <string name="cabinet_game_data_eraser">Cancella dati di gioco</string>
-    <string name="cabinet_restorer">Ripristina</string>
-    <string name="cabinet_formatter">Formatta</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia non è reale</string>
     <string name="copied_to_clipboard">Copiato negli appunti</string>
-    <string name="about_app_description">Un emulatore della Switch open-source.</string>
-    <string name="contributors">Collaboratori</string>
     <string name="licenses_description">Progetti che rendono Kuro per Android possibile</string>
-    <string name="build">Compilazione</string>
     <string name="user_data">Dati Utente</string>
     <string name="user_data_description">Importa/Esporta tutti i dati dell\'app.\n\nQuando si importano nuovi dati utente, tutti quelli esistenti verranno cancellati!\n\nImportare dati da Citron può causare problemi. È raccomandato importare manualmente tutti i dati utili.</string>
     <string name="exporting_user_data">Esportazione dei Dati Utente...</string>
@@ -793,7 +778,6 @@
     <string name="screen_layout_portrait">Layout Verticale</string>
     <string name="screen_layout_reverse_portrait">Layout verticale inverso</string>
 
-    <string name="ratio_stretch">Adatta alla finestra</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Accurata</string>
@@ -873,12 +857,6 @@
     <string name="frame_gen_queue_target_0">Latenza minima (senza buffer)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

@@ -275,26 +275,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">애플릿 런처</string>
     <string name="applets_description">설치된 펌웨어를 사용해 시스템 애플릿을 실행합니다.</string>
-    <string name="applets_error_applet">애플릿을 사용할 수 없음</string>
     <string name="album_applet">앨범</string>
-    <string name="album_applet_description">시스템 사진 뷰어로 유저 스크린샷 폴더에 저장된 이미지를 확인합니다. </string>
-    <string name="mii_edit_applet">Mii 편집</string>
-    <string name="mii_edit_applet_description">시스템 에디터로 Mii를 보고 편집합니다.</string>
-    <string name="cabinet_applet">캐비닛</string>
-    <string name="cabinet_applet_description">amiibo에 저장된 데이터를 편집하고 삭제합니다.</string>
-    <string name="cabinet_launcher">캐비닛 런처</string>
-    <string name="cabinet_nickname_and_owner">닉네임 및 소유자 설정</string>
-    <string name="cabinet_game_data_eraser">게임 데이터 삭제</string>
-    <string name="cabinet_restorer">복원</string>
-    <string name="cabinet_formatter">포맷터</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">가이아는 진짜가 아님</string>
     <string name="copied_to_clipboard">클립보드에 복사되었습니다.</string>
-    <string name="about_app_description">오픈 소스 Switch 에뮬레이터</string>
-    <string name="contributors">기여자</string>
     <string name="licenses_description">Android용 Kuro를 가능하게 하는 프로젝트</string>
-    <string name="build">빌드</string>
     <string name="user_data">유저 데이터</string>
     <string name="exporting_user_data">유저 데이터 내보내는 중...</string>
     <string name="importing_user_data">유저 데이터 가져오는 중...</string>
@@ -669,7 +654,6 @@
     <string name="screen_layout_portrait">세로</string>
     <string name="screen_layout_reverse_portrait">세로 (역방향)</string>
 
-    <string name="ratio_stretch">화면에 맞춤</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">정확함</string>
@@ -745,12 +729,6 @@
     <string name="frame_gen_queue_target_0">최저 지연 (버퍼 없음)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

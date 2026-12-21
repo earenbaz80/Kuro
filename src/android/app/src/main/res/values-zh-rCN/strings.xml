@@ -503,29 +503,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">小程序启动器</string>
     <string name="applets_description">从已安装的系统固件中启动系统小程序</string>
-    <string name="applets_error_firmware">未安装固件</string>
-    <string name="applets_error_applet">小程序不可用</string>
-    <string name="applets_error_description"><![CDATA[请确保您的<a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a>文件和 <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">固件</a>已安装并重试。]]></string>
     <string name="album_applet">相册</string>
-    <string name="album_applet_description">查看存储在用户屏幕截图文件夹中的图像</string>
-    <string name="mii_edit_applet">Mii edit</string>
-    <string name="mii_edit_applet_description">查看和编辑 Mii</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">编辑、删除存储在 amiibo 上的数据</string>
-    <string name="cabinet_launcher">Cabinet 启动器</string>
-    <string name="cabinet_nickname_and_owner">昵称和所有者设置</string>
-    <string name="cabinet_game_data_eraser">清除游戏数据</string>
-    <string name="cabinet_restorer">恢复</string>
-    <string name="cabinet_formatter">格式化</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia 不真实</string>
     <string name="copied_to_clipboard">已复制到剪贴板</string>
-    <string name="about_app_description">一款开源的 Switch 模拟器</string>
-    <string name="contributors">贡献者</string>
-    <string name="contributors_description">Kuro Android 版的诞生离不开这些人的支持</string>
     <string name="licenses_description">Android 版 Kuro 离不开这些项目的支持</string>
-    <string name="build">构建版本</string>
     <string name="user_data">用户数据</string>
     <string name="user_data_description">导入导出所有应用数据。\n\n导入数据时，现有的数据均会被删除！\n\n从Citron导入数据可能会导致问题，建议手动导入所有需要的数据。</string>
     <string name="exporting_user_data">正在导出用户数据...</string>
@@ -1161,7 +1143,6 @@
     <string name="screen_layout_portrait">竖屏</string>
     <string name="screen_layout_reverse_portrait">反向竖屏</string>
 
-    <string name="ratio_stretch">拉伸窗口</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">精确</string>
@@ -1307,12 +1288,6 @@
     <string name="nvdec_emulation_gpu">GPU</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

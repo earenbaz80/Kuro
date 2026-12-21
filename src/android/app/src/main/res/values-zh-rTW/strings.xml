@@ -461,29 +461,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">小程式啟動器</string>
     <string name="applets_description">使用已安裝的韌體啟動系統小程式</string>
-    <string name="applets_error_firmware">未安裝韌體</string>
-    <string name="applets_error_applet">無法使用小程式</string>
-    <string name="applets_error_description"><![CDATA[請確定您的<a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a>檔案和<a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">韌體</a>已安裝並重試]]></string>
     <string name="album_applet">相簿</string>
-    <string name="album_applet_description">使用系統相片檢視器查看儲存在使用者螢幕截圖資料夾中的影像</string>
-    <string name="mii_edit_applet">Mii 編輯</string>
-    <string name="mii_edit_applet_description">使用系統編輯器來檢視並編輯 Mii</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">編輯、刪除儲存在 amiibo 上的資料</string>
-    <string name="cabinet_launcher">Cabinet 啟動器</string>
-    <string name="cabinet_nickname_and_owner">暱稱和擁有者設定</string>
-    <string name="cabinet_game_data_eraser">刪除遊戲資料</string>
-    <string name="cabinet_restorer">還原程式</string>
-    <string name="cabinet_formatter">格式化程式</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia 不存在</string>
     <string name="copied_to_clipboard">已複製到剪貼簿</string>
-    <string name="about_app_description">一個開放原始碼的 Switch 模擬器</string>
-    <string name="contributors">參與者</string>
-    <string name="contributors_description">這些人讓 Kuro Android 版成為可能</string>
     <string name="licenses_description">這些專案使 Kuro Android 版成為可能</string>
-    <string name="build">組建版本</string>
     <string name="user_data">使用者資料</string>
     <string name="user_data_description">匯入/匯出所有應用程式資料\n\n匯入使用者資料時，現有的使用者資料將被取代！\n\n直接從 Citron 匯入使用者資料可能會出現問題，建議手動匯入所有所需資料</string>
     <string name="exporting_user_data">正在匯出使用者資料…</string>
@@ -1117,7 +1099,6 @@
     <string name="screen_layout_portrait">直向</string>
     <string name="screen_layout_reverse_portrait">反轉直向螢幕</string>
 
-    <string name="ratio_stretch">延展視窗</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">高準確度</string>
@@ -1241,12 +1222,6 @@
     <string name="nvdec_emulation_gpu">GPU</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

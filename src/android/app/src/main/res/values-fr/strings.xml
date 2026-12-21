@@ -369,29 +369,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Lanceur d\'applets</string>
     <string name="applets_description">Lancer des applets système en utilisant le firmware installé</string>
-    <string name="applets_error_firmware">Aucun firmware installé</string>
-    <string name="applets_error_applet">Applet non disponible</string>
-    <string name="applets_error_description"><![CDATA[Veuillez vérifier que votre fichier<a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> et le<a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">firmware</a>sont installés et réessayez.]]></string>
     <string name="album_applet">Album</string>
-    <string name="album_applet_description">Afficher les images stockées dans le dossier de captures d\'écran de l\'utilisateur avec le visualiseur de photos système.</string>
-    <string name="mii_edit_applet">Éditeur Mii</string>
-    <string name="mii_edit_applet_description">Visualiser et modifier les Miis avec l\'éditeur système.</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">Modifier et supprimer des données stockées sur un amiibo</string>
-    <string name="cabinet_launcher">Cabinet</string>
-    <string name="cabinet_nickname_and_owner">Paramètres du surnom et du propriétaire</string>
-    <string name="cabinet_game_data_eraser">Effaceur de données de jeu</string>
-    <string name="cabinet_restorer">Restaurateur</string>
-    <string name="cabinet_formatter">Formateur</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia n\'est pas réel</string>
     <string name="copied_to_clipboard">Copié dans le presse-papier</string>
-    <string name="about_app_description">Un émulateur Switch open source</string>
-    <string name="contributors">Contributeurs</string>
-    <string name="contributors_description">Les gens qui ont rendu possible Kuro pour Android</string>
     <string name="licenses_description">Des projets qui rendent possible Kuro pour Android</string>
-    <string name="build">Build</string>
     <string name="user_data">Données utilisateur</string>
     <string name="user_data_description">Importer/exporter toutes les données de l\'application\n\nLors de l\'importation des données utilisateur, toutes les données déjà existantes seront supprimé !\n\nImporter les données depuis Citron peut poser des problèmes. Il est recommandé de faire l\'importation manuellement de toutes les données nécessaire.</string>
     <string name="exporting_user_data">Exportation des données utilisateur...</string>
@@ -942,7 +924,6 @@
     <string name="screen_layout_portrait">Portrait</string>
     <string name="screen_layout_reverse_portrait">Portrait inversé</string>
 
-    <string name="ratio_stretch">Étirer à la fenêtre</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Précis</string>
@@ -1087,12 +1068,6 @@
     <string name="frame_gen_queue_target_0">Latence minimale (sans tampon)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

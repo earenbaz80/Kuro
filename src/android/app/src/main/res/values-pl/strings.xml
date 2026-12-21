@@ -361,26 +361,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Aplety</string>
     <string name="applets_description">Uruchamia aplety systemowe.</string>
-    <string name="applets_error_applet">Aplet niedostępny</string>
     <string name="album_applet">Album</string>
-    <string name="album_applet_description">Przeglądaj zrzuty ekranu.</string>
-    <string name="mii_edit_applet">Edytor Mii</string>
-    <string name="mii_edit_applet_description">Edytuj Mii.</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">Zarządzaj danymi Amiibo.</string>
-    <string name="cabinet_launcher">Cabinet</string>
-    <string name="cabinet_nickname_and_owner">Nazwa i właściciel</string>
-    <string name="cabinet_game_data_eraser">Usuwanie danych</string>
-    <string name="cabinet_restorer">Przywracanie</string>
-    <string name="cabinet_formatter">Formatowanie</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia isn\'t real</string>
     <string name="copied_to_clipboard">Skopiowano do schowka</string>
-    <string name="about_app_description">Otwarto-źródłowy emulator konsoli Switch</string>
-    <string name="contributors">Współtwórcy</string>
     <string name="licenses_description">Projekty dzięki którym Kuro mógł zostać stworzony</string>
-    <string name="build">Wersja</string>
     <string name="user_data">Dane użytkownika</string>
     <string name="user_data_description">Importuj/eksportuj wszystkie dane aplikacji.\n\nPodczas importu danych użytkownika wszystkie istniejące dane użytkownika zostaną usunięte!\n\nImport danych z Citron może powodować problemy. Zaleca się ręczny import wszystkich potrzebnych danych.</string>
     <string name="exporting_user_data">Eksportowanie danych użytkownika…</string>
@@ -894,7 +879,6 @@
     <string name="screen_layout_portrait">Pionowy</string>
     <string name="screen_layout_reverse_portrait">Odwrócony pionowy</string>
 
-    <string name="ratio_stretch">Rozciągnij do okna</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Dokładny</string>
@@ -983,12 +967,6 @@
     <string name="frame_gen_queue_target_0">Najniższe opóźnienie (bez buforowania)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

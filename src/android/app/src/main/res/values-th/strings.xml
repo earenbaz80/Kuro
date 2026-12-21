@@ -482,11 +482,7 @@
 <string name="error_keys_failed_init">คีย์เริ่มต้นไม่สำเร็จ ตรวจสอบว่าเครื่องมือดัมป์ของคุณเป็นเวอร์ชันล่าสุดและดัมป์คีย์ใหม่</string>
 <string name="applets">ตัวเรียกใช้ Applet</string>
 <string name="applets_description">เปิด Applet ของระบบโดยใช้เฟิร์มแวร์ที่ติดตั้ง</string>
-<string name="applets_error_firmware">ยังไม่ได้ติดตั้งเฟิร์มแวร์</string>
-<string name="applets_error_applet">Applet ไม่พร้อมใช้งาน</string>
-<string name="applets_error_description"><![CDATA[โปรดตรวจสอบว่าไฟล์ <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> และ <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">เฟิร์มแวร์</a> ของคุณถูกติดตั้งแล้ว แล้วลองอีกครั้ง]]></string>
 <string name="album_applet">อัลบั้ม</string>
-<string name="album_applet_description">ดูรูปภาพที่จัดเก็บในโฟลเดอร์ภาพหน้าจอของผู้ใช้ด้วยตัวดูรูปภาพของระบบ</string>
 <string name="kuro_gallery_back">ย้อนกลับ</string>
 <string name="kuro_gallery_refresh">รีเฟรช</string>
 <string name="kuro_gallery_loading">กำลังโหลดภาพหน้าจอ…</string>
@@ -504,27 +500,12 @@
 <string name="kuro_setup_firmware_download">ยังไม่มีเฟิร์มแวร์ใช่ไหม ดาวน์โหลดได้ที่ https://prodkeys.net/v23-2027/</string>
 <string name="kuro_setup_add">เพิ่ม</string>
 <string name="kuro_setup_choose_folder">เลือกโฟลเดอร์</string>
-<string name="mii_edit_applet">แก้ไข Mii</string>
-<string name="mii_edit_applet_description">ดูและแก้ไข Mii ด้วยตัวแก้ไขของระบบ</string>
-<string name="cabinet_applet">Cabinet</string>
-<string name="cabinet_applet_description">แก้ไขและลบข้อมูลที่จัดเก็บใน amiibo</string>
-<string name="cabinet_launcher">ตัวเรียกใช้ Cabinet</string>
-<string name="cabinet_nickname_and_owner">การตั้งค่าชื่อเล่นและเจ้าของ</string>
-<string name="cabinet_game_data_eraser">ตัวลบข้อมูลเกม</string>
-<string name="cabinet_restorer">ตัวกู้คืน</string>
-<string name="cabinet_formatter">ตัวจัดรูปแบบ</string>
-<string name="gaia_is_not_real">Gaia ไม่มีจริง</string>
 <string name="copied_to_clipboard">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
-<string name="about_app_description">ตัวจำลอง Switch โอเพนซอร์ส</string>
 <string name="about_author" translatable="false">Kuro</string>
 <string name="about_created">14 ธันวาคม 2026</string>
 <string name="about_footer_title" translatable="false">Kuro emu</string>
 <string name="about_footer_created">สร้างเมื่อ %1$s</string>
-<string name="contributors">ผู้มีส่วนร่วม</string>
-<string name="contributors_description">ผู้ที่ทำให้ Kuro สำหรับ Android เป็นไปได้</string>
-<string name="contributors_link" translatable="false">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
 <string name="licenses_description">โปรเจกต์ที่ทำให้ Kuro สำหรับ Android เป็นไปได้</string>
-<string name="build">บิลด์</string>
 <string name="user_data">ข้อมูลผู้ใช้</string>
 <string name="user_data_description">นำเข้า/ส่งออกข้อมูลแอปทั้งหมด\n\nเมื่อนำเข้าข้อมูลผู้ใช้ ข้อมูลผู้ใช้ที่มีอยู่ทั้งหมดจะถูกลบ!\n\nการนำเข้าข้อมูลจาก Citron อาจทำให้เกิดปัญหา แนะนำให้นำเข้าข้อมูลที่จำเป็นทั้งหมดด้วยตนเอง</string>
 <string name="exporting_user_data">กำลังส่งออกข้อมูลผู้ใช้…</string>
@@ -534,11 +515,6 @@
 <string name="user_data_import_success">นำเข้าข้อมูลผู้ใช้สำเร็จ</string>
 <string name="user_data_export_cancelled">ยกเลิกการส่งออกแล้ว</string>
 <string name="user_data_import_failed_description">ตรวจสอบว่าโฟลเดอร์ข้อมูลผู้ใช้อยู่ในรากของโฟลเดอร์ zip และมีไฟล์กำหนดค่าอยู่ที่ config/config.ini แล้วลองอีกครั้ง</string>
-<string name="discord_link" translatable="false">https://github.com/earenbaz80/Kuro/issues</string>
-<string name="stoat_link" translatable="false">https://github.com/earenbaz80/Kuro/issues</string>
-<string name="x_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
-<string name="website_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
-<string name="github_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
 <string name="frame_limit_enable">จำกัดความเร็ว</string>
 <string name="frame_limit_enable_description">จำกัดความเร็วการจำลองเป็นเปอร์เซ็นต์ที่กำหนดของความเร็วปกติ</string>
 <string name="frame_limit_slider">เปอร์เซ็นต์จำกัดความเร็ว</string>
@@ -1131,7 +1107,6 @@
 <string name="ratio_force_four_three" translatable="false">4:3</string>
 <string name="ratio_force_twenty_one_nine" translatable="false">21:9</string>
 <string name="ratio_force_sixteen_ten" translatable="false">16:10</string>
-<string name="ratio_stretch">ยืดเต็มหน้าต่าง</string>
 <string name="ratio_fit_screen">พอดีหน้าจอ</string>
 <string name="cpu_backend_dynarmic" translatable="false">Dynarmic (JIT)</string>
 <string name="cpu_backend_nce" translatable="false">NCE</string>

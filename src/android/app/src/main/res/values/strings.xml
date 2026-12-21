@@ -525,11 +525,7 @@
     <!-- Applet launcher strings -->
     <string name="applets">Applet launcher</string>
     <string name="applets_description">Launch system applets using installed firmware</string>
-    <string name="applets_error_firmware">Firmware not installed</string>
-    <string name="applets_error_applet">Applet not available</string>
-    <string name="applets_error_description"><![CDATA[Please ensure your <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> file and <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">firmware</a> are installed and try again.]]></string>
     <string name="album_applet">Album</string>
-    <string name="album_applet_description">See the screenshots saved by Kuro</string>
     <string name="kuro_gallery_back">Back</string>
     <string name="kuro_gallery_refresh">Refresh</string>
     <string name="kuro_gallery_loading">Loading screenshots…</string>
@@ -576,29 +572,14 @@
     <string name="kuro_diagnostics_exporting">Exporting diagnostics…</string>
     <string name="kuro_diagnostics_export_success">Diagnostics exported</string>
     <string name="kuro_diagnostics_export_failed">Could not export diagnostics</string>
-    <string name="mii_edit_applet">Mii edit</string>
-    <string name="mii_edit_applet_description">View and edit Miis with the system editor</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">Edit and delete data stored on amiibo</string>
-    <string name="cabinet_launcher">Cabinet launcher</string>
-    <string name="cabinet_nickname_and_owner">Nickname and owner settings</string>
-    <string name="cabinet_game_data_eraser">Game data eraser</string>
-    <string name="cabinet_restorer">Restorer</string>
-    <string name="cabinet_formatter">Formatter</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia isn\'t real</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
-    <string name="about_app_description">An open-source Switch emulator</string>
     <string name="about_author" translatable="false">Kuro</string>
     <string name="about_created">December 14, 2026</string>
     <string name="about_footer_title" translatable="false">Kuro emu</string>
     <string name="about_footer_created">Created on %1$s</string>
-    <string name="contributors">Contributors</string>
-    <string name="contributors_description">People who made Kuro for Android possible</string>
-    <string name="contributors_link" translatable="false">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
     <string name="licenses_description">Projects that make Kuro for Android possible</string>
-    <string name="build">Build</string>
     <string name="user_data">User data</string>
     <string name="user_data_description">Import/export all app data.\n\nWhen importing user data, all existing user data will be deleted!\n\nImporting data from Citron may cause issues. It\'s recommended to manually import all needed data.</string>
     <string name="exporting_user_data">Exporting user data…</string>
@@ -608,11 +589,6 @@
     <string name="user_data_import_success">User data imported successfully</string>
     <string name="user_data_export_cancelled">Export cancelled</string>
     <string name="user_data_import_failed_description">Make sure the user data folders are at the root of the zip folder and contain a config file at config/config.ini and try again.</string>
-    <string name="discord_link" translatable="false">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link" translatable="false">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link" translatable="false">https://github.com/earenbaz80/Kuro</string>
 
     <!-- General settings strings -->
     <string name="frame_limit_enable">Limit speed</string>
@@ -1317,7 +1293,6 @@
     <string name="ratio_force_four_three" translatable="false">4:3</string>
     <string name="ratio_force_twenty_one_nine" translatable="false">21:9</string>
     <string name="ratio_force_sixteen_ten" translatable="false">16:10</string>
-    <string name="ratio_stretch">Stretch to window</string>
     <string name="ratio_fit_screen">Fit to screen</string>
 
     <!-- CPU Backend -->

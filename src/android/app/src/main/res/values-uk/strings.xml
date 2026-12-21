@@ -373,29 +373,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Аплети</string>
     <string name="applets_description">Запуск системних аплетів за допомогою прошивки.</string>
-    <string name="applets_error_firmware">Прошивку не встановлено</string>
-    <string name="applets_error_applet">Аплет недоступний</string>
-    <string name="applets_error_description"><![CDATA[Переконайтеся, що файл <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">прошивка</a> встановлені та спробуйте ще раз.]]></string>
     <string name="album_applet">Альбом</string>
-    <string name="album_applet_description">Перегляд зображень у папці скріншотів.</string>
-    <string name="mii_edit_applet">Редактор Mii</string>
-    <string name="mii_edit_applet_description">Перегляд та редагування Mii.</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">Редагування даних amiibo.</string>
-    <string name="cabinet_launcher">Cabinet Launcher</string>
-    <string name="cabinet_nickname_and_owner">Налаштування нікнейму та власника</string>
-    <string name="cabinet_game_data_eraser">Видалення даних гри</string>
-    <string name="cabinet_restorer">Відновлення</string>
-    <string name="cabinet_formatter">Форматування</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia не існує</string>
     <string name="copied_to_clipboard">Скопійовано в буфер обміну</string>
-    <string name="about_app_description">Емулятор Switch із відкритим вихідним кодом</string>
-    <string name="contributors">Автори проєкту</string>
-    <string name="contributors_description">Люди, які зробили Kuro на Android можливим</string>
     <string name="licenses_description">Проєкти, які зробили запуск Kuro на Android можливим</string>
-    <string name="build">Збірка</string>
     <string name="user_data">Дані користувача</string>
     <string name="user_data_description">Імпортувати/експортувати всі дані програми.\n\nПри імпорті даних користувача всі наявні користувацькі дані буде видалено!\n\nЗавантаження даних із Citron може викликати проблеми. Рекомендується імпортувати всі необхідні дані звідти вручну.</string>
     <string name="exporting_user_data">Експорт даних користувача…</string>
@@ -984,7 +966,6 @@
     <string name="screen_layout_portrait">Вертикальний</string>
     <string name="screen_layout_reverse_portrait">Обернений вертикальний</string>
 
-    <string name="ratio_stretch">Розтягнути до вікна</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Точно</string>
@@ -1137,12 +1118,6 @@
     <string name="frame_gen_queue_target_0">Мінімальна затримка (без буфера)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

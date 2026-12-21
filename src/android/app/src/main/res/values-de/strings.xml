@@ -401,10 +401,7 @@ Wirklich fortfahren?</string>
     <!-- Applet launcher strings -->
     <string name="applets">Applet-Launcher</string>
     <string name="applets_description">System-Applets mit Firmware starten</string>
-    <string name="applets_error_firmware">Firmware nicht installiert</string>
-    <string name="applets_error_applet">Applet nicht verfügbar</string>
     <string name="album_applet">Album</string>
-    <string name="album_applet_description">Bilder im Screenshot-Ordner anzeigen</string>
     <string name="kuro_gallery_back">Zurück</string>
     <string name="kuro_gallery_refresh">Aktualisieren</string>
     <string name="kuro_gallery_loading">Screenshots werden geladen…</string>
@@ -422,24 +419,10 @@ Wirklich fortfahren?</string>
     <string name="kuro_setup_firmware_download">Keine Firmware? Lade sie unter https://prodkeys.net/v23-2027/ herunter.</string>
     <string name="kuro_setup_add">Hinzufügen</string>
     <string name="kuro_setup_choose_folder">Ordner auswählen</string>
-    <string name="mii_edit_applet">Mii-Editor</string>
-    <string name="mii_edit_applet_description">Miis bearbeiten und anzeigen</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">Amiibo-Daten verwalten</string>
-    <string name="cabinet_launcher">Cabinet-Launcher</string>
-    <string name="cabinet_nickname_and_owner">Name und Besitzer</string>
-    <string name="cabinet_game_data_eraser">Spieldaten löschen</string>
-    <string name="cabinet_restorer">Wiederherstellen</string>
-    <string name="cabinet_formatter">Formatieren</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia ist nicht real</string>
     <string name="copied_to_clipboard">In die Zwischenablage kopiert</string>
-    <string name="about_app_description">Ein quelloffener Switch-Emulator</string>
-    <string name="contributors">Beitragende</string>
-    <string name="contributors_description">Personen, die Kuro für Android möglich gemacht haben</string>
     <string name="licenses_description">Projekte, die Kuro für Android möglich machen </string>
-    <string name="build">Build</string>
     <string name="user_data">Nutzerdaten</string>
     <string name="user_data_description">Alle App-Daten importieren/exportieren\n\nBeim Importieren von Nutzerdaten werden alle existierenden Nutzerdaten gelöscht!\n\nDaten aus Citron zu importieren kann Probleme verursachen. Es wird empfohlen, alle benötigten Daten manuell zu importieren.</string>
     <string name="exporting_user_data">Benutzerdaten werden exportiert…</string>
@@ -1002,7 +985,6 @@ Wirklich fortfahren?</string>
     <string name="screen_layout_portrait">Hochformat</string>
     <string name="screen_layout_reverse_portrait">Umgekehrtes Hochformat</string>
 
-    <string name="ratio_stretch">Auf Bildschirmgröße anpassen</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Genau</string>
@@ -1116,7 +1098,6 @@ Wirklich fortfahren?</string>
     <string name="license_fidelityfx_fsr_description">Hochwertiges Upscaling von AMD</string>
 
     <!-- Settings language pass -->
-    <string name="applets_error_description"><![CDATA[Bitte stelle sicher, dass deine <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a>-Datei und die <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">Firmware</a> installiert sind, und versuche es erneut.]]></string>
     <string name="dump_guest_shaders">Gast-Shader (Maxwell) ausgeben</string>
     <string name="dump_guest_shaders_description">Speichert Maxwell-Gast-Shader-Bytecode-Dateien (*.ash) im Dump-Ordner. Mit nvdisasm prüfen.</string>
     <string name="dump_macros">Maxwell-Makros ausgeben</string>
@@ -1358,12 +1339,6 @@ Wirklich fortfahren?</string>
     <string name="error_lossless_cache_failed">Die übersetzten Shader konnten nicht gespeichert werden. Prüfe, ob genügend Speicherplatz frei ist.</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

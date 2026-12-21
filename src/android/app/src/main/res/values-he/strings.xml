@@ -286,26 +286,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">משגר Applet</string>
     <string name="applets_description">מערכת שיגור Applet משתמשת בתוכנה המותקנת</string>
-    <string name="applets_error_applet">Applet לא זמין</string>
     <string name="album_applet">אלבום</string>
-    <string name="album_applet_description">צפה בתמונות השמורות בתיקיית צילומי המסך של המשתמש בעזרת מציג התמונות של המערכת</string>
-    <string name="mii_edit_applet">עורך Mii</string>
-    <string name="mii_edit_applet_description">צפה וערוך דמויות Mii בעזרת עורך המערכת</string>
-    <string name="cabinet_applet">ארון</string>
-    <string name="cabinet_applet_description">ערוך ומחק מידע השמור על ה amiibo</string>
-    <string name="cabinet_launcher">משגר ארונות</string>
-    <string name="cabinet_nickname_and_owner">כינוי והגדרות בעלים</string>
-    <string name="cabinet_game_data_eraser">מחק של נתוני משחק</string>
-    <string name="cabinet_restorer">שחזר</string>
-    <string name="cabinet_formatter">בונה תבניות</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia לא אמיתית</string>
     <string name="copied_to_clipboard">הועתק ללוח</string>
-    <string name="about_app_description">אמולטור Switch עם קוד פתוח</string>
-    <string name="contributors">תורמים</string>
     <string name="licenses_description">פרוייקטים שהופכים את Kuro ל Android אפשרי</string>
-    <string name="build">גרסה</string>
     <string name="user_data">נתוני משתמש</string>
     <string name="exporting_user_data">מייצא נתוני משתמש...</string>
     <string name="importing_user_data">מייבא נתוני משתמש...</string>
@@ -614,7 +599,6 @@
     <string name="screen_layout_auto">אוטומטי</string>
     <string name="screen_layout_landscape">לרוחב</string>
     <string name="screen_layout_portrait">לאורך</string>
-    <string name="ratio_stretch">הרחב לגודל המסך</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">מדויק</string>
@@ -685,12 +669,6 @@
     <string name="frame_gen_queue_target_0">השהיה מינימלית (ללא חוצץ)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

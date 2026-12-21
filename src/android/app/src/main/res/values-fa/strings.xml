@@ -344,29 +344,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">اجراکننده برنامک</string>
     <string name="applets_description">برنامک‌های سیستم را با استفاده از ثابت‌افزار نصب شده راه اندازی کنید</string>
-    <string name="applets_error_firmware">فریمور نصب نشده یا نسخه نامعتبر است</string>
-    <string name="applets_error_applet">برنامک در دسترس نیست</string>
-    <string name="applets_error_description"><![CDATA[لطفاً مطمئن شوید که فایل <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> و <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">فریمور</a> شما نصب شده است و دوباره امتحان کنید.<br>همچنین مطمئن شوید که فریمور شما نسخه 19.0.1 یا قدیمی‌تر است.]]></string>
     <string name="album_applet">آلبوم</string>
-    <string name="album_applet_description">تصاویر ذخیره شده در پوشه اسکرین شات‌های کاربر را با نمایشگر عکس سیستم مشاهده کنید</string>
-    <string name="mii_edit_applet">ویرایش Mii</string>
-    <string name="mii_edit_applet_description">نمایش و ویرایش Miis با استفاده از ویرایشگر سیستم</string>
-    <string name="cabinet_applet">قفسه</string>
-    <string name="cabinet_applet_description">داده‌های ذخیره شده در amiibo را ویرایش و حذف کنید</string>
-    <string name="cabinet_launcher">اجرا کننده قفسه</string>
-    <string name="cabinet_nickname_and_owner">تنظیمات نام مستعار و مالک</string>
-    <string name="cabinet_game_data_eraser">حذف کننده داده بازی</string>
-    <string name="cabinet_restorer">بازگرداننده</string>
-    <string name="cabinet_formatter">فرم دهنده</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia isn\'t real</string>
     <string name="copied_to_clipboard">در کلیپ‌بورد کپی شد</string>
-    <string name="about_app_description">یک شبیه‌ساز سوئیچ منبع باز</string>
-    <string name="contributors">مشارکت کنندگان</string>
-    <string name="contributors_description">Made with \u2764 from the Kuro team</string>
     <string name="licenses_description">پروژه‌هایی که Kuro را برای اندروید ممکن می‌سازند</string>
-    <string name="build">ساخت</string>
     <string name="user_data">داده کاربر</string>
     <string name="user_data_description">همه داده‌های برنامه را وارد/صادر کنید.\n\nهنگام وارد کردن داده‌های کاربر، همه داده‌های کاربر موجود حذف خواهند شد!</string>
     <string name="exporting_user_data">در حال صادر کردن داده‌های کاربر...</string>
@@ -761,7 +743,6 @@
     <string name="ratio_force_four_three">اجبار به 4:3</string>
     <string name="ratio_force_twenty_one_nine">اجبار به 21:9</string>
     <string name="ratio_force_sixteen_ten">اجبار به 16:10</string>
-    <string name="ratio_stretch">کشش تا پر کردن پنجره</string>
 
     <!-- CPU Backend -->
     <string name="cpu_backend_dynarmic">Dynarmic (JIT)</string>
@@ -844,12 +825,6 @@
     <string name="frame_gen_queue_target_0">کمترین تأخیر (بدون بافر)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="resolution_five_quarter">1.25X (900p/1350p)</string>
     <string name="scaling_filter_spline1">Spline-1</string>
     <string name="scaling_filter_lanczos">Lanczos</string>

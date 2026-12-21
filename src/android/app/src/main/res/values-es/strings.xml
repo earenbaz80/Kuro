@@ -420,11 +420,7 @@
     <!-- Applet launcher strings -->
     <string name="applets">Lanzador de Applet</string>
     <string name="applets_description">Ejecutar applets del sistema usando el firmware instalado</string>
-    <string name="applets_error_firmware">El firmware no está instalado</string>
-    <string name="applets_error_applet">Applet no disponible</string>
-    <string name="applets_error_description"><![CDATA[Por favor, asegúrese de que su archivo <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> y el <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">firmware</a> están instalados e inténtelo de nuevo.]]></string>
     <string name="album_applet">Álbum</string>
-    <string name="album_applet_description">Ver las capturas guardadas por Kuro</string>
     <string name="kuro_gallery_back">Volver</string>
     <string name="kuro_gallery_refresh">Actualizar</string>
     <string name="kuro_gallery_loading">Cargando capturas…</string>
@@ -471,26 +467,12 @@
     <string name="kuro_diagnostics_exporting">Exportando diagnóstico…</string>
     <string name="kuro_diagnostics_export_success">Diagnóstico exportado</string>
     <string name="kuro_diagnostics_export_failed">No se pudo exportar el diagnóstico</string>
-    <string name="mii_edit_applet">Editor de Mii</string>
-    <string name="mii_edit_applet_description">Ver y editar los Miis con el editor del sistema</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">Edita y borra los datos guardado del amiibo</string>
-    <string name="cabinet_launcher">Ejecutador de Cabinet</string>
-    <string name="cabinet_nickname_and_owner">Configuración del apodo y propietario</string>
-    <string name="cabinet_game_data_eraser">Eliminador de datos de juego</string>
-    <string name="cabinet_restorer">Restaurador</string>
-    <string name="cabinet_formatter">Formateador</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia no es real</string>
     <string name="copied_to_clipboard">Copiado al portapapeles</string>
-    <string name="about_app_description">Un emulador de Switch de código abierto</string>
     <string name="about_created">14 de diciembre de 2026</string>
     <string name="about_footer_created">Creado el %1$s</string>
-    <string name="contributors">Colaboradores</string>
-    <string name="contributors_description">Gente que hizo posible Kuro para Android</string>
     <string name="licenses_description">Proyectos que hacen que Kuro para Android sea posible</string>
-    <string name="build">Compilación</string>
     <string name="user_data">Datos de usuario</string>
     <string name="user_data_description">Importar/exportar todos los datos de la app.\n\nCuando se importa datos de usuario, todos los datos de usuario existentes serán eliminados!\n\nImportando datos de Citron puede causar problemas. Es recomendado manualmente importar todos los datos necesarios.</string>
     <string name="exporting_user_data">Exportando datos de usuario...</string>
@@ -1111,7 +1093,6 @@
     <string name="screen_layout_portrait">Retrato</string>
     <string name="screen_layout_reverse_portrait">Retrato inverso</string>
 
-    <string name="ratio_stretch">Ajustar a la ventana</string>
     <string name="ratio_fit_screen">Ajustar a la pantalla</string>
 
     <!-- CPU Accuracy -->
@@ -1397,12 +1378,6 @@
     <string name="error_lossless_cache_failed">No se pudieron escribir los shaders traducidos en el almacenamiento. Comprueba que haya espacio libre disponible.</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

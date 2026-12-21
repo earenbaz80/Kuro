@@ -508,29 +508,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Запуск апплета</string>
     <string name="applets_description">Запуск системных апплетов на установленной прошивке</string>
-    <string name="applets_error_firmware">Прошивка не установлена</string>
-    <string name="applets_error_applet">Апплет недоступен</string>
-    <string name="applets_error_description"><![CDATA[Убедитесь, что файлы <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> и <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">прошивка</a> установлены, и попробуйте снова.]]></string>
     <string name="album_applet">Альбом</string>
-    <string name="album_applet_description">Просмотрите изображения, сохраненные в папке скриншотов пользователя, с помощью системного просмотрщика фотографий.</string>
-    <string name="mii_edit_applet">Mii редактор</string>
-    <string name="mii_edit_applet_description">Просмотр и редактирование Mii с помощью системного редактора</string>
-    <string name="cabinet_applet">Шкаф</string>
-    <string name="cabinet_applet_description">Редактирование и удаление данных, хранящихся на amiibo</string>
-    <string name="cabinet_launcher">Запуск шкафа</string>
-    <string name="cabinet_nickname_and_owner">Никнейм и настройки владельца</string>
-    <string name="cabinet_game_data_eraser">Удаление игровых данных</string>
-    <string name="cabinet_restorer">Восстановитель</string>
-    <string name="cabinet_formatter">Форматтер</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia не существует</string>
     <string name="copied_to_clipboard">Скопировано в буфер обмена</string>
-    <string name="about_app_description">Эмулятор Switch с открытым исходным кодом</string>
-    <string name="contributors">Контрибьюторы</string>
-    <string name="contributors_description">Люди, благодаря которым появился Kuro для Android</string>
     <string name="licenses_description">Проекты, которые сделали Kuro для Android возможным</string>
-    <string name="build">Сборка</string>
     <string name="user_data">Данные пользователя</string>
     <string name="user_data_description">Импорт/экспорт всех данных\n\nПри импорте все текущие данные будут удалены!\n\nИмпорт из Citron может вызвать ошибки. Рекомендуется ручной перенос.</string>
     <string name="exporting_user_data">Экспорт пользовательских данных…</string>
@@ -1166,7 +1148,6 @@
     <string name="screen_layout_portrait">Портрет</string>
     <string name="screen_layout_reverse_portrait">Обратная портретная</string>
 
-    <string name="ratio_stretch">Растянуть до окна</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Точно</string>
@@ -1312,12 +1293,6 @@
     <string name="nvdec_emulation_gpu">GPU</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

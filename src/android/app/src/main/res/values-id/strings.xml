@@ -305,26 +305,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Luncurkan applet</string>
     <string name="applets_description">Meluncurkan sistem applet menggunakan firmware yang diinstal</string>
-    <string name="applets_error_applet">Applet tidak tersedia</string>
     <string name="album_applet">Album</string>
-    <string name="album_applet_description">Lihat gambar yang disimpan di folder tangkapan layar pengguna dengan penampil foto sistem.</string>
-    <string name="mii_edit_applet">Ubah Mii</string>
-    <string name="mii_edit_applet_description">Lihat dan ubah Miis dengan mengedit sistem</string>
-    <string name="cabinet_applet">Kabinet</string>
-    <string name="cabinet_applet_description">Ubah dan hapus data yang disimpan pada amiibo</string>
-    <string name="cabinet_launcher">Peluncur kabinet</string>
-    <string name="cabinet_nickname_and_owner">Pengaturan Nama Panggilan dan Pemilik</string>
-    <string name="cabinet_game_data_eraser">Hapus data game</string>
-    <string name="cabinet_restorer">Mengembalikan</string>
-    <string name="cabinet_formatter">Mengatur</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia tidak nyata</string>
     <string name="copied_to_clipboard">Salin ke papan klip</string>
-    <string name="about_app_description">Emulator Switch Open-Source</string>
-    <string name="contributors">Kontributor</string>
     <string name="licenses_description">Proyek yang memungkinkan Kuro untuk Android</string>
-    <string name="build">Versi</string>
     <string name="user_data">Data pengguna</string>
     <string name="user_data_description">Impor/Ekspor semua data aplikasi\n\nketika mengimpor data user, semua data user yang tersedia akan dihapus!\n\nMengimpor data dari Citron dapat menyebabkan masalah. Direkomendasikan untuk melakukan impor manual semua data yang dibutuhkan.</string>
     <string name="exporting_user_data">Mengekspor data pengguna</string>
@@ -753,7 +738,6 @@
     <string name="screen_layout_portrait">Potret</string>
     <string name="screen_layout_reverse_portrait">Potret Terbalik</string>
 
-    <string name="ratio_stretch">Merentangkan</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Akurat</string>
@@ -829,12 +813,6 @@
     <string name="frame_gen_queue_target_0">Latensi terendah (tanpa buffer)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

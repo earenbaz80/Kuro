@@ -265,26 +265,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Trình khởi chạy applet</string>
     <string name="applets_description">Khởi chạy applet hệ thống</string>
-    <string name="applets_error_applet">Applet không khả dụng</string>
     <string name="album_applet">Album</string>
-    <string name="album_applet_description">Xem ảnh trong thư mục chụp màn hình</string>
-    <string name="mii_edit_applet">Chỉnh sửa Mii</string>
-    <string name="mii_edit_applet_description">Xem và chỉnh sửa Mii</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">Quản lý dữ liệu amiibo</string>
-    <string name="cabinet_launcher">Trình khởi chạy</string>
-    <string name="cabinet_nickname_and_owner">Biệt danh và chủ sở hữu</string>
-    <string name="cabinet_game_data_eraser">Xóa dữ liệu game</string>
-    <string name="cabinet_restorer">Khôi phục</string>
-    <string name="cabinet_formatter">Định dạng</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia không có thật</string>
     <string name="copied_to_clipboard">Đã sao chép vào bộ nhớ tạm</string>
-    <string name="about_app_description">Một giả lập Switch mã nguồn mở</string>
-    <string name="contributors">Người đóng góp</string>
     <string name="licenses_description">Các dự án làm cho Kuro trên Android trở thành điều có thể</string>
-    <string name="build">Dựng</string>
     <!-- General settings strings -->
     <string name="frame_limit_enable">Giới hạn tốc độ</string>
     <string name="frame_limit_enable_description">Giới hạn tốc độ giả lập ở một phần trăm cụ thể của tốc độ bình thường.</string>
@@ -576,7 +561,6 @@
     <string name="anti_aliasing_none">Trống</string>
     <!-- Screen Layouts -->
     <string name="screen_layout_auto">Tự động</string>
-    <string name="ratio_stretch">Mở rộng đến cửa sổ</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Tuyệt đối</string>
@@ -644,12 +628,6 @@
     <string name="frame_gen_queue_target_0">Độ trễ thấp nhất (không đệm)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

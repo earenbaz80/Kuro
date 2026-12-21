@@ -361,26 +361,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Spouštěč appletů</string>
     <string name="applets_description">Spusťte systémové applety prostřednictvím nainstalovaného firmwaru</string>
-    <string name="applets_error_applet">Applet není dostupný</string>
     <string name="album_applet">Album</string>
-    <string name="album_applet_description">Podívejte se na obrázky uložené v uživatelské složce se snímky obrazovky pomocí systémového prohlížeče fotografií</string>
-    <string name="mii_edit_applet">Editor Mii</string>
-    <string name="mii_edit_applet_description">Prohlížejte a upravujte Mii pomocí systémového editoru</string>
-    <string name="cabinet_applet">Kabinet</string>
-    <string name="cabinet_applet_description">Správa dat uložených na Amiibo</string>
-    <string name="cabinet_launcher">Spouštěč kabinetu</string>
-    <string name="cabinet_nickname_and_owner">Nastavení přezdívky a vlastníka</string>
-    <string name="cabinet_game_data_eraser">Mazání herních dat</string>
-    <string name="cabinet_restorer">Obnova</string>
-    <string name="cabinet_formatter">Formátování</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Gaia není skutečná</string>
     <string name="copied_to_clipboard">Zkopírováno do schránky</string>
-    <string name="about_app_description">Open-source emulátor konzole Switch</string>
-    <string name="contributors">Přispěvatelé</string>
     <string name="licenses_description">Kuro pro Android bylo možné zrealizovat díky těmto projektům</string>
-    <string name="build">Číslo sestavení</string>
     <string name="user_data">Uživatelská data</string>
     <string name="user_data_description">Import/export všech dat aplikace.\n\nPři importu uživatelských dat budou všechna stávající uživatelská data smazána!\n\nImport dat z emulátoru Citron může způsobit potíže. Doporučujeme potřebná data zkopírovat ručně.</string>
     <string name="exporting_user_data">Exportují se uživatelská data…</string>
@@ -766,12 +751,6 @@
     <string name="frame_gen_queue_target_0">Nejnižší latence (bez vyrovnávací paměti)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>

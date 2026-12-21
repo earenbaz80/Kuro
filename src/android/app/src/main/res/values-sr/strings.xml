@@ -283,26 +283,11 @@
     <!-- Applet launcher strings -->
     <string name="applets">Апплет бацач</string>
     <string name="applets_description">Покрените системске аплете помоћу инсталираног фирмвера</string>
-    <string name="applets_error_applet">Апплет није доступан</string>
     <string name="album_applet">Албум</string>
-    <string name="album_applet_description">Погледајте слике сачуване у фасцикли заслона корисника са системом Гледач фотографија</string>
-    <string name="mii_edit_applet">Хиљаде Едит</string>
-    <string name="mii_edit_applet_description">Прегледајте и уредите МИИС са системом уреднику</string>
-    <string name="cabinet_applet">Кабинет</string>
-    <string name="cabinet_applet_description">Уређивање и брисање података похрањених на Амиибо-у</string>
-    <string name="cabinet_launcher">Бацач ормара</string>
-    <string name="cabinet_nickname_and_owner">Подешавања надимак и власника</string>
-    <string name="cabinet_game_data_eraser">Брисање података о игри</string>
-    <string name="cabinet_restorer">Рестауратор</string>
-    <string name="cabinet_formatter">Форматтер</string>
 
     <!-- About screen strings -->
-    <string name="gaia_is_not_real">Гаиа није стварно</string>
     <string name="copied_to_clipboard">Копирано у међуспремник</string>
-    <string name="about_app_description">Емулатор прекидача отвореног кода</string>
-    <string name="contributors">Сарадници</string>
     <string name="licenses_description">Пројекти који омогућавају Kuro за Андроид</string>
-    <string name="build">Градити</string>
     <string name="user_data">Кориснички подаци</string>
     <string name="exporting_user_data">Извоз података корисника ...</string>
     <string name="importing_user_data">Увоз података корисника ...</string>
@@ -724,7 +709,6 @@
     <string name="screen_layout_portrait">Портрет</string>
     <string name="screen_layout_reverse_portrait">Обрнути портрет</string>
 
-    <string name="ratio_stretch">Протезање до прозора</string>
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">Тачан</string>
@@ -800,12 +784,6 @@
     <string name="frame_gen_queue_target_0">Најниже кашњење (без бафера)</string>
     <string name="about_author">Kuro</string>
     <string name="about_footer_title">Kuro emu</string>
-    <string name="contributors_link">https://github.com/earenbaz80/Kuro/graphs/contributors</string>
-    <string name="discord_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="stoat_link">https://github.com/earenbaz80/Kuro/issues</string>
-    <string name="x_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="website_link">https://github.com/earenbaz80/Kuro</string>
-    <string name="github_link">https://github.com/earenbaz80/Kuro</string>
     <string name="button_z">Z</string>
     <string name="renderer_vulkan">Vulkan</string>
     <string name="accelerate_astc_cpu">CPU</string>
@@ -885,8 +863,6 @@
     <string name="about_footer_created">Направљено %1$s</string>
     <string name="verifying">Провера...</string>
     <string name="verification_failed_for">Провера није успела за следеће датотеке:\n%1$s</string>
-    <string name="applets_error_firmware">Фирмвер није инсталиран</string>
-    <string name="applets_error_description"><![CDATA[Обавезно инсталирајте датотеку <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">prod.keys</a> и <a href=\"https://github.com/earenbaz80/Kuro/blob/main/README.md\">фирмвер</a> и покушајте поново.]]></string>
 
     <!-- Controller test screen strings -->
     <string name="controller_test">Тест контролера</string>
@@ -1317,7 +1293,6 @@
     <string name="frame_gen_flow_auto">Аутоматски</string>
     <string name="install_game_content_help_link">https://github.com/earenbaz80/Kuro/blob/main/README.md</string>
     <string name="keys_missing_help">https://github.com/earenbaz80/Kuro/blob/main/README.md</string>
-    <string name="contributors_description">Људи захваљујући којима Kuro постоји за Android</string>
     <string name="button_a" translatable="false">A</string>
     <string name="button_b" translatable="false">B</string>
     <string name="button_x" translatable="false">X</string>
