@@ -20,11 +20,11 @@ First, you must [install some dependencies](Deps.md).
 
 ## Clone
 
-Next, you will want to clone Eden via the terminal:
+Next, you will want to clone Kuro via the terminal:
 
 ```sh
-git clone https://git.eden-emu.dev/eden-emu/eden.git
-cd eden
+git clone https://github.com/earenbaz80/Kuro.git
+cd Kuro
 ```
 
 Or use Qt Creator (Create Project -> Import Project -> Git Clone).
@@ -184,4 +184,4 @@ Your compiled executable will be in:
 
 ## Scripts
 
-Take a look at our [CI scripts](https://github.com/Eden-CI/Workflow). You can use `.ci/common/configure.sh` on any POSIX-compliant shell, but you are heavily encouraged to instead write your own based on that template. It's not really that hard, provided you can read CMake.
+Take a look at the scripts in [`.ci`](./.ci). You can use them on any POSIX-compliant shell, but you are heavily encouraged to instead write your own based on them as a template. It's not really that hard, provided you can read CMake.

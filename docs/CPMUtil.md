@@ -269,9 +269,9 @@ endforeach()
 
 For an example of how this might be implemented in an application, see Eden's implementation:
 
-- [`dep_hashes.h.in`](https://git.eden-emu.dev/eden-emu/eden/src/branch/master/src/dep_hashes.h.in)
-- [`GenerateDepHashes.cmake`](https://git.eden-emu.dev/eden-emu/eden/src/branch/master/CMakeModules/GenerateDepHashes.cmake)
-- [`deps_dialog.cpp`](https://git.eden-emu.dev/eden-emu/eden/src/branch/master/src/yuzu/deps_dialog.cpp)
+- [`dep_hashes.h.in`](https://github.com/earenbaz80/Kuro/blob/main/src/dep_hashes.h.in)
+- [`GenerateDepHashes.cmake`](https://github.com/earenbaz80/Kuro/blob/main/CMakeModules/GenerateDepHashes.cmake)
+- [`deps_dialog.cpp`](https://github.com/earenbaz80/Kuro/blob/main/src/yuzu/deps_dialog.cpp)
 
 ## Addendum: Notes for Packagers
 
