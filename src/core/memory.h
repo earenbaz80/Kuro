@@ -34,6 +34,9 @@ class MemoryManager;
 
 namespace Core::Memory {
 
+/// Thread-local flag set when a guest read hits unmapped memory and aborts are ignored.
+u32& UnmappedReadFlag();
+
 enum class NCEAccessFaultAction {
     Unmapped,
     Retry,

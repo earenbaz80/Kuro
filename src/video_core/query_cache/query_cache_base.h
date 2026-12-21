@@ -113,6 +113,9 @@ public:
     /// Returns true when counter reports are queued that no fence has picked up yet
     bool HasUnfencedReports() const;
 
+    /// Whether a new fence has queries to flush or host writes to sync for this cache.
+    bool HasPendingFenceWork() const;
+
     bool ShouldWaitAsyncFlushes();
 
     void PopAsyncFlushes();

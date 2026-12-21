@@ -158,7 +158,7 @@ void Swapchain::Create(
     resource_ticks.resize(image_count);
 }
 
-bool Swapchain::AcquireNextImage() {
+bool Swapchain::AcquireNextImage(bool may_flush) {
     const VkResult result = device.GetLogical().AcquireNextImageKHR(
         *swapchain, (std::numeric_limits<u64>::max)(), *present_semaphores[frame_index],
         VK_NULL_HANDLE, &image_index);
@@ -185,29 +185,29 @@ bool Swapchain::AcquireNextImage() {
     const u64 resource_tick = resource_ticks[image_index];
     const u64 wait_tick = resource_tick < scheduler.CurrentTick() ? resource_tick : 0;
 
-    const auto wait_with_frame_pacing = [this, wait_tick] {
+    const auto wait_with_frame_pacing = [this, wait_tick, may_flush] {
     switch (Settings::values.frame_pacing_mode.GetValue()) {
     case Settings::FramePacingMode::Target_Auto:
-        scheduler.Wait(wait_tick);
+        scheduler.Wait(wait_tick, 0.0, may_flush);
         break;
     case Settings::FramePacingMode::Target_30:
-        scheduler.Wait(wait_tick, 30.0);
+        scheduler.Wait(wait_tick, 30.0, may_flush);
         break;
     case Settings::FramePacingMode::Target_60:
-        scheduler.Wait(wait_tick, 60.0);
+        scheduler.Wait(wait_tick, 60.0, may_flush);
         break;
     case Settings::FramePacingMode::Target_90:
-        scheduler.Wait(wait_tick, 90.0);
+        scheduler.Wait(wait_tick, 90.0, may_flush);
         break;
     case Settings::FramePacingMode::Target_120:
-        scheduler.Wait(wait_tick, 120.0);
+        scheduler.Wait(wait_tick, 120.0, may_flush);
         break;
     }
     };
 
 #ifdef __ANDROID__
     if (android_get_device_api_level() >= 30) {
-        scheduler.Wait(wait_tick);
+        scheduler.Wait(wait_tick, 0.0, may_flush);
     } else {
         wait_with_frame_pacing();
     }

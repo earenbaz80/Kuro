@@ -25,6 +25,7 @@ namespace VideoCore {
 class Host {
 public:
     [[nodiscard]] virtual bool IsPoweredOn() const = 0;
+    [[nodiscard]] virtual bool IsShuttingDown() const = 0;
     [[nodiscard]] virtual Tegra::GPU& GPU() = 0;
     [[nodiscard]] virtual Tegra::Host1x::Host1x& Host1x() = 0;
     [[nodiscard]] virtual const u8* DeviceMemoryBase() = 0;

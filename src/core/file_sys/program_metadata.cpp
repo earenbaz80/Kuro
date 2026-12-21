@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <cstddef>
+#include <cstring>
 #include <vector>
 
 #include "common/logging.h"
@@ -79,6 +80,7 @@ Loader::ResultStatus ProgramMetadata::Load(VirtualFile file) {
     if (!found_acid) {
         return Loader::ResultStatus::ErrorBadACIDHeader;
     }
+    is_switch2 = platform == ContentMetaPlatform::Ounce;
 
     if (sizeof(AciHeader) != file->ReadObject(&aci_header, aci_offset) ||
         aci_header.magic != std::array{'A', 'C', 'I', '0'}) {

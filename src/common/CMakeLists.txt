@@ -57,6 +57,7 @@ add_library(common STATIC
     range/range_sets.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
     scope_exit.h
+    spin_recursive_mutex.h
     stb.cpp
     stb.h
     time/steady_clock.cpp

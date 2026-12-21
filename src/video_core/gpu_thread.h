@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <functional>
 #include <atomic>
 #include <condition_variable>
 #include <mutex>
@@ -78,9 +79,14 @@ struct ReleaseChannelCommand final {
     s32 channel;
 };
 
+/// Command to run a function on the GPU thread after the commands queued before it
+struct RunCommand final {
+    std::function<void()> func;
+};
+
 using CommandData =
     std::variant<std::monostate, SubmitListCommand, FlushRegionCommand, InvalidateRegionCommand,
-                 FlushAndInvalidateRegionCommand, GPUTickCommand, ReleaseChannelCommand>;
+                 FlushAndInvalidateRegionCommand, GPUTickCommand, ReleaseChannelCommand, RunCommand>;
 
 struct CommandDataContainer {
     CommandDataContainer() = default;
@@ -129,6 +135,9 @@ public:
 
     /// Releases a channel the guest closed, on the GPU thread after its submitted commands
     void ReleaseChannel(s32 channel, bool is_async);
+
+    /// Runs func on the GPU thread once the commands queued before it have been processed.
+    void Run(std::function<void()>&& func, bool is_async);
 
     void NotifyShutdown();
 

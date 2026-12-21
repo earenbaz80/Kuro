@@ -18,12 +18,18 @@
 #include "video_core/shader_notify.h"
 #include "video_core/texture_cache/texture_cache.h"
 
-#ifdef NDEBUG
+#if defined(__clang__) && defined(NDEBUG)
+#define LAMBDA_FORCEINLINE __attribute__((always_inline))
+#elif defined(_MSC_VER) && defined(NDEBUG)
+#define LAMBDA_FORCEINLINE [[msvc::forceinline]]
+#elif defined(NDEBUG)
 #define LAMBDA_FORCEINLINE
 #elif defined(_MSC_VER)
 #define LAMBDA_FORCEINLINE [[msvc::forceinline]]
 #elif defined(__GNUC__) || defined(__clang__)
 #define LAMBDA_FORCEINLINE [[gnu::always_inline]]
+#else
+#define LAMBDA_FORCEINLINE
 #endif
 
 import common.thread;

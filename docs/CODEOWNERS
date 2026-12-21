@@ -1,27 +1,27 @@
 # ui stuff
-/src/android         @earenbaz80
-/src/yuzu            @earenbaz80
-/src/eden            @earenbaz80
-/src/frontend_common @earenbaz80
-/src/qt_common       @earenbaz80
+/src/android         @AleksandrPopovich @Producdevity
+/src/yuzu            @crueter
+/src/eden            @crueter
+/src/frontend_common @crueter
+/src/qt_common       @crueter
 
 # docs, meta
-/docs                @earenbaz80
-/.ci                 @earenbaz80
+/docs                @Lizzie @crueter
+/.ci                 @crueter
 
 # cmake
-*.cmake              @earenbaz80
-*CMakeLists.txt      @earenbaz80
-*.in                 @earenbaz80
+*.cmake              @crueter
+*CMakeLists.txt      @crueter
+*.in                 @crueter
 
 # individual stuff
-src/web_service      @earenbaz80
-src/dynarmic         @earenbaz80
-src/core             @earenbaz80
-src/core/hle         @earenbaz80
-src/core/arm         @earenbaz80
-src/*_room           @earenbaz80
-src/video_core       @earenbaz80
+src/web_service      @AleksandrPopovich
+src/dynarmic         @Lizzie
+src/core             @Lizzie @Maufeat @PavelBARABANOV @MrPurple666 @JPikachu
+src/core/hle         @Maufeat @PavelBARABANOV
+src/core/arm         @Lizzie @MrPurple666
+src/*_room           @AleksandrPopovich
+src/video_core       @CamilleLaVey @MaranBr @Wildcard @weakboson
 
 # Global owners/triage
-*                    @earenbaz80
+*                    @CamilleLaVey @Maufeat @crueter @MrPurple666 @MaranBr @Lizzie
