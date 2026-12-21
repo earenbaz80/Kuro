@@ -8,13 +8,13 @@ EXCLUDE_FILES="CPM.cmake CPMUtil.cmake GetSCMRev.cmake renderdoc_app.h tools/cpm
 
 # license header constants, please change when needed :))))
 YEAR=$(date "+%Y")
-HOLDER="Eden Emulator Project"
+HOLDER="Kuro Emulator Project"
 LICENSE="GPL-3.0-or-later"
 
 usage() {
 	cat << EOF
 Usage: $0 [uc]
-Compares the current HEAD to the master branch to check for license
+Compares the current HEAD to the base branch (main by default) to check for license
 header discrepancies. Each file changed in a branch MUST have a
 license header, and this script attempts to enforce that.
 
@@ -70,27 +70,39 @@ check_header() {
 	file="$2"
 
 	# separate things out as spaces to make our lives 100000000x easier
-    content="$(head -n5 < "$2" | tr '\n' ' ')"
+	content="$(head -n5 < "$2" | tr -d '\r' | tr '\n' ' ')"
 
-	line1="$(header_line1 "$begin")"
-	line2="$(header_line2 "$begin")"
-
-	# perl and awk are actually awful, so to avoid this problem we avoid it by avoiding it
-	if ! echo "$content" | grep -o "$line1 $line2" >/dev/null; then
-		# SRC_FILES is Kotlin/C++
-		# OTHER_FILES is sh, CMake
-		case "$begin" in
-			"//")
-				SRC_FILES="$SRC_FILES $file"
-				;;
-			"#")
-				OTHER_FILES="$OTHER_FILES $file"
-				;;
-		esac
-	fi
+	# accept any copyright holder and year, but require both SPDX lines
+	case "$content" in
+		*"$begin SPDX-FileCopyrightText: Copyright"*"$begin SPDX-License-Identifier: $LICENSE"*|\
+		*"$begin SPDX-License-Identifier: $LICENSE"*"$begin SPDX-FileCopyrightText: Copyright"*)
+			;;
+		*)
+			# SRC_FILES is Kotlin/C++
+			# OTHER_FILES is sh, CMake
+			case "$begin" in
+				"//")
+					SRC_FILES="$SRC_FILES $file"
+					;;
+				"#")
+					OTHER_FILES="$OTHER_FILES $file"
+					;;
+			esac
+			;;
+	esac
 }
 
-BASE=$(git merge-base master HEAD)
+BASE_BRANCH="${BASE_BRANCH:-main}"
+if git rev-parse --verify --quiet "$BASE_BRANCH" >/dev/null 2>&1; then
+	BASE_REF="$BASE_BRANCH"
+elif git rev-parse --verify --quiet "origin/$BASE_BRANCH" >/dev/null 2>&1; then
+	BASE_REF="origin/$BASE_BRANCH"
+else
+	echo "-- Base branch '$BASE_BRANCH' not found. Fetch it first (for example: git fetch origin $BASE_BRANCH)." >&2
+	exit 1
+fi
+
+BASE=$(git merge-base "$BASE_REF" HEAD)
 FILES=$(git diff --name-only "$BASE")
 
 for file in $FILES; do
@@ -247,3 +259,7 @@ if [ "$COMMIT" = "true" ]; then
 fi
 
 [ -d "$TMP_DIR" ] && rm -rf "$TMP_DIR"
+
+if [ "$UPDATE" != "true" ] && { [ -n "$SRC_FILES" ] || [ -n "$OTHER_FILES" ]; }; then
+	exit 1
+fi

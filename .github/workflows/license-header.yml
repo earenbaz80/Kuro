@@ -1,0 +1,16 @@
+name: License Headers
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  license-header:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check license headers
+        run: ./.ci/license-header.sh
