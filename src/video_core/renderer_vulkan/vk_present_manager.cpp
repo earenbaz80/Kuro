@@ -347,7 +347,14 @@ void PresentManager::PresentThread(std::stop_token token) {
             // before the queue lock goes out of scope. This way the swapchain
             // lock in WaitPresent is guaranteed to occur after here.
             void(std::exchange(lock, std::unique_lock{swapchain_mutex}));
-            CopyToSwapchain(frame);
+            try {
+                CopyToSwapchain(frame);
+            } catch (const vk::Exception& exception) {
+                // Any remaining Vulkan error must not abort the present thread.
+                LOG_CRITICAL(Render_Vulkan, "Present thread: Vulkan error: {}", exception.what());
+                device.ReportLoss();
+                DiscardFrame(frame);
+            }
 
             // Free the frame for reuse
             std::scoped_lock fl{free_mutex};
@@ -423,9 +430,23 @@ void PresentManager::CopyToSwapchain(Frame* frame) {
             // Draw to swapchain.
             return CopyToSwapchainImpl(frame);
         } catch (const vk::Exception& except) {
+            if (except.GetResult() == VK_ERROR_DEVICE_LOST || device.IsDeviceLost()) {
+                // The present thread must not abort the process on a lost device: drop the frame
+                // and let the frontend stop emulation.
+                DiscardFrame(frame);
+                return;
+            }
+#ifdef __ANDROID__
+            // Recreating against a window that is being destroyed fails with other errors too
+            // (VK_ERROR_INITIALIZATION_FAILED from CreateSurface): retry, then drop the frame.
+            if (except.GetResult() != VK_ERROR_SURFACE_LOST_KHR && !requires_recreation) {
+                throw;
+            }
+#else
             if (except.GetResult() != VK_ERROR_SURFACE_LOST_KHR) {
                 throw;
             }
+#endif
 
             requires_recreation = true;
         }

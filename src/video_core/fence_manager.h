@@ -11,12 +11,14 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <exception>
 #include <functional>
 #include <mutex>
 #include <thread>
 #include <vector>
 #include <queue>
 
+#include "common/logging.h"
 #include "video_core/delayed_destruction_ring.h"
 #include "video_core/gpu.h"
 #include "video_core/host1x/host1x.h"
@@ -250,56 +252,63 @@ private:
             pending_flushes.pop_front();
         };
         while (!stop_token.stop_requested()) {
-            {
-                std::unique_lock lock(guard);
-                cv.wait(lock, [&] { return stop_token.stop_requested() || !fences.empty(); });
-                if (stop_token.stop_requested()) [[unlikely]] {
-                    return;
-                }
-                take_front();
-            }
-            if (!batch.front().fence->IsStubbed()) {
-                WaitFence(batch.front().fence);
-            }
-            {
-                std::unique_lock lock(guard);
-                while (batch.size() < MaxBatch && !fences.empty() &&
-                       (fences.front()->IsStubbed() || IsFenceSignaled(fences.front()))) {
+            try {
+                {
+                    std::unique_lock lock(guard);
+                    cv.wait(lock, [&] { return stop_token.stop_requested() || !fences.empty(); });
+                    if (stop_token.stop_requested()) [[unlikely]] {
+                        return;
+                    }
                     take_front();
                 }
-            }
-            size_t texture_pops = 0;
-            size_t buffer_pops = 0;
-            for (const Released& released : batch) {
-                texture_pops += (released.flushes & TextureFlushes) != 0 ? 1 : 0;
-                buffer_pops += (released.flushes & BufferFlushes) != 0 ? 1 : 0;
-            }
-            if (texture_pops != 0) {
-                std::scoped_lock lock{texture_cache.mutex};
-                for (size_t i = 0; i < texture_pops; ++i) {
-                    texture_cache.PopAsyncFlushes();
+                if (!batch.front().fence->IsStubbed()) {
+                    WaitFence(batch.front().fence);
                 }
-            }
-            if (buffer_pops != 0) {
-                std::scoped_lock lock{buffer_cache.mutex};
-                for (size_t i = 0; i < buffer_pops; ++i) {
-                    buffer_cache.PopAsyncFlushes();
+                {
+                    std::unique_lock lock(guard);
+                    while (batch.size() < MaxBatch && !fences.empty() &&
+                           (fences.front()->IsStubbed() || IsFenceSignaled(fences.front()))) {
+                        take_front();
+                    }
                 }
-            }
-            // Queries and operations keep their per-fence order.
-            for (Released& released : batch) {
-                query_cache.PopAsyncFlushes();
-                for (auto& operation : released.operations) {
-                    operation();
+                size_t texture_pops = 0;
+                size_t buffer_pops = 0;
+                for (const Released& released : batch) {
+                    texture_pops += (released.flushes & TextureFlushes) != 0 ? 1 : 0;
+                    buffer_pops += (released.flushes & BufferFlushes) != 0 ? 1 : 0;
                 }
-            }
-            {
-                std::unique_lock lock(ring_guard);
+                if (texture_pops != 0) {
+                    std::scoped_lock lock{texture_cache.mutex};
+                    for (size_t i = 0; i < texture_pops; ++i) {
+                        texture_cache.PopAsyncFlushes();
+                    }
+                }
+                if (buffer_pops != 0) {
+                    std::scoped_lock lock{buffer_cache.mutex};
+                    for (size_t i = 0; i < buffer_pops; ++i) {
+                        buffer_cache.PopAsyncFlushes();
+                    }
+                }
+                // Queries and operations keep their per-fence order.
                 for (Released& released : batch) {
-                    delayed_destruction_ring.Push(std::move(released.fence));
+                    query_cache.PopAsyncFlushes();
+                    for (auto& operation : released.operations) {
+                        operation();
+                    }
                 }
+                {
+                    std::unique_lock lock(ring_guard);
+                    for (Released& released : batch) {
+                        delayed_destruction_ring.Push(std::move(released.fence));
+                    }
+                }
+                batch.clear();
+            } catch (const std::exception& e) {
+                // A lost Vulkan device makes waits and query reads fail: log and keep the thread
+                // alive so emulation can stop cleanly instead of aborting the process.
+                LOG_CRITICAL(Render_Vulkan, "GPUFencingThread: {}", e.what());
+                batch.clear();
             }
-            batch.clear();
         }
     }
 

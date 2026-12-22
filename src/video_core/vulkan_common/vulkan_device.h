@@ -248,6 +248,11 @@ public:
     /// Reports a device loss.
     void ReportLoss() const;
 
+    /// Returns true when a device loss was reported.
+    [[nodiscard]] bool IsDeviceLost() const {
+        return device_lost.load(std::memory_order::acquire);
+    }
+
     /// Reports a shader to Nsight Aftermath.
     void SaveShader(std::span<const u32> spirv) const;
 
@@ -1249,6 +1254,7 @@ private:
     bool dynamic_state3_alpha_to_one{};
     bool supports_conditional_barriers{};      ///< Allows barriers in conditional control flow.
     mutable std::atomic<size_t> custom_border_color_samplers_used{};
+    mutable std::atomic<bool> device_lost{}; ///< A device loss was reported.
     u64 device_access_memory{};                ///< Total size of device local memory in bytes.
     u32 sets_per_pool{};                       ///< Sets per Description Pool
     NvidiaArchitecture nvidia_arch{NvidiaArchitecture::Arch_AmpereOrNewer};

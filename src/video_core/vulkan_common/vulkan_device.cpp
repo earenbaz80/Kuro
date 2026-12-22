@@ -899,10 +899,16 @@ VkFormat Device::GetSupportedFormat(VkFormat wanted_format, VkFormatFeatureFlags
 }
 
 void Device::ReportLoss() const {
+    if (device_lost.exchange(true, std::memory_order::acq_rel)) {
+        return;
+    }
+
     LOG_CRITICAL(Render_Vulkan, "Device loss occurred!");
 
     // Wait for the log to flush and for Nsight Aftermath to dump the results
-    std::this_thread::sleep_for(std::chrono::seconds{15});
+    if (nsight_aftermath_tracker) {
+        std::this_thread::sleep_for(std::chrono::seconds{15});
+    }
 }
 
 void Device::SaveShader(std::span<const u32> spirv) const {

@@ -442,9 +442,16 @@ void EmulationSession::RunEmulation() {
         {
             [[maybe_unused]] std::unique_lock lock(m_mutex);
             if (m_cv.wait_for(lock, std::chrono::milliseconds(800), [&]() {
-                    return !m_is_running || m_pending_shader_cache_title.has_value();
+                    return !m_is_running || m_pending_shader_cache_title.has_value() ||
+                           m_system.Renderer().IsDeviceLost();
                 })) {
                 if (!m_is_running) {
+                    break;
+                }
+                if (m_system.Renderer().IsDeviceLost()) {
+                    // The GPU device was lost: stop emulation cleanly and return to the frontend
+                    // instead of aborting the process.
+                    LOG_CRITICAL(Frontend, "Graphics device lost; stopping emulation");
                     break;
                 }
                 reload_title = std::exchange(m_pending_shader_cache_title, std::nullopt);

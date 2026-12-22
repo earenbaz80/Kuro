@@ -97,6 +97,12 @@ void Scheduler::DispatchWork() {
         VideoCommon::GpuSplit::CheckOwner("Scheduler::DispatchWork");
     }
     if (chunk && !chunk->Empty()) {
+        if (device.IsDeviceLost()) {
+            // The device is lost: drop the recorded commands instead of queueing work that will
+            // never execute.
+            chunk = std::make_unique<CommandChunk>();
+            return;
+        }
         // Waking the worker is a system call (~2% of the GPU thread at one dispatch per 8
         // draws): skip it while the worker is still busy, it pops the queue before waiting.
         bool wake;
@@ -328,11 +334,26 @@ void Scheduler::WorkerThread(std::stop_token stop_token) {
             // Perform the work, tracking whether the chunk was a submission
             // before executing.
             const bool has_submit = work->HasSubmit();
-            work->ExecuteAll(current_cmdbuf, current_upload_cmdbuf);
+            try {
+                work->ExecuteAll(current_cmdbuf, current_upload_cmdbuf);
 
-            // If the chunk was a submission, reallocate the command buffer.
-            if (has_submit) {
-                AllocateWorkerCommandBuffer();
+                // If the chunk was a submission, reallocate the command buffer.
+                if (has_submit) {
+                    AllocateWorkerCommandBuffer();
+                }
+            } catch (const vk::Exception& exception) {
+                // A Vulkan error (e.g. VK_ERROR_DEVICE_LOST from vkQueueSubmit) must not abort
+                // the process: report the device lost, drop the queued work and let the frontend
+                // stop emulation.
+                LOG_CRITICAL(Render_Vulkan, "Vulkan worker thread stopped: {}", exception.what());
+                device.ReportLoss();
+                {
+                    std::scoped_lock ql{queue_mutex};
+                    std::queue<std::unique_ptr<CommandChunk>> empty;
+                    work_queue.swap(empty);
+                }
+                event_cv.notify_all();
+                return;
             }
         }
 

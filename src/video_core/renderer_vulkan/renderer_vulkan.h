@@ -60,6 +60,14 @@ public:
         return device.GetDriverName();
     }
 
+    [[nodiscard]] bool IsDeviceLost() const override {
+        return device.IsDeviceLost();
+    }
+
+    void ReportDeviceLost() override {
+        device.ReportLoss();
+    }
+
     // Enhanced platform-specific initialization
     void InitializePlatformSpecific();
 

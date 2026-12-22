@@ -42,6 +42,7 @@ struct HostTranslateInfo {
     bool single_lane_geometry_subgroups{};
     bool support_attribute_texture_handle{}; ///< True when the host binds texture handles that
                                              ///< arrive as vertex attributes
+    bool needs_lrz_disable{}; ///< True when fragment shaders must write depth to turn off LRZ
 
     void ApplyDescriptorLimitPolicy() noexcept {
         if (min_ssbo_alignment == 0) {

@@ -7,6 +7,7 @@
 #include <thread>
 #include <algorithm>
 
+#include "common/logging.h"
 #include "video_core/renderer_vulkan/vk_master_semaphore.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
@@ -49,10 +50,15 @@ MasterSemaphore::MasterSemaphore(const Device& device_) : device(device_) {
     // a separate thread waiting for each timeline semaphore value.
     debug_thread = std::jthread([this](std::stop_token stop_token) {
         u64 counter = 0;
-        while (!stop_token.stop_requested()) {
-            if (semaphore.Wait(counter, 10'000'000)) {
-                ++counter;
+        try {
+            while (!stop_token.stop_requested()) {
+                if (semaphore.Wait(counter, 10'000'000)) {
+                    ++counter;
+                }
             }
+        } catch (const vk::Exception& exception) {
+            LOG_CRITICAL(Render_Vulkan, "Semaphore debug thread: {}", exception.what());
+            device.ReportLoss();
         }
     });
 }
@@ -60,8 +66,8 @@ MasterSemaphore::MasterSemaphore(const Device& device_) : device(device_) {
 MasterSemaphore::~MasterSemaphore() = default;
 
 void MasterSemaphore::Refresh() {
-    if (!semaphore) {
-        // If we don't support timeline semaphores, there's nothing to refresh
+    if (!semaphore || device.IsDeviceLost()) {
+        // If we don't support timeline semaphores or the device is lost, there's nothing to refresh
         return;
     }
 
@@ -69,7 +75,15 @@ void MasterSemaphore::Refresh() {
     u64 counter{};
     do {
         this_tick = gpu_tick.load(std::memory_order_acquire);
-        counter = semaphore.GetCounter();
+        try {
+            counter = semaphore.GetCounter();
+        } catch (const vk::Exception& exception) {
+            if (exception.GetResult() != VK_ERROR_DEVICE_LOST) {
+                throw;
+            }
+            device.ReportLoss();
+            return;
+        }
         if (counter < this_tick) {
             return;
         }
@@ -78,6 +92,9 @@ void MasterSemaphore::Refresh() {
 }
 
 void MasterSemaphore::Wait(u64 tick) {
+    if (device.IsDeviceLost()) {
+        return;
+    }
     if (!semaphore) {
         // Fast check: already reached the requested tick?
         if (gpu_tick.load(std::memory_order_acquire) >= tick) {
@@ -86,6 +103,9 @@ void MasterSemaphore::Wait(u64 tick) {
 
         u64 last_tick = gpu_tick.load(std::memory_order_relaxed);
         while (gpu_tick.load(std::memory_order_acquire) < tick) {
+            if (device.IsDeviceLost()) {
+                return;
+            }
             gpu_tick.wait(last_tick, std::memory_order_acquire);
             last_tick = gpu_tick.load(std::memory_order_relaxed);
         }
@@ -105,7 +125,18 @@ void MasterSemaphore::Wait(u64 tick) {
     }
 
     // If none of the above is hit, fallback to a regular wait
-    while (!semaphore.Wait(tick)) {
+    try {
+        while (!semaphore.Wait(tick)) {
+            if (device.IsDeviceLost()) {
+                return;
+            }
+        }
+    } catch (const vk::Exception& exception) {
+        if (exception.GetResult() != VK_ERROR_DEVICE_LOST) {
+            throw;
+        }
+        device.ReportLoss();
+        return;
     }
 
     Refresh();
@@ -333,7 +364,7 @@ VkResult MasterSemaphore::SubmitQueueFence(vk::CommandBuffer& cmdbuf,
 }
 
 void MasterSemaphore::WaitThread(std::stop_token token) {
-    while (!token.stop_requested()) {
+    while (!token.stop_requested() && !device.IsDeviceLost()) {
         u64 host_tick;
         vk::Fence fence;
         {
@@ -346,8 +377,30 @@ void MasterSemaphore::WaitThread(std::stop_token token) {
             wait_queue.pop();
         }
 
-        fence.Wait();
-        fence.Reset();
+        // The wait has an infinite timeout, so VK_TIMEOUT means the driver gave up on a stalled
+        // GPU (Adreno does this). Wait once more in case it was spurious; any failure is
+        // reported as a device loss so emulation stops instead of freezing this thread.
+        VkResult wait_result = fence.Wait();
+        if (wait_result == VK_TIMEOUT && !token.stop_requested() && !device.IsDeviceLost()) {
+            LOG_WARNING(Render_Vulkan, "GPU fence wait timed out; waiting again");
+            wait_result = fence.Wait();
+        }
+        if (wait_result != VK_SUCCESS) {
+            if (!token.stop_requested()) {
+                LOG_CRITICAL(Render_Vulkan,
+                             "GPU fence wait failed with result {}; reporting device loss",
+                             static_cast<int>(wait_result));
+                device.ReportLoss();
+            }
+            return;
+        }
+        try {
+            fence.Reset();
+        } catch (const vk::Exception& exception) {
+            LOG_CRITICAL(Render_Vulkan, "GPU fence reset failed: {}", exception.what());
+            device.ReportLoss();
+            return;
+        }
 
         {
             std::scoped_lock lock{free_mutex};
