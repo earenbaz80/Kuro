@@ -14,6 +14,12 @@
 #include <set>
 #include <fstream>
 #include <mutex>
+#include <optional>
+#include <unordered_map>
+#include <vector>
+#include <span>
+#include <string>
+#include <string_view>
 
 #include <format>
 
@@ -207,6 +213,234 @@ bool IsPrimitiveRestartSupported(const Device& device, VkPrimitiveTopology topol
             (topology == VK_PRIMITIVE_TOPOLOGY_PATCH_LIST &&
              device.IsPatchListPrimitiveRestartSupported()));
 }
+
+// EDEN_NX2_DRAW_TRACE=<N>: log N draws and dispatches in order, starting at the first draw whose
+// geometry shader writes storage buffers (DK Bananza's terrain culling pass), or at the geometry
+// shader EDEN_NX2_DRAW_TRACE_GS=<hex address>, or at frame EDEN_NX2_DRAW_TRACE_FRAME=<n>.
+// Buffer words shown are guest memory (CPU view), not what the host GPU wrote.
+struct DrawTraceState {
+    u32 remaining{};
+    u32 sequence{};
+    u64 trigger_gs{};
+    u64 trigger_frame{};
+    u64 frame{};
+    bool started{};
+    bool done{true};
+};
+
+DrawTraceState& DrawTrace() {
+    static DrawTraceState state = [] {
+        DrawTraceState result;
+        if (const char* value = std::getenv("EDEN_NX2_DRAW_TRACE")) {
+            result.remaining = static_cast<u32>(std::strtoul(value, nullptr, 10));
+        }
+        if (const char* value = std::getenv("EDEN_NX2_DRAW_TRACE_GS")) {
+            result.trigger_gs = std::strtoull(value, nullptr, 16);
+        }
+        if (const char* value = std::getenv("EDEN_NX2_DRAW_TRACE_FRAME")) {
+            result.trigger_frame = std::strtoull(value, nullptr, 10);
+        }
+        result.done = result.remaining == 0;
+        return result;
+    }();
+    return state;
+}
+
+// Returns the trace sequence number for this event, or nothing once the trace is over.
+std::optional<u32> NextTraceEvent(DrawTraceState& trace) {
+    if (!trace.started) {
+        return std::nullopt;
+    }
+    if (trace.remaining == 0) {
+        trace.done = true;
+        LOG_INFO(HW_GPU, "nx2 trace end");
+        return std::nullopt;
+    }
+    --trace.remaining;
+    return trace.sequence++;
+}
+
+u64 ProgramAddress(Tegra::Engines::Maxwell3D& maxwell3d, Maxwell::ShaderType type) {
+    const auto& regs = maxwell3d.regs;
+    if (!regs.IsShaderConfigEnabled(type)) {
+        return 0;
+    }
+    const auto& config = regs.pipelines[static_cast<size_t>(type)];
+    return maxwell3d.GetNativeMacroEngine().native_turing
+               ? (u64{config.reserved[0] & 0xff} << 32) | config.reserved[1]
+               : regs.program_region.Address() + config.offset;
+}
+
+// The buffer cache binds the address at cbuf[offset] with the next word as its size when that
+// looks like one (StorageBufferBinding), else the mapped size up to 8 MiB.
+void TraceStorageBuffers(Tegra::MemoryManager& memory, std::string_view stage,
+                         const Shader::Info& info, std::span<const GPUVAddr> cbufs) {
+    for (size_t index = 0; index < info.storage_buffers_descriptors.size(); ++index) {
+        const auto& desc = info.storage_buffers_descriptors[index];
+        const GPUVAddr cbuf = desc.cbuf_index < cbufs.size() ? cbufs[desc.cbuf_index] : 0;
+        if (cbuf == 0) {
+            LOG_INFO(HW_GPU, "  ssbo {}[{}] c{}[{:#x}] cbuf unbound written={}", stage, index,
+                     desc.cbuf_index, desc.cbuf_offset, desc.is_written);
+            continue;
+        }
+        const GPUVAddr address = memory.Read<u64>(cbuf + desc.cbuf_offset);
+        const u64 next = memory.Read<u64>(cbuf + desc.cbuf_offset + 8);
+        const size_t mapped = address != 0 ? memory.GetMemoryLayoutSize(address) : 0;
+        LOG_INFO(HW_GPU, "  ssbo {}[{}] c{}[{:#x}] = {:#x} next {:#x} mapped {:#x} written={} first {:08x}",
+                 stage, index, desc.cbuf_index, desc.cbuf_offset, address, next, mapped,
+                 desc.is_written, address != 0 ? memory.Read<u32>(address) : 0);
+    }
+}
+
+void TraceDraw(Tegra::Engines::Maxwell3D& maxwell3d, Tegra::MemoryManager& memory, size_t channel,
+               const GraphicsPipeline& pipeline, bool is_indexed, bool is_indirect) {
+    using ShaderType = Maxwell::ShaderType;
+    auto& trace = DrawTrace();
+    const u64 gs = ProgramAddress(maxwell3d, ShaderType::Geometry);
+    if (!trace.started) {
+        const auto& gs_info = pipeline.StageInfo(3);
+        const bool trigger =
+            trace.trigger_frame != 0
+                ? trace.frame >= trace.trigger_frame
+                : gs != 0 && (trace.trigger_gs != 0
+                                  ? gs == trace.trigger_gs
+                                  : std::ranges::any_of(gs_info.storage_buffers_descriptors,
+                                                        [](const auto& desc) { return desc.is_written; }));
+        if (!trigger) {
+            return;
+        }
+        trace.started = true;
+        LOG_INFO(HW_GPU, "nx2 trace start at frame {}, {} events", trace.frame, trace.remaining);
+    }
+    const auto sequence = NextTraceEvent(trace);
+    if (!sequence) {
+        return;
+    }
+    const auto& regs = maxwell3d.regs;
+    const auto& draw_state = maxwell3d.draw_manager.draw_state;
+    const u64 tcs = ProgramAddress(maxwell3d, ShaderType::TessellationInit);
+    const u64 tes = ProgramAddress(maxwell3d, ShaderType::Tessellation);
+    LOG_INFO(HW_GPU, "nx2 trace #{} ch{} {}{} vs={:#x} gs={:#x} ps={:#x}{} topology={}", *sequence,
+             channel, is_indexed ? "draw-indexed" : "draw", is_indirect ? "-indirect" : "",
+             ProgramAddress(maxwell3d, ShaderType::VertexB), gs,
+             ProgramAddress(maxwell3d, ShaderType::Pixel),
+             tcs || tes ? std::format(" tcs={:#x} tes={:#x}", tcs, tes) : std::string{},
+             static_cast<u32>(draw_state.topology));
+    if (is_indexed) {
+        const auto& index = draw_state.index_buffer;
+        LOG_INFO(HW_GPU, "  index {:#x}..{:#x} format {} first {} count {} base_vertex {}",
+                 index.StartAddress(), index.EndAddress(), static_cast<u32>(index.format),
+                 index.first, index.count, draw_state.base_index);
+    }
+    if (is_indirect) {
+        const auto& params = maxwell3d.draw_manager.indirect_state;
+        std::array<u32, 5> args{};
+        memory.ReadBlockUnsafe(params.indirect_start_address, args.data(), sizeof(args));
+        std::string args_text;
+        for (const u32 arg : args) {
+            if (!args_text.empty()) {
+                args_text += ' ';
+            }
+            args_text += std::format("{:08x}", arg);
+        }
+        LOG_INFO(HW_GPU, "  indirect args {:#x} (cpu {}) count {:#x} (cpu {:08x}) max_draws {} stride {} "
+                 "buffer_size {:#x} byte_count={}", params.indirect_start_address, args_text,
+                 params.include_count ? params.count_start_address : 0,
+                 params.include_count ? memory.Read<u32>(params.count_start_address) : 0,
+                 params.max_draw_counts, params.stride, params.buffer_size, params.is_byte_count);
+    } else if (!is_indexed) {
+        LOG_INFO(HW_GPU, "  vertices first {} count {} instances {} base_instance {}",
+                 draw_state.vertex_buffer.first, draw_state.vertex_buffer.count,
+                 draw_state.instance_count, draw_state.base_instance);
+    } else {
+        LOG_INFO(HW_GPU, "  instances {} base_instance {}", draw_state.instance_count,
+                 draw_state.base_instance);
+    }
+    std::string streams;
+    for (size_t stream = 0; stream < regs.vertex_streams.size(); ++stream) {
+        if (regs.vertex_streams[stream].IsEnabled()) {
+            streams += std::format(" {}:{:#x}", stream, regs.vertex_streams[stream].Address());
+        }
+    }
+    if (!streams.empty()) {
+        LOG_INFO(HW_GPU, "  vertex streams{}", streams);
+    }
+    static constexpr std::array<std::string_view, 5> stage_names{"vs", "tcs", "tes", "gs", "ps"};
+    for (size_t stage = 0; stage < stage_names.size(); ++stage) {
+        if (!regs.IsShaderConfigEnabled(stage + 1)) {
+            continue;
+        }
+        std::array<GPUVAddr, Maxwell::MaxConstBuffers> cbufs{};
+        const auto& buffers = maxwell3d.state.shader_stages[stage].const_buffers;
+        for (size_t index = 0; index < cbufs.size(); ++index) {
+            cbufs[index] = buffers[index].enabled ? buffers[index].address : 0;
+        }
+        TraceStorageBuffers(memory, stage_names[stage], pipeline.StageInfo(stage), cbufs);
+    }
+    std::string targets;
+    for (size_t index = 0; index < regs.rt_control.count; ++index) {
+        const auto& rt = regs.rt[regs.rt_control.Map(index)];
+        const u32 mask = regs.color_mask[regs.color_mask_common ? 0 : index].raw;
+        targets += std::format(" [{}] {:#x} format {:#x} {}x{} mask {:#x} blend {}", index,
+                               rt.Address(), static_cast<u32>(rt.format), rt.width, rt.height,
+                               mask, regs.blend.enable[index]);
+    }
+    std::string ps_writes;
+    for (size_t index = 0; index < 8; ++index) {
+        ps_writes += pipeline.StageInfo(4).stores_frag_color[index] ? '1' : '0';
+    }
+    LOG_INFO(HW_GPU, "  rt{} | ps writes {} | zeta {} {:#x} format {:#x} | depth test {} func {:#x} write {} | rasterize {}",
+             targets.empty() ? std::string{" none"} : targets, ps_writes, regs.zeta_enable,
+             regs.zeta.Address(), static_cast<u32>(regs.zeta.format), regs.depth_test_enable,
+             static_cast<u32>(regs.depth_test_func), regs.depth_write_enabled,
+             regs.rasterize_enable);
+}
+
+void TraceDispatch(Tegra::Engines::KeplerCompute& kepler_compute, Tegra::MemoryManager& memory,
+                   size_t channel, const ComputePipeline& pipeline) {
+    const auto sequence = NextTraceEvent(DrawTrace());
+    if (!sequence) {
+        return;
+    }
+    const auto& qmd = kepler_compute.launch_description;
+    const auto indirect = kepler_compute.GetIndirectComputeAddress();
+    LOG_INFO(HW_GPU, "nx2 trace #{} ch{} dispatch cs={:#x} grid {}x{}x{} block {}x{}x{} indirect {:#x}",
+             *sequence, channel, kepler_compute.regs.code_loc.Address() + qmd.program_start,
+             qmd.grid_dim_x, qmd.grid_dim_y, qmd.grid_dim_z, qmd.block_dim_x.Value(),
+             qmd.block_dim_y.Value(), qmd.block_dim_z.Value(), indirect.value_or(0));
+    std::array<GPUVAddr, Tegra::Engines::KeplerCompute::NumConstBuffers> cbufs{};
+    for (size_t index = 0; index < cbufs.size(); ++index) {
+        if ((qmd.const_buffer_enable_mask >> index) & 1) {
+            cbufs[index] = qmd.const_buffer_config[index].Address();
+        }
+    }
+    TraceStorageBuffers(memory, "cs", pipeline.GetInfo(), cbufs);
+}
+
+// EDEN_NX2_SSBO_BARRIER=1 (experiment): make shader storage writes visible to later index,
+// vertex, indirect and shader reads. Nothing orders them otherwise; GPU-driven passes (a
+// culling pass writing the index buffer and draw count of the next draw) need it.
+bool SsboBarrierEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("EDEN_NX2_SSBO_BARRIER");
+        return value != nullptr && value[0] == '1';
+    }();
+    return enabled;
+}
+
+void RecordSsboBarrier(Scheduler& scheduler, VkPipelineStageFlags src_stage) {
+    scheduler.Record([src_stage](vk::CommandBuffer cmdbuf) {
+        static constexpr VkMemoryBarrier barrier{
+            .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+            .pNext = nullptr,
+            .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT,
+            .dstAccessMask = VK_ACCESS_INDIRECT_COMMAND_READ_BIT | VK_ACCESS_INDEX_READ_BIT |
+                             VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT | VK_ACCESS_UNIFORM_READ_BIT |
+                             VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+        };
+        cmdbuf.PipelineBarrier(src_stage, vk::PIPELINE_STAGE_GRAPHICS_COMPUTE, 0, barrier);
+    });
+}
 } // Anonymous namespace
 
 RasterizerVulkan::RasterizerVulkan(Core::Frontend::EmuWindow& emu_window_, Tegra::GPU& gpu_,
@@ -245,7 +479,7 @@ RasterizerVulkan::~RasterizerVulkan() {
 }
 
 template <typename Func>
-void RasterizerVulkan::PrepareDraw(bool is_indexed, Func&& draw_func) {
+void RasterizerVulkan::PrepareDraw(bool is_indexed, Func&& draw_func, bool is_indirect) {
 
     SCOPE_EXIT {
         gpu.TickWork();
@@ -305,12 +539,28 @@ void RasterizerVulkan::PrepareDraw(bool is_indexed, Func&& draw_func) {
         UpdateDynamicStates();
     }
 
+    if (!DrawTrace().done) {
+        TraceDraw(*maxwell3d, *gpu_memory, current_channel_id, *pipeline, is_indexed, is_indirect);
+    }
+
     query_cache.NotifySegment(true);
     HandleTransformFeedback();
     query_cache.CounterEnable(VideoCommon::QueryType::ZPassPixelCount64, maxwell3d->regs.zpass_pixel_count_enable);
     {
         Profile::Scope scope{Profile::Zone::DrawRecord};
         draw_func();
+    }
+    if (SsboBarrierEnabled()) {
+        bool writes_storage = false;
+        for (size_t stage = 0; stage < Maxwell::MaxShaderStage; ++stage) {
+            writes_storage |= std::ranges::any_of(pipeline->StageInfo(stage).storage_buffers_descriptors,
+                                                  [](const auto& desc) { return desc.is_written; });
+        }
+        if (writes_storage) {
+            // Barriers inside a render pass need a self-dependency; end it instead.
+            scheduler.RequestOutsideRenderPassOperationContext();
+            RecordSsboBarrier(scheduler, VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT);
+        }
     }
     submitted = true;
     static u32 native_capture_count{};
@@ -724,7 +974,7 @@ void RasterizerVulkan::DrawIndirect() {
                 params.is_indexed ? "vkCmdDrawIndexedIndirect" : "vkCmdDrawIndirect",
                 log_params, VK_SUCCESS);
         }
-    });
+    }, true);
     buffer_cache.SetDrawIndirect(nullptr);
 }
 
@@ -1012,6 +1262,9 @@ void RasterizerVulkan::DispatchCompute() {
         if (kepler_compute->IsNativeMode()) throw Shader::RuntimeError("Native compute resources unavailable");
         return;
     }
+    if (!DrawTrace().done) {
+        TraceDispatch(*kepler_compute, *gpu_memory, current_channel_id, *pipeline);
+    }
 
     const auto update_images_written_by_buffers = [this] {
         buffer_cache.ForEachWrittenComputeStorageBuffer(
@@ -1036,6 +1289,9 @@ void RasterizerVulkan::DispatchCompute() {
             cmdbuf.DispatchIndirect(indirect_buffer, indirect_offset);
         });
         update_images_written_by_buffers();
+        if (SsboBarrierEnabled()) {
+            RecordSsboBarrier(scheduler, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
+        }
         return;
     }
     const std::array<u32, 3> dim{qmd.grid_dim_x, qmd.grid_dim_y, qmd.grid_dim_z};
@@ -1059,6 +1315,9 @@ void RasterizerVulkan::DispatchCompute() {
         cmdbuf.Dispatch(dim[0], dim[1], dim[2]);
     });
     update_images_written_by_buffers();
+    if (SsboBarrierEnabled()) {
+        RecordSsboBarrier(scheduler, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
+    }
 
     // Log compute dispatch
     if (GPU::Logging::IsActive() &&
@@ -1325,6 +1584,12 @@ void RasterizerVulkan::FlushCommands() {
 
 void RasterizerVulkan::TickFrame() {
     draw_counter = 0;
+    if (auto& trace = DrawTrace(); !trace.done) {
+        ++trace.frame;
+        if (trace.started) {
+            LOG_INFO(HW_GPU, "nx2 trace frame {}", trace.frame);
+        }
+    }
     guest_descriptor_queue.TickFrame();
     compute_pass_descriptor_queue.TickFrame();
     descriptor_buffer_ring.TickFrame();

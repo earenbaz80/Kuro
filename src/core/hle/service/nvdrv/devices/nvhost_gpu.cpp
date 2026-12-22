@@ -24,6 +24,7 @@
 #include "video_core/engines/puller.h"
 #include "video_core/gpu.h"
 #include "video_core/host1x/host1x.h"
+#include "video_core/nx2.h"
 
 namespace Service::Nvidia::Devices {
 namespace {
@@ -428,13 +429,20 @@ NvResult nvhost_gpu::SubmitGPFIFOImpl(IoctlSubmitGpfifo& params, Tegra::CommandL
                      entry.addr.Value(), entry.size.Value());
         }
         static const bool check = std::getenv("EDEN_NX2_PB_CHECK") != nullptr;
-        if (check) {
+        // EDEN_NX2_PB_COPY (on by default, =0 off): execute the words as they were at submit time.
+        static const bool copy = Tegra::Nx2EnvDefaultOn("EDEN_NX2_PB_COPY");
+        if (check || copy) {
             std::vector<u32> words;
             for (const auto& entry : entries.command_lists) {
                 words.resize(entry.size);
                 system.ApplicationMemory().ReadBlock(entry.addr.Value(), words.data(),
                                                      words.size() * sizeof(u32));
-                entries.submit_hashes.push_back(Tegra::HashPushbufferWords(words));
+                if (check) {
+                    entries.submit_hashes.push_back(Tegra::HashPushbufferWords(words));
+                }
+                if (copy) {
+                    entries.submit_words.push_back(words);
+                }
             }
         }
     }

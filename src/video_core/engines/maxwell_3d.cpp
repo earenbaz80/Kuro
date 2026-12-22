@@ -13,8 +13,11 @@
 #include "common/assert.h"
 #include "common/scope_exit.h"
 #include "video_core/dirty_flags.h"
+#include "video_core/dma_pusher.h"
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/engines/maxwell_3d.h"
+#include "video_core/host1x/syncpoint_manager.h"
+#include "video_core/nx2.h"
 #include "video_core/gpu.h"
 #include "video_core/host.h"
 #include "video_core/gpu_split.h"
@@ -22,7 +25,7 @@
 #include "video_core/nx2_profile.h"
 #include "video_core/rasterizer_interface.h"
 #include "video_core/textures/texture.h"
-#ifdef ARCHITECTURE_x86_64
+#if defined(ARCHITECTURE_x86_64) || defined(ARCHITECTURE_arm64)
 #include "video_core/macro_turing_jit.h"
 #endif
 
@@ -464,6 +467,10 @@ void Maxwell3D::CallMethod(VideoCore::Host& system, u32 method, u32 method_argum
     // it has finished execution.
     if (executing_macro != 0 && method != executing_macro + 1) {
         DumpRecentWrites(method);
+        if (static bool requested{}; !requested) {
+            requested = true;
+            RequestEntryDump("write during macro parameters");
+        }
     }
     if (executing_macro != 0) {
         ASSERT(method == executing_macro + 1);
@@ -613,6 +620,7 @@ void Maxwell3D::ProcessQueryGet() {
         if (regs.report_semaphore.query.short_query != 0) {
             flags |= VideoCommon::QueryPropertiesFlags::IsAFence;
         }
+        Nx2RecordRelease(sequence_address, payload, Nx2ReleaseSource::Report3D);
         rasterizer->Query(sequence_address, query_type, flags, payload, subreport);
         break;
     case Regs::ReportSemaphore::Operation::Acquire:
@@ -711,6 +719,11 @@ void Maxwell3D::ProcessSyncPoint() {
     }
     const u32 sync_point = regs.sync_info.sync_point.Value();
     [[maybe_unused]] const u32 cache_flush = regs.sync_info.clean_l2.Value();
+    if (sync_point >= Tegra::Host1x::SyncpointManager::NUM_MAX_SYNCPOINTS) {
+        LOG_ERROR(HW_GPU, "Syncpoint increment of out-of-range id {} (raw {:#x}) dropped", sync_point,
+                  regs.reg_array[MAXWELL3D_REG_INDEX(sync_info)]);
+        return;
+    }
     rasterizer->SignalSyncPoint(sync_point);
 }
 
@@ -1058,7 +1071,7 @@ void Maxwell3D::FrontCallMultiMethod(VideoCore::Host& system, VideoCommon::GpuSp
 
 void Maxwell3D::FrontRunMacro(VideoCore::Host& system, VideoCommon::GpuSplit& split,
                               FrontState& fs) {
-#ifdef ARCHITECTURE_x86_64
+#if defined(ARCHITECTURE_x86_64) || defined(ARCHITECTURE_arm64)
     const u32 method = fs.executing_macro;
     fs.executing_macro = 0;
     auto& engine = GetNativeMacroEngine();

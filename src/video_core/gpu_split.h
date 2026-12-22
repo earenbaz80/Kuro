@@ -147,6 +147,9 @@ private:
     void SwitchEngine(Tegra::Engines::EngineInterface* engine);
 
     void BackLoop(std::stop_token stop_token);
+
+    /// Number of ring words an entry occupies, without running it.
+    size_t EntrySize(u64 head) const;
     size_t Execute(const u64* entry);
 
     VideoCore::Host* system{};

@@ -44,6 +44,14 @@ public:
 
     [[nodiscard]] virtual std::string GetDeviceVendor() const = 0;
 
+    /// Returns true when the GPU device is lost and rendering cannot continue.
+    [[nodiscard]] virtual bool IsDeviceLost() const {
+        return false;
+    }
+
+    /// Marks the GPU device as lost from a thread that cannot report it directly.
+    virtual void ReportDeviceLost() {}
+
     // Getter/setter functions:
     // ------------------------
 

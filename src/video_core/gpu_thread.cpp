@@ -8,6 +8,7 @@
 #include <thread>
 
 #include "common/assert.h"
+#include "common/logging.h"
 #include "common/scope_exit.h"
 
 #include "video_core/control/scheduler.h"
@@ -19,6 +20,7 @@
 #include "video_core/nx2_profile.h"
 #include "video_core/host1x/host1x.h"
 #include "video_core/renderer_base.h"
+#include "video_core/vulkan_common/vulkan_wrapper.h"
 
 import common.thread;
 import common.settings;
@@ -61,84 +63,97 @@ void ThreadManager::StartThread(VideoCore::RendererBase& renderer, Core::Fronten
         namespace Profile = VideoCommon::Nx2Profile;
         auto& split = VideoCommon::GpuSplit::Get();
         while (!stop_token.stop_requested()) {
-            Profile::Report();
-            split.MaybeStart(system);
-            if (scheduler.HasPendingChannels()) {
-                // Suspended channels wait on semaphores the CPU releases: poll them meanwhile.
-                {
-                    Profile::Scope scope{Profile::Zone::ResumePending};
-                    scheduler.ResumePending(system.GPU());
-                }
-                if (!state.queue.TryPop(next)) {
-                    // The CPU usually releases the semaphore soon after: poll for half a
-                    // millisecond before sleeping, or every wait also waits out a host sleep
-                    // (title 1 waits ~25 times a second).
-                    Profile::Scope scope{Profile::Zone::PendingSleep};
-                    if (std::chrono::steady_clock::now() - last_progress <
-                        std::chrono::microseconds{500}) {
-                        std::this_thread::yield();
-                    } else {
-                        std::this_thread::sleep_for(std::chrono::milliseconds{1});
+            bool has_next = false;
+            try {
+                Profile::Report();
+                split.MaybeStart(system);
+                if (scheduler.HasPendingChannels()) {
+                    // Suspended channels wait on semaphores the CPU releases: poll them meanwhile.
+                    if (!renderer.IsDeviceLost()) {
+                        Profile::Scope scope{Profile::Zone::ResumePending};
+                        scheduler.ResumePending(system.GPU());
                     }
+                    if (!state.queue.TryPop(next)) {
+                        // The CPU usually releases the semaphore soon after: poll for half a
+                        // millisecond before sleeping, or every wait also waits out a host sleep
+                        // (title 1 waits ~25 times a second).
+                        Profile::Scope scope{Profile::Zone::PendingSleep};
+                        if (std::chrono::steady_clock::now() - last_progress <
+                            std::chrono::microseconds{500}) {
+                            std::this_thread::yield();
+                        } else {
+                            std::this_thread::sleep_for(std::chrono::milliseconds{1});
+                        }
+                        continue;
+                    }
+                } else {
+                    Profile::Scope scope{Profile::Zone::Idle};
+                    state.queue.PopWait(next, stop_token);
+                }
+                if (stop_token.stop_requested()) {
+                    break;
+                }
+                has_next = true;
+                last_progress = std::chrono::steady_clock::now();
+                if (split.Active()) {
+                    // Only command lists are parsed here; everything else runs on the back thread
+                    // in order, and so does the signal that the command ran.
+                    auto* const rasterizer_ptr = renderer.ReadRasterizer();
+                    if (auto* submit_list = std::get_if<SubmitListCommand>(&next.data)) {
+                        Profile::Scope scope{Profile::Zone::Push};
+                        scheduler.Push(system.GPU(), submit_list->channel, std::move(submit_list->entries));
+                    } else if (std::holds_alternative<GPUTickCommand>(next.data)) {
+                        split.Defer([gpu = &system.GPU()] { gpu->TickWork(); });
+                    } else if (auto* run = std::get_if<RunCommand>(&next.data)) {
+                        split.DeferFunction(std::move(run->func));
+                    } else if (const auto* flush = std::get_if<FlushRegionCommand>(&next.data)) {
+                        split.Defer([rasterizer_ptr, addr = flush->addr, size = flush->size] {
+                            rasterizer_ptr->FlushRegion(addr, size);
+                        });
+                    } else if (const auto* invalidate = std::get_if<InvalidateRegionCommand>(&next.data)) {
+                        split.Defer([rasterizer_ptr, addr = invalidate->addr, size = invalidate->size] {
+                            rasterizer_ptr->OnCacheInvalidation(addr, size);
+                        });
+                    } else {
+                        ASSERT(false);
+                    }
+                    split.Defer([state_ptr = &state, fence = next.fence, block = next.block] {
+                        SignalCommand(*state_ptr, fence, block);
+                    });
+                    split.Publish();
                     continue;
                 }
-            } else {
-                Profile::Scope scope{Profile::Zone::Idle};
-                state.queue.PopWait(next, stop_token);
-            }
-            if (stop_token.stop_requested()) {
-                break;
-            }
-            last_progress = std::chrono::steady_clock::now();
-            if (split.Active()) {
-                // Only command lists are parsed here; everything else runs on the back thread
-                // in order, and so does the signal that the command ran.
-                auto* const rasterizer_ptr = renderer.ReadRasterizer();
                 if (auto* submit_list = std::get_if<SubmitListCommand>(&next.data)) {
                     Profile::Scope scope{Profile::Zone::Push};
                     scheduler.Push(system.GPU(), submit_list->channel, std::move(submit_list->entries));
                 } else if (std::holds_alternative<GPUTickCommand>(next.data)) {
-                    split.Defer([gpu = &system.GPU()] { gpu->TickWork(); });
+                    Profile::Scope scope{Profile::Zone::Tick};
+                    system.GPU().TickWork();
                 } else if (auto* run = std::get_if<RunCommand>(&next.data)) {
-                    split.DeferFunction(std::move(run->func));
+                    Profile::Scope scope{Profile::Zone::Run};
+                    run->func();
                 } else if (const auto* flush = std::get_if<FlushRegionCommand>(&next.data)) {
-                    split.Defer([rasterizer_ptr, addr = flush->addr, size = flush->size] {
-                        rasterizer_ptr->FlushRegion(addr, size);
-                    });
+                    Profile::Scope scope{Profile::Zone::FlushInvalidate};
+                    renderer.ReadRasterizer()->FlushRegion(flush->addr, flush->size);
                 } else if (const auto* invalidate = std::get_if<InvalidateRegionCommand>(&next.data)) {
-                    split.Defer([rasterizer_ptr, addr = invalidate->addr, size = invalidate->size] {
-                        rasterizer_ptr->OnCacheInvalidation(addr, size);
-                    });
+                    Profile::Scope scope{Profile::Zone::FlushInvalidate};
+                    renderer.ReadRasterizer()->OnCacheInvalidation(invalidate->addr, invalidate->size);
+                } else if (const auto* release = std::get_if<ReleaseChannelCommand>(&next.data)) {
+                    system.GPU().ReleaseChannelOnGPUThread(release->channel);
                 } else {
                     ASSERT(false);
                 }
-                split.Defer([state_ptr = &state, fence = next.fence, block = next.block] {
-                    SignalCommand(*state_ptr, fence, block);
-                });
-                split.Publish();
-                continue;
+                SignalCommand(state, next.fence, next.block);
+            } catch (const Vulkan::vk::Exception& exception) {
+                // A Vulkan error must not terminate the GPU thread: report the device lost and
+                // let the pending command finish so waiting threads do not hang while emulation
+                // stops.
+                LOG_CRITICAL(Render_Vulkan, "GPU thread: Vulkan error: {}", exception.what());
+                renderer.ReportDeviceLost();
+                if (has_next) {
+                    SignalCommand(state, next.fence, next.block);
+                }
             }
-            if (auto* submit_list = std::get_if<SubmitListCommand>(&next.data)) {
-                Profile::Scope scope{Profile::Zone::Push};
-                scheduler.Push(system.GPU(), submit_list->channel, std::move(submit_list->entries));
-            } else if (std::holds_alternative<GPUTickCommand>(next.data)) {
-                Profile::Scope scope{Profile::Zone::Tick};
-                system.GPU().TickWork();
-            } else if (auto* run = std::get_if<RunCommand>(&next.data)) {
-                Profile::Scope scope{Profile::Zone::Run};
-                run->func();
-            } else if (const auto* flush = std::get_if<FlushRegionCommand>(&next.data)) {
-                Profile::Scope scope{Profile::Zone::FlushInvalidate};
-                renderer.ReadRasterizer()->FlushRegion(flush->addr, flush->size);
-            } else if (const auto* invalidate = std::get_if<InvalidateRegionCommand>(&next.data)) {
-                Profile::Scope scope{Profile::Zone::FlushInvalidate};
-                renderer.ReadRasterizer()->OnCacheInvalidation(invalidate->addr, invalidate->size);
-            } else if (const auto* release = std::get_if<ReleaseChannelCommand>(&next.data)) {
-                system.GPU().ReleaseChannelOnGPUThread(release->channel);
-            } else {
-                ASSERT(false);
-            }
-            SignalCommand(state, next.fence, next.block);
         }
     });
 }

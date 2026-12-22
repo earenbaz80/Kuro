@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cstdlib>
 #include <mutex>
 #include <vector>
 
@@ -16,6 +17,13 @@ namespace Tegra {
 // Set once a Switch 2 (Ampere, NVN2) driver is talking to the GPU. Its command streams use
 // Ampere classes and the Turing+ macro ISA, which Eden's Maxwell engines don't implement.
 inline std::atomic<bool> g_nx2_ampere{false};
+
+/// Parses a switch that is on unless NAME=0. Callers cache the result and also check
+/// g_nx2_ampere, so Switch 1 programs never see it on.
+[[nodiscard]] inline bool Nx2EnvDefaultOn(const char* name) {
+    const char* value = std::getenv(name);
+    return value == nullptr || value[0] != '0';
+}
 
 // NVN2 queues release their progress values into the second page of a two-page GPU-accessible
 // region and GPU acquires read the same offsets in the first page (the CPU polls the second).
@@ -58,6 +66,24 @@ inline u64 Nx2SemaphoreMirror(u64 address) {
         }
     }
     return 0;
+}
+
+/// Recent semaphore releases from every path, for diagnosing acquires that never resume.
+enum class Nx2ReleaseSource : u32 { Puller = 1, PullerMirror, QmdAdd, QmdMax, QmdWrite, Report3D };
+struct Nx2ReleaseRecord {
+    std::atomic<u64> address;
+    std::atomic<u32> value;
+    std::atomic<u32> source;
+};
+inline std::array<Nx2ReleaseRecord, 512> g_nx2_release_log{};
+inline std::atomic<u32> g_nx2_release_index{0};
+
+inline void Nx2RecordRelease(u64 address, u32 value, Nx2ReleaseSource source) {
+    auto& record = g_nx2_release_log[g_nx2_release_index.fetch_add(1, std::memory_order_relaxed) %
+                                     g_nx2_release_log.size()];
+    record.address.store(address, std::memory_order_relaxed);
+    record.value.store(value, std::memory_order_relaxed);
+    record.source.store(static_cast<u32>(source), std::memory_order_relaxed);
 }
 
 /// Channels suspended on a semaphore acquire. A console channel polls and sees every release;

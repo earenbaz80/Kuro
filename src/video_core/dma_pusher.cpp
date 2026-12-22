@@ -7,9 +7,12 @@
 #include "common/format_join.h"
 #include <format>
 #include <algorithm>
+#include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdlib>
 #include <cstdio>
+#include <string>
 
 #include "video_core/nx2_profile.h"
 #include "video_core/dma_pusher.h"
@@ -169,10 +172,14 @@ bool DmaPusher::Step() {
             command_resume_offset +=
                 ProcessCommands(commands.subspan(command_resume_offset), command_resume_offset);
         }
+        HandleEntryDumpRequest();
         if (puller.HasPendingAcquire()) {
+            entry_suspended = true;
             return false;
         }
         command_resume_offset = 0;
+        previous_entry_suspended = entry_suspended;
+        entry_suspended = false;
         if (dma_state.method_count != 0) {
             split_method_end = header.addr + header.size * sizeof(u32);
         }
@@ -469,6 +476,56 @@ void DmaPusher::CheckSubmitHash(const CommandListHeader& header, u64 submit_hash
     }
     if ((checked % 20000) == 0) {
         LOG_WARNING(HW_GPU, "pushbuffer check: {} of {} entries changed after submit",
+                    changed.load(), checked.load());
+    }
+}
+
+static std::atomic<const char*> g_entry_dump_reason{};
+
+void RequestEntryDump(const char* reason) {
+    g_entry_dump_reason.store(reason);
+}
+
+void DmaPusher::HandleEntryDumpRequest() {
+    if (const char* reason = g_entry_dump_reason.exchange(nullptr)) {
+        DumpCurrentEntry(reason);
+    }
+}
+
+void DmaPusher::CheckSubmitWords(const CommandListHeader& header,
+                                 std::span<const u32> submit_words) {
+    std::vector<u32> words(submit_words.size());
+    memory_manager.ReadBlockUnsafe(header.addr, words.data(), words.size() * sizeof(u32));
+    static std::atomic<u64> checked{};
+    static std::atomic<u64> changed{};
+    ++checked;
+    size_t differing = 0;
+    size_t first = 0;
+    std::array<std::string, 4> diffs;
+    for (size_t i = 0; i < words.size(); ++i) {
+        if (words[i] == submit_words[i]) {
+            continue;
+        }
+        if (differing == 0) {
+            first = i;
+        }
+        if (differing < diffs.size()) {
+            diffs[differing] = std::format("[{}] {:08x}->{:08x}", i, submit_words[i], words[i]);
+        }
+        ++differing;
+    }
+    if (differing != 0 && changed.fetch_add(1) < 32) {
+        LOG_WARNING(HW_GPU,
+                    "pushbuffer copy: ch {} entry {:#x}+{:#x} has {} words changed since submit "
+                    "(first {}): {} (previous entry suspended: {})",
+                    channel_state.bind_id, header.addr.Value(), header.size.Value(), differing,
+                    first,
+                    Common::JoinToString(
+                        std::span{diffs.data(), std::min<size_t>(differing, diffs.size())}, " "),
+                    previous_entry_suspended);
+    }
+    if ((checked % 20000) == 0) {
+        LOG_WARNING(HW_GPU, "pushbuffer copy: {} of {} entries differ from submit",
                     changed.load(), checked.load());
     }
 }

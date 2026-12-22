@@ -95,6 +95,10 @@ bool Puller::CanResumeAcquire(DmaPusher& dma_pusher) {
     if (pending_acquire->Matches(current)) {
         return true;
     }
+    dma_pusher.rasterizer->ReleaseFences();
+    if (pending_acquire->Matches(ReadSemaphoreWord(dma_pusher, pending_acquire->address))) {
+        return true;
+    }
     if (!pending_acquire->reported &&
         std::chrono::steady_clock::now() - pending_acquire->since > std::chrono::seconds{2}) {
         pending_acquire->reported = true;
@@ -108,6 +112,23 @@ bool Puller::CanResumeAcquire(DmaPusher& dma_pusher) {
                     dma_pusher.memory_manager.Read<u32>((pending_acquire->address & ~GPUVAddr{0xf}) + 4),
                     dma_pusher.memory_manager.Read<u32>((pending_acquire->address & ~GPUVAddr{0xf}) + 8),
                     dma_pusher.memory_manager.Read<u32>((pending_acquire->address & ~GPUVAddr{0xf}) + 12));
+        if (g_nx2_ampere) {
+            // Releases land a page later and are mirrored here; a release path that doesn't
+            // mirror leaves the second page ahead of this one.
+            const GPUVAddr page = pending_acquire->address & ~GPUVAddr{0xfff};
+            LOG_WARNING(HW_GPU, "  same offset one page later: {:#x}; recent releases within 8 KiB:",
+                        dma_pusher.memory_manager.Read<u32>(pending_acquire->address + 0x1000));
+            const u32 end = g_nx2_release_index.load(std::memory_order_relaxed);
+            for (u32 i = end > g_nx2_release_log.size() ? end - u32(g_nx2_release_log.size()) : 0; i < end; ++i) {
+                const auto& record = g_nx2_release_log[i % g_nx2_release_log.size()];
+                const u64 address = record.address.load(std::memory_order_relaxed);
+                if (address >= page && address < page + 0x2000) {
+                    LOG_WARNING(HW_GPU, "  release {:#x} = {:#x} (source {})", address,
+                                record.value.load(std::memory_order_relaxed),
+                                record.source.load(std::memory_order_relaxed));
+                }
+            }
+        }
     }
     return false;
 }
@@ -223,8 +244,10 @@ void Puller::ProcessSemaphoreTriggerMethod(DmaPusher& dma_pusher) {
             LOG_DEBUG(HW_GPU, "Switch 2 semaphore {:#x}={:#x} mirrored to {:#x}", sequence_address, payload, mirror);
         }
         OnBack([rasterizer = dma_pusher.rasterizer, sequence_address, mirror, properties, payload] {
+            Nx2RecordRelease(sequence_address, payload, Nx2ReleaseSource::Puller);
             rasterizer->Query(sequence_address, VideoCommon::QueryType::Payload, properties, payload, 0);
             if (mirror != 0) {
+                Nx2RecordRelease(mirror, payload, Nx2ReleaseSource::PullerMirror);
                 rasterizer->Query(mirror, VideoCommon::QueryType::Payload, properties, payload, 0);
             }
         });
@@ -257,6 +280,10 @@ void Puller::ProcessSemaphoreTriggerMethod(DmaPusher& dma_pusher) {
         }
         dma_pusher.rasterizer->ReleaseFences();
         if (!waiters.Latched(this) && !acquire.Matches(ReadSemaphoreWord(dma_pusher, acquire.address))) {
+            // Submit what's recorded: the release this waits on may be a fence callback behind
+            // work that would otherwise stay unsubmitted while every channel waits (DK Bananza:
+            // compute increments behind a 3D channel stuck on them).
+            dma_pusher.rasterizer->FlushCommands();
             pending_acquire = acquire;
             VideoCommon::Nx2Profile::Add(VideoCommon::Nx2Profile::Counter::AcquireWaits, 1);
         } else {

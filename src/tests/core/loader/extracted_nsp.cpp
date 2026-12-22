@@ -107,7 +107,7 @@ TEST_CASE("Extracted NSP forwards RomFS and reports a missing image", "[core][lo
     }
 }
 
-TEST_CASE("Ounce execution is rejected before module loading while NX reaches its loader", "[core][loader]") {
+TEST_CASE("Ounce and NX both reach the NSO loader", "[core][loader]") {
     const bool ounce = GENERATE(false, true);
     TestNand nand;
     Core::System system;
@@ -115,13 +115,12 @@ TEST_CASE("Ounce execution is rejected before module loading while NX reaches it
     Loader::AppLoader_NSP loader(Package(ounce, true), system.GetFileSystemController(), provider, 0, 0);
     Kernel::KProcess process(system.Kernel());
     const auto result = loader.Load(process, system);
-    REQUIRE(result.first == (ounce ? Loader::ResultStatus::ErrorUnsupportedSwitch2
-                                  : Loader::ResultStatus::ErrorLoadingNSO));
+    REQUIRE(result.first == Loader::ResultStatus::ErrorLoadingNSO);
     REQUIRE_FALSE(result.second.has_value());
     REQUIRE_FALSE(system.IsPoweredOn());
 }
 
-TEST_CASE("Supplied extracted NSP exposes its RomFS and rejects unsupported execution", "[.local_package][loader]") {
+TEST_CASE("Supplied extracted NSP exposes its RomFS", "[.local_package][loader]") {
     const char* path = std::getenv("NSP2_SAMPLE_PACKAGE");
     REQUIRE(path != nullptr);
     TestNand nand;
@@ -136,7 +135,4 @@ TEST_CASE("Supplied extracted NSP exposes its RomFS and rejects unsupported exec
     REQUIRE(romfs != nullptr);
     REQUIRE(romfs->GetSize() > 9'000'000'000ULL);
     REQUIRE(romfs->ReadBytes(8) == std::vector<u8>{0x50, 0, 0, 0, 0, 0, 0, 0});
-    Kernel::KProcess process(system.Kernel());
-    REQUIRE(loader.Load(process, system).first == Loader::ResultStatus::ErrorUnsupportedSwitch2);
-    REQUIRE_FALSE(system.IsPoweredOn());
 }

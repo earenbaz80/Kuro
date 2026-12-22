@@ -6,6 +6,7 @@
 
 #include <format>
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <thread>
@@ -26,6 +27,7 @@
 #include "shader_recompiler/frontend/ampere/program_override.h"
 #include "shader_recompiler/frontend/ampere/program_capture.h"
 #include "shader_recompiler/frontend/ampere/program_address_map.h"
+#include "shader_recompiler/frontend/ir/attribute.h"
 #include "video_core/engines/kepler_compute.h"
 #include "video_core/memory_manager.h"
 #include "video_core/shader_environment.h"
@@ -472,11 +474,14 @@ GraphicsEnvironment::GraphicsEnvironment(Tegra::Engines::Maxwell3D& maxwell3d_,
     initial_offset = sizeof(sph);
     texture_bound = maxwell3d->regs.bindless_texture_const_buffer_slot;
     if (maxwell3d->GetNativeMacroEngine().native_turing) {
-        if (program != Maxwell::ShaderType::VertexB && program != Maxwell::ShaderType::Pixel) {
+        if (program != Maxwell::ShaderType::VertexB && program != Maxwell::ShaderType::Geometry &&
+            program != Maxwell::ShaderType::Pixel) {
             throw Shader::RuntimeError("Unsupported native graphics shader stage {}", static_cast<u32>(program));
         }
         if (std::getenv("EDEN_NATIVE_DRAW_DIAGNOSTICS")) {
-            const u32 native_stage = program == Maxwell::ShaderType::Pixel ? 4 : 0;
+            const u32 native_stage = program == Maxwell::ShaderType::Pixel      ? 4
+                                     : program == Maxwell::ShaderType::Geometry ? 3
+                                                                                : 0;
             const auto& table = maxwell3d->state.shader_stages[native_stage].const_buffers[1];
             if (table.enabled && table.size && table.size <= Tegra::Engines::Maxwell3D::Regs::MaxConstBufferSize) {
                 std::vector<u8> bytes(table.size);
@@ -488,6 +493,27 @@ GraphicsEnvironment::GraphicsEnvironment(Tegra::Engines::Maxwell3D& maxwell3d_,
         InitializeNativeCode();
     }
     gp_passthrough_mask = maxwell3d->regs.post_vtg_shader_attrib_skip_mask;
+    if (static std::atomic<u32> logged{};
+        maxwell3d->GetNativeMacroEngine().native_turing && program == Maxwell::ShaderType::Geometry &&
+        sph.common0.geometry_passthrough && logged.fetch_add(1, std::memory_order_relaxed) < 8) {
+        // A set skip bit (one per attribute word, as IR::Attribute) keeps it from passing through.
+        u32 generics = 0;
+        for (u32 index = 0; index < 32; ++index) {
+            const u32 attribute = static_cast<u32>(Shader::IR::Attribute::Generic0X) + index * 4;
+            if (((gp_passthrough_mask[attribute / 32] >> (attribute % 32)) & 0xf) != 0xf) {
+                generics |= 1U << index;
+            }
+        }
+        std::string mask_text;
+        for (const auto word : gp_passthrough_mask) {
+            if (!mask_text.empty()) {
+                mask_text += ' ';
+            }
+            mask_text += std::format("{:08x}", word);
+        }
+        LOG_INFO(HW_GPU, "Native passthrough geometry shader {:#x}: skip mask {}, passed generics {:08x}",
+                 program_base, mask_text, generics);
+    }
     switch (program) {
     case Maxwell::ShaderType::VertexA:
         stage = Shader::Stage::VertexA;

@@ -116,6 +116,8 @@ struct CommandList final {
     boost::container::small_vector<CommandHeader, 512> prefetch_command_list;
     /// EDEN_NX2_PB_CHECK: hash of each entry's words when it was submitted.
     std::vector<u64> submit_hashes;
+    /// EDEN_NX2_PB_COPY: each entry's words when it was submitted, executed instead of memory.
+    std::vector<std::vector<u32>> submit_words;
 };
 
 /// FNV-1a over pushbuffer words (EDEN_NX2_PB_CHECK).
@@ -126,6 +128,10 @@ inline u64 HashPushbufferWords(std::span<const u32> words) {
     }
     return hash;
 }
+
+/// Asks the DmaPusher running commands to call DumpCurrentEntry once the engine call returns
+/// (engines may run on the GPU split's back thread, so this can land after a later entry).
+void RequestEntryDump(const char* reason);
 
 /// @brief The DmaPusher class implements DMA submission to FIFOs, providing an area of memory that the
 /// emulated app fills with commands and tells PFIFO to process. The pushbuffers are then assembled
@@ -166,6 +172,8 @@ private:
     /// suspended the channel.
     size_t ProcessCommands(std::span<const CommandHeader> commands, size_t word_offset = 0);
     size_t command_resume_offset{}; ///< Words of the current entry done before a suspension
+    bool entry_suspended{};          ///< The current entry was suspended on an acquire
+    bool previous_entry_suspended{}; ///< The entry before it was
 
     void SetState(const CommandHeader& command_header);
 
@@ -180,12 +188,15 @@ public:
     /// and straight from guest memory, to find pushbuffer desyncs. Debug aid for Switch 2.
     void DumpCurrentEntry(const char* reason);
     void CheckSubmitHash(const CommandListHeader& header, u64 submit_hash);
+    void CheckSubmitWords(const CommandListHeader& header, std::span<const u32> submit_words);
+    void HandleEntryDumpRequest();
     void RecordParsedEntry(const CommandListHeader& header, std::span<const CommandHeader> commands);
 
 private:
 
 public:
     Common::ScratchBuffer<CommandHeader> command_headers; ///< Buffer for list of commands fetched at once
+    std::vector<u32> gpu_written_words; ///< EDEN_NX2_PB_COPY snapshot with GPU-written words read again
 
     std::queue<CommandList> dma_pushbuffer; ///< Queue of command lists to be processed
     std::size_t dma_pushbuffer_subindex{};  ///< Index within a command list within the pushbuffer

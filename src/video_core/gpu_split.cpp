@@ -20,8 +20,11 @@
 import common.settings;
 import common.thread;
 #include "video_core/engines/engine_interface.h"
+#include "video_core/gpu.h"
 #include "video_core/gpu_split.h"
 #include "video_core/host.h"
+#include "video_core/renderer_base.h"
+#include "video_core/vulkan_common/vulkan_wrapper.h"
 #include "video_core/nx2.h"
 #include "video_core/nx2_profile.h"
 
@@ -34,12 +37,14 @@ void Pause() {
     _mm_pause();
 #elif defined(__x86_64__) || defined(__i386__)
     __builtin_ia32_pause();
+#elif defined(__aarch64__)
+    asm volatile("yield");
 #else
     std::this_thread::yield();
 #endif
 }
 
-std::atomic<u32> g_back_thread_id{};
+[[maybe_unused]] std::atomic<u32> g_back_thread_id{};
 std::atomic<bool> g_back_busy{};
 
 } // Anonymous namespace
@@ -104,7 +109,7 @@ void GpuSplit::MaybeStart(VideoCore::Host& system_) {
     ring = std::make_unique<u64[]>(RingWords);
     back_thread = std::jthread([this](std::stop_token stop_token) { BackLoop(stop_token); });
     active = true;
-#ifdef ARCHITECTURE_x86_64
+#if defined(ARCHITECTURE_x86_64) || defined(ARCHITECTURE_arm64)
     // Front macros run compiled (macro_turing_jit.h) only.
     const char* jit = std::getenv("EDEN_NX2_MME_JIT");
     front_macros = mode == '2' && (jit == nullptr || jit[0] != '0');
@@ -283,6 +288,25 @@ size_t GpuSplit::Execute(const u64* entry) {
     return 1;
 }
 
+size_t GpuSplit::EntrySize(u64 head) const {
+    switch (static_cast<Kind>(head & 0xf)) {
+    case Kind::Wrap:
+        return 0;
+    case Kind::Engine:
+        return 2;
+    case Kind::Method:
+        return (head & HasSegment) != 0 ? 2 : 1;
+    case Kind::Multi: {
+        const size_t data = (head & HasSegment) != 0 ? 3 : 2;
+        const u32 amount = static_cast<u32>(head >> 32);
+        return data + (amount + 1) / 2;
+    }
+    case Kind::Call:
+        return 2 + static_cast<size_t>((head >> 8) & 0xffffff);
+    }
+    return 1;
+}
+
 void GpuSplit::BackLoop(std::stop_token stop_token) {
     Common::SetCurrentThreadName("GPUBack");
     Common::SetCurrentThreadPriority(Common::ThreadPriority::Critical);
@@ -319,7 +343,17 @@ void GpuSplit::BackLoop(std::stop_token stop_token) {
         g_back_busy.store(true, std::memory_order_relaxed);
         while (read_position != available) {
             const size_t index = read_position & RingMask;
-            const size_t size = Execute(&ring[index]);
+            size_t size = 0;
+            try {
+                size = Execute(&ring[index]);
+            } catch (const Vulkan::vk::Exception& exception) {
+                // A Vulkan error must not terminate the back thread: report the device lost and
+                // skip the entry that failed so the commands after it (including fence signals)
+                // still run.
+                LOG_CRITICAL(Render_Vulkan, "GPU back thread: Vulkan error: {}", exception.what());
+                system->GPU().Renderer().ReportDeviceLost();
+                size = EntrySize(ring[index]);
+            }
             read_position += size != 0 ? size : RingWords - index;
             // Hand ring space back now and then while working through a long batch.
             if (read_position - last_store >= 4096 && read_position != available) {

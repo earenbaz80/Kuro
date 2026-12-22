@@ -778,6 +778,8 @@ public:
             // in an 18 minute session).
             {104, &INx2Vi2Session::SucceedQuietly, "Unknown104 (display \"default\")"},
             {105, &INx2Vi2Session::SucceedQuietly, "Unknown105 (display \"default\")"},
+            // DK Bananza calls this one every frame, same display-name request shape.
+            {107, &INx2Vi2Session::SucceedQuietly, "Unknown107 (display \"default\")"},
             {228, &INx2Vi2Session::CancelClientBuffer, "CancelClientBuffer"},
             {229, &INx2Vi2Session::PresentClientBuffer, "PresentClientBuffer"},
         });
@@ -830,7 +832,7 @@ private:
             WaitForFrame(~w[22], w[24]);
         }
         const auto waited = std::chrono::steady_clock::now();
-        Composite(w[5], ~w[22], w[24]);
+        Composite(w[5], w[7], ~w[22], w[24]);
         const auto composited = std::chrono::steady_clock::now();
         PaceToVblank();
         const auto paced = std::chrono::steady_clock::now();
@@ -838,10 +840,7 @@ private:
         // game is blocked here while Eden's GPU thread catches up (fence) and composites.
         {
             using us = std::chrono::microseconds;
-            // long long like the stats: microseconds::rep is long on Linux (std::max needs one type).
-            const auto to_us = [](auto d) -> long long {
-                return std::chrono::duration_cast<us>(d).count();
-            };
+            const auto to_us = [](auto d) { return std::chrono::duration_cast<us>(d).count(); };
             m_stats.fence_us += to_us(waited - entered);
             m_stats.composite_us += to_us(composited - waited);
             m_stats.pace_us += to_us(paced - composited);
@@ -949,10 +948,12 @@ private:
         }
     }
 
-    // Shows a presented native image: word 5 is the image id, ~word 22 / word 24 the GPU fence
+    // Shows a presented native image: word 5 is the image id, word 7 the visible size
+    // ((height - 1) << 16 | (width - 1), from the top left), ~word 22 / word 24 the GPU fence
     // (syncpoint, value) to wait for (layout from changes.patch). The image is a block-linear
     // RGBA8 surface in the console's native GOB layout at GPU address == CPU address.
-    void Composite(u32 image_id, u32 fence_id, u32 fence_value) {
+    // DK Bananza's window images are 2880x1620 and handheld frames fill 1920x1080 of them.
+    void Composite(u32 image_id, u32 visible_size, u32 fence_id, u32 fence_value) {
         u64 address{};
         Nx2ImageLayout layout{};
         {
@@ -974,6 +975,8 @@ private:
                         image_id, address);
             return;
         }
+        const u32 crop_width = (std::min)((visible_size & 0xFFFF) + 1, layout.width);
+        const u32 crop_height = (std::min)((visible_size >> 16) + 1, layout.height);
         std::vector<Tegra::FramebufferConfig> layers{Tegra::FramebufferConfig{
             .address = *device,
             .offset = 0,
@@ -982,7 +985,7 @@ private:
             .stride = static_cast<u32>(layout.pitch / 4),
             .pixel_format = android::PixelFormat::Rgba8888,
             .transform_flags = android::BufferTransformFlags::Unset,
-            .crop_rect = {0, 0, static_cast<int>(layout.width), static_cast<int>(layout.height)},
+            .crop_rect = {0, 0, static_cast<int>(crop_width), static_cast<int>(crop_height)},
             .blending = Tegra::BlendMode::Opaque,
             .native_tiling = true,
         }};

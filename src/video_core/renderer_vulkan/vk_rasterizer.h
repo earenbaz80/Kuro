@@ -149,7 +149,7 @@ private:
     static constexpr VkDeviceSize DEFAULT_BUFFER_SIZE = 4 * sizeof(float);
 
     template <typename Func>
-    void PrepareDraw(bool is_indexed, Func&&);
+    void PrepareDraw(bool is_indexed, Func&&, bool is_indirect = false);
 
     /// A stretch of a draw whose vertices all carry the same texture handle.
     struct AttributeHandleRun {
