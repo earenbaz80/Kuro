@@ -37,11 +37,18 @@ public:
         static_assert(std::is_trivially_copyable_v<T>);
         const VAddr masked_address = address & RESERVATION_GRANULE_MASK;
 
+#ifdef ARCHITECTURE_arm64
+        // std::atomic_ref is missing from Android's libc++, so use the equivalent compiler builtin.
+        __atomic_store_n(&exclusive_addresses[processor_id], masked_address, __ATOMIC_RELEASE);
+        const T value = op();
+        std::memcpy(exclusive_values[processor_id].data(), &value, sizeof(T));
+#else
         Lock();
         exclusive_addresses[processor_id] = masked_address;
         const T value = op();
         std::memcpy(exclusive_values[processor_id].data(), &value, sizeof(T));
         Unlock();
+#endif
         return value;
     }
 

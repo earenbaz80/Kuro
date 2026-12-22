@@ -32,6 +32,25 @@ void ExclusiveMonitor::Unlock() {
 bool ExclusiveMonitor::CheckAndClear(std::size_t processor_id, VAddr address) {
     const VAddr masked_address = address & RESERVATION_GRANULE_MASK;
 
+#ifdef ARCHITECTURE_arm64
+    // std::atomic_ref is missing from Android's libc++, so use the equivalent compiler builtins.
+    VAddr& own = exclusive_addresses[processor_id];
+    VAddr expected = masked_address;
+    if (__atomic_load_n(&own, __ATOMIC_RELAXED) != masked_address ||
+        !__atomic_compare_exchange_n(&own, &expected, INVALID_EXCLUSIVE_ADDRESS, false,
+                                     __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+        return false;
+    }
+    for (VAddr& other_address : exclusive_addresses) {
+        if (__atomic_load_n(&other_address, __ATOMIC_RELAXED) == masked_address) {
+            expected = masked_address;
+            __atomic_compare_exchange_n(&other_address, &expected, INVALID_EXCLUSIVE_ADDRESS, false,
+                                        __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+        }
+    }
+    return true;
+#endif
+
     Lock();
     if (exclusive_addresses[processor_id] != masked_address) {
         Unlock();
@@ -47,15 +66,25 @@ bool ExclusiveMonitor::CheckAndClear(std::size_t processor_id, VAddr address) {
 }
 
 void ExclusiveMonitor::Clear() {
+#ifdef ARCHITECTURE_arm64
+    for (VAddr& address : exclusive_addresses) {
+        __atomic_store_n(&address, INVALID_EXCLUSIVE_ADDRESS, __ATOMIC_RELEASE);
+    }
+#else
     Lock();
     std::fill(exclusive_addresses.begin(), exclusive_addresses.end(), INVALID_EXCLUSIVE_ADDRESS);
     Unlock();
+#endif
 }
 
 void ExclusiveMonitor::ClearProcessor(std::size_t processor_id) {
+#ifdef ARCHITECTURE_arm64
+    __atomic_store_n(&exclusive_addresses[processor_id], INVALID_EXCLUSIVE_ADDRESS, __ATOMIC_RELEASE);
+#else
     Lock();
     exclusive_addresses[processor_id] = INVALID_EXCLUSIVE_ADDRESS;
     Unlock();
+#endif
 }
 
 }  // namespace Dynarmic
