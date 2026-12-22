@@ -1259,6 +1259,11 @@ Result KProcess::LoadFromMetadata(KernelCore& kernel, const FileSys::ProgramMeta
     static_assert(sizeof(params.name) <= sizeof(name));
     std::memcpy(params.name.data(), name.data(), sizeof(params.name));
 
+    // Switch 2 applications may size their heap past the 8 GiB 39-bit heap region.
+    if (metadata.IsSwitch2()) {
+        m_page_table.SetHeapRegionSizeOverride(Switch2HeapRegionSize);
+    }
+
     // Initialize for application process.
     R_TRY(this->Initialize(kernel, params, metadata.GetKernelCapabilities(), res_limit, pool, aslr_space_start));
 
@@ -1271,6 +1276,7 @@ Result KProcess::LoadFromMetadata(KernelCore& kernel, const FileSys::ProgramMeta
     if (metadata.IsSwitch2()) {
         m_is_switch2 = true;
         m_max_process_memory = m_page_table.GetHeapRegionSize() + m_page_table.GetAliasRegionSize();
+        R_TRY(m_page_table.SetMaxHeapSize(m_page_table.GetHeapRegionSize()));
     }
 
     // Set up emulation context.

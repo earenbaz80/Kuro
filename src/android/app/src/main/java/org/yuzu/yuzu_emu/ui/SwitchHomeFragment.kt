@@ -61,6 +61,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -75,6 +76,7 @@ import com.switchos.switchui.SwitchSettingsGroup
 import com.switchos.switchui.SwitchStatus
 import com.switchos.switchui.SwitchSystemInfo
 import com.switchos.switchui.SwitchThemeMode
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.switchos.switchui.SwitchUiHost
 import java.io.File
 import java.text.SimpleDateFormat
@@ -102,10 +104,12 @@ import org.yuzu.yuzu_emu.model.GamesViewModel
 import org.yuzu.yuzu_emu.ui.main.MainActivity
 import org.yuzu.yuzu_emu.utils.BluetoothConnectPermission
 import org.yuzu.yuzu_emu.utils.FileUtil
+import org.yuzu.yuzu_emu.utils.GameHelper
 import org.yuzu.yuzu_emu.utils.GameMetadata
 import org.yuzu.yuzu_emu.utils.GpuDriverHelper
 import org.yuzu.yuzu_emu.utils.Log
 import org.yuzu.yuzu_emu.utils.NativeConfig
+import org.yuzu.yuzu_emu.utils.PathUtil
 import org.yuzu.yuzu_emu.utils.StorageAutoFinder
 import org.yuzu.yuzu_emu.utils.StorageAutoFlow
 
@@ -197,6 +201,84 @@ class SwitchHomeFragment : Fragment() {
                 (requireActivity() as MainActivity).processGamesDir(uri, true)
             }
         }
+
+    private val getExeFSFolder =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri != null) {
+                launchExeFSFolder(uri)
+            }
+        }
+
+    // The dock's Add games button asks what to add: a games folder or a loose ExeFS folder.
+    private fun showAddGamesMenu() {
+        val options = arrayOf(
+            getString(R.string.add_games),
+            getString(R.string.launch_exefs_folder)
+        )
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.add_games)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> getGamesDirectory.launch(kuroFolderPickerIntent())
+                    1 -> getExeFSFolder.launch(null)
+                }
+            }
+            .show()
+    }
+
+    // Loose ExeFS titles (Switch 2) are loaded from exefs/main and need its sibling files, which
+    // content URIs can't reach, so they launch through the real path with all files access.
+    private fun launchExeFSFolder(uri: Uri) {
+        if (!GameHelper.hasAllFilesAccess()) {
+            Toast.makeText(
+                requireContext(),
+                R.string.exefs_folder_needs_permission,
+                Toast.LENGTH_LONG
+            ).show()
+            val intent = Intent(AndroidSettings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+            intent.data = "package:${requireContext().packageName}".toUri()
+            startActivity(intent)
+            return
+        }
+
+        val path = PathUtil.getPathFromUri(uri)
+        if (path == null) {
+            Toast.makeText(requireContext(), R.string.exefs_folder_bad_path, Toast.LENGTH_LONG)
+                .show()
+            return
+        }
+
+        val folder = File(path)
+        val games = GameHelper.findExeFSGames(folder)
+        when (games.size) {
+            0 -> Toast.makeText(
+                requireContext(),
+                R.string.exefs_folder_no_main,
+                Toast.LENGTH_LONG
+            ).show()
+
+            1 -> launchExeFSGame(games[0])
+
+            else -> {
+                val labels = games.map { game ->
+                    val dir = File(game.path).parentFile?.relativeTo(folder)?.path
+                    if (dir.isNullOrEmpty()) folder.name else dir
+                }.toTypedArray()
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.exefs_folder_choose)
+                    .setItems(labels) { _, which -> launchExeFSGame(games[which]) }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+    }
+
+    private fun launchExeFSGame(game: Game) {
+        PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+            putLong(game.keyLastPlayedTime, System.currentTimeMillis())
+        }
+        startActivity(game.launchIntent)
+    }
 
     private val firstRunProdKeyPicker =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -511,7 +593,7 @@ class SwitchHomeFragment : Fragment() {
                         findNavController().navigate(action)
                     }
                 },
-                onRequestGames = { getGamesDirectory.launch(kuroFolderPickerIntent()) },
+                onRequestGames = { showAddGamesMenu() },
                 onOpenAlbum = { openAlbum() },
                 onOpenMultiplayer = {
                     (requireActivity() as MainActivity).displayMultiplayerDialog()

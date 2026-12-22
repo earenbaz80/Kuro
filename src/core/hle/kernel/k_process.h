@@ -60,6 +60,9 @@ public:
     static constexpr size_t AslrAlignment = 2_MiB;
 
 public:
+    // Heap region of Switch 2 applications (Switch 1 39-bit processes get 8 GiB).
+    static constexpr size_t Switch2HeapRegionSize = 16_GiB;
+
     static constexpr u64 InitialProcessIdMin = 1;
     static constexpr u64 InitialProcessIdMax = 0x50;
 

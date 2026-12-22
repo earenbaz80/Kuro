@@ -401,6 +401,15 @@ void PresentManager::DiscardFrame(Frame* frame) {
 void PresentManager::CopyToSwapchain(Frame* frame) {
     bool requires_recreation = false;
 
+#ifdef __ANDROID__
+    // The app is in the background or closing and its surface is gone: drop the frame until a
+    // new surface arrives.
+    if (render_window.GetWindowInfo().render_surface == nullptr) {
+        DiscardFrame(frame);
+        return;
+    }
+#endif
+
     for (u32 attempt = 0; attempt < MAX_PRESENT_ATTEMPTS; ++attempt) {
         try {
             // Recreate surface and swapchain if needed.

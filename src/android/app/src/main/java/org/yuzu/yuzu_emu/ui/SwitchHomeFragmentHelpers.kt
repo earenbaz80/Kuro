@@ -21,11 +21,15 @@ import org.yuzu.yuzu_emu.utils.GameMetadata
 import java.io.File
 import java.util.Locale
 
-internal fun decodeGameIcon(path: String): ImageBitmap? = runCatching {
-    val data = GameMetadata.getIcon(path)
-    if (data.isEmpty()) return null
-    BitmapFactory.decodeByteArray(data, 0, data.size)?.asImageBitmap()
-}.getOrNull()
+internal fun decodeGameIcon(path: String): ImageBitmap? {
+    // Loose ExeFS (Switch 2) entries have no package icon: the Home shows its default one.
+    if (path.startsWith("/")) return null
+    return runCatching {
+        val data = GameMetadata.getIcon(path)
+        if (data.isEmpty()) return null
+        BitmapFactory.decodeByteArray(data, 0, data.size)?.asImageBitmap()
+    }.getOrNull()
+}
 
 
 internal fun decodeSampledBitmap(path: String, maxDimension: Int): ImageBitmap? {
@@ -51,7 +55,7 @@ internal fun computeInSampleSize(width: Int, height: Int, maxDimension: Int): In
 internal fun Game.toSwitchGame(lastPlayed: Long): SwitchGame = SwitchGame(
     id = path,
     title = title.ifEmpty { FileUtil.getFilename(android.net.Uri.parse(path)) },
-    format = path.substringAfterLast('.', "").uppercase(Locale.getDefault()),
+    format = if (isLooseExeFS) "NX2" else path.substringAfterLast('.', "").uppercase(Locale.getDefault()),
     titleId = programIdHex.takeIf { programId.isNotEmpty() },
     lastPlayed = lastPlayed
 )

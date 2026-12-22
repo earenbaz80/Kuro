@@ -282,6 +282,13 @@
     <string name="next">Next</string>
     <string name="back">Back</string>
     <string name="add_games">Add Games</string>
+
+    <!-- Loose ExeFS (Switch 2) launch strings -->
+    <string name="launch_exefs_folder">Launch ExeFS game folder</string>
+    <string name="exefs_folder_no_main">No exefs/main found in the selected folder or its subfolders</string>
+    <string name="exefs_folder_choose">Choose which ExeFS to launch</string>
+    <string name="exefs_folder_bad_path">Could not resolve the selected folder to a storage path</string>
+    <string name="exefs_folder_needs_permission">Grant all files access, then select the folder again</string>
     <string name="step_complete">Complete!</string>
 
     <!-- Home strings -->
@@ -1145,6 +1152,8 @@
     <string name="memory_4gb">4GB (Recommended)</string>
     <string name="memory_6gb">6GB (Unsafe)</string>
     <string name="memory_8gb">8GB (Unsafe)</string>
+    <string name="memory_10gb">10GB (Unsafe)</string>
+    <string name="memory_12gb">12GB (Switch 2, Unsafe)</string>
 
     <!-- CPU clock levels -->
     <string name="clock_normal">Normal</string>
