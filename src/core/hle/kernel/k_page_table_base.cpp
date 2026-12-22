@@ -467,8 +467,8 @@ Result KPageTableBase::FinalizeProcess() {
 void KPageTableBase::Finalize() {
     this->FinalizeProcess();
 
-    auto BlockCallback = [&](KProcessAddress addr, u64 size) {
-        if (m_impl.fastmem_arena) {
+    auto BlockCallback = [&](KProcessAddress addr, u64 size, KMemoryState state) {
+        if (m_impl.fastmem_arena && state != KMemoryState::Free) {
             m_system.DeviceMemory().buffer.Unmap(GetInteger(addr), size, false);
         }
 
