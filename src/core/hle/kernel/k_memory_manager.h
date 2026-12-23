@@ -213,8 +213,12 @@ private:
         KPhysicalAddress AllocateAligned(s32 index, size_t num_pages, size_t align_pages) {
             return m_heap.AllocateAligned(index, num_pages, align_pages);
         }
-        void Free(KPhysicalAddress addr, size_t num_pages) {
+        void Free(KPhysicalAddress addr, size_t num_pages);
+        void FreeRaw(KPhysicalAddress addr, size_t num_pages) {
             m_heap.Free(addr, num_pages);
+        }
+        void SetSystem(Core::System* system) {
+            m_system = system;
         }
 
         void SetInitialUsedHeapSize(size_t reserved_size) {
@@ -326,6 +330,7 @@ private:
     private:
         using RefCount = u16;
 
+        Core::System* m_system{};
         KPageHeap m_heap;
         std::vector<RefCount> m_page_reference_counts;
         KVirtualAddress m_management_region{};

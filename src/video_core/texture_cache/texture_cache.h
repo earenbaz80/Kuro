@@ -24,6 +24,7 @@
 #include "video_core/texture_cache/samples_helper.h"
 #include "video_core/texture_cache/texture_cache_base.h"
 #include "video_core/texture_cache/util.h"
+#include "common/nx2_tuning.h"
 #include "video_core/nx2_profile.h"
 #include "video_core/textures/decoders.h"
 
@@ -68,11 +69,12 @@ TextureCache<P>::TextureCache(Runtime& runtime_, Tegra::MaxwellDeviceMemoryManag
     if constexpr (HAS_DEVICE_MEMORY_INFO) {
         const s64 device_local_memory = static_cast<s64>(runtime.GetDeviceLocalMemory());
 #ifdef __ANDROID__
-        // Android GPUs share RAM with the system. Keep the texture budget below the
-        // reported VRAM, but large enough to avoid evicting live textures and causing flicker.
+        // Android GPUs share RAM with the system. Keep the texture budget small enough that
+        // Vulkan plus the guest RAM leaves room for Android, instead of letting the low memory
+        // killer decide. The driver's Vulkan budget cannot be used for this (see TickFrame).
         const u64 budget = static_cast<u64>((std::max)(device_local_memory, s64{0}));
-        expected_memory = std::clamp<u64>(budget / 2, 768ULL * 1024 * 1024, 2048ULL * 1024 * 1024);
-        critical_memory = std::clamp<u64>((budget * 3) / 4, 1536ULL * 1024 * 1024, 3072ULL * 1024 * 1024);
+        expected_memory = std::clamp<u64>(budget / 3, 512ULL * 1024 * 1024, 1536ULL * 1024 * 1024);
+        critical_memory = std::clamp<u64>((budget * 2) / 3, 1024ULL * 1024 * 1024, 2560ULL * 1024 * 1024);
         minimum_memory = 0;
 #else
         const s64 min_spacing_expected = device_local_memory - 1_GiB;
@@ -195,13 +197,19 @@ void TextureCache<P>::RunGarbageCollector() {
 
 template <class P>
 void TextureCache<P>::ApplyThresholdOverrides(bool log) {
-    // EDEN_NX2_TC_EXPECTED_MIB / EDEN_NX2_TC_CRITICAL_MIB override the collector's thresholds.
-    for (const auto& [name, target] : {std::pair{"EDEN_NX2_TC_EXPECTED_MIB", &expected_memory},
-                                       std::pair{"EDEN_NX2_TC_CRITICAL_MIB", &critical_memory}}) {
+    // EDEN_NX2_TC_EXPECTED_MIB / EDEN_NX2_TC_CRITICAL_MIB (or the Android properties
+    // debug.eden.tc_expected_mib / debug.eden.tc_critical_mib) override the collector's thresholds.
+    const auto Override = [](const char* name, const char* prop_name, u64& target) {
         if (const char* value = std::getenv(name)) {
-            *target = std::strtoull(value, nullptr, 10) << 20;
+            target = std::strtoull(value, nullptr, 10) << 20;
+            return;
         }
-    }
+        if (const int mib = Common::Nx2Tuning::GetInt(nullptr, prop_name, 0); mib > 0) {
+            target = static_cast<u64>(mib) << 20;
+        }
+    };
+    Override("EDEN_NX2_TC_EXPECTED_MIB", "debug.eden.tc_expected_mib", expected_memory);
+    Override("EDEN_NX2_TC_CRITICAL_MIB", "debug.eden.tc_critical_mib", critical_memory);
     if (log) {
         LOG_INFO(HW_GPU, "Texture cache thresholds: expected {} MiB, critical {} MiB, minimum {} MiB",
                  expected_memory >> 20, critical_memory >> 20, minimum_memory >> 20);
@@ -211,6 +219,18 @@ void TextureCache<P>::ApplyThresholdOverrides(bool log) {
 template <class P>
 void TextureCache<P>::TickFrame() {
     if constexpr (HAS_DEVICE_MEMORY_INFO) {
+#ifdef __ANDROID__
+        // Do not follow the driver's VRAM budget on Android: it reports nearly all of the shared
+        // RAM (e.g. ~9 GiB on a 12 GB phone), so the collector would wait until the process is
+        // already about to be killed by the low memory killer. Keep the constructor's
+        // conservative thresholds; EDEN_NX2_TC_*_MIB / debug.eden.tc_*_mib still override them.
+        if (!native_thresholds_applied && gpu_memory != nullptr && gpu_memory->UsesNativeTiling()) {
+            native_thresholds_applied = true;
+            LOG_INFO(HW_GPU,
+                     "Android: texture cache thresholds fixed at expected {} MiB, critical {} MiB",
+                     expected_memory >> 20, critical_memory >> 20);
+        }
+#else
         // Switch 2 titles (native tiling) stream far more texture data than Eden's thresholds
         // were tuned for: title 1's attract loop alone keeps ~5.3 GB resident, so the collector
         // sat in aggressive mode evicting decoded ASTC (and decoding it again). Total use is
@@ -244,6 +264,7 @@ void TextureCache<P>::TickFrame() {
                 }
             }
         }
+#endif
     }
     // If we can obtain the memory info, use it instead of the estimate.
     if (runtime.CanReportMemoryUsage()) {

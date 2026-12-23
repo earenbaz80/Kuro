@@ -41,6 +41,7 @@ import common.frontend;
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/kernel/k_system_resource.h"
 #include "core/hle/kernel/k_memory_manager.h"
+#include "core/device_memory.h"
 #include "core/hle/kernel/k_page_group.h"
 #include "core/hle/kernel/k_resource_limit.h"
 #include "core/hle/kernel/k_server_session.h"
@@ -591,6 +592,15 @@ private:
                           region.cpu_address, region.size);
                 return true; // still mapped: keep its pages
             }
+#if defined(__ANDROID__)
+            // Drop the host pages now rather than leaving them committed in the memfd until the
+            // kernel hands them out again: on the shared-RAM device those pages count against
+            // the process and help trigger the low memory killer.
+            for (const auto& block : *region.pages) {
+                system.DeviceMemory().buffer.ClearBackingRegion(
+                    GetInteger(block.GetAddress()) - Core::DramMemoryMap::Base, block.GetSize(), 0);
+            }
+#endif
             region.pages->Close(system.Kernel());
             return true;
         });

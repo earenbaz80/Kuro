@@ -104,6 +104,7 @@ void KMemoryManager::Initialize(KVirtualAddress management_region, size_t manage
         // Initialize a new manager for the region.
         Impl* manager = std::addressof(m_managers[m_num_managers++]);
         ASSERT(m_num_managers <= m_managers.size());
+        manager->SetSystem(&m_system);
 
         const size_t cur_size = manager->Initialize(region_address, region_size, management_region,
                                                     management_region_end, region_pool);
@@ -139,7 +140,7 @@ void KMemoryManager::Initialize(KVirtualAddress management_region, size_t manage
             if (cur_start <= ini_start && ini_last <= cur_last) {
                 // Free memory before the ini to the heap.
                 if (cur_start != ini_start) {
-                    manager.Free(cur_start, (ini_start - cur_start) / PageSize);
+                    manager.FreeRaw(cur_start, (ini_start - cur_start) / PageSize);
                 }
 
                 // Open/reserve the ini memory.
@@ -149,7 +150,7 @@ void KMemoryManager::Initialize(KVirtualAddress management_region, size_t manage
                 // Free memory after the ini to the heap.
                 if (ini_last != cur_last) {
                     ASSERT(cur_end != 0);
-                    manager.Free(ini_end, (cur_end - ini_end) / PageSize);
+                    manager.FreeRaw(ini_end, (cur_end - ini_end) / PageSize);
                 }
             } else {
                 // Ensure there's no partial overlap with the ini image.
@@ -161,7 +162,7 @@ void KMemoryManager::Initialize(KVirtualAddress management_region, size_t manage
                 }
 
                 // Free the memory to the heap.
-                manager.Free(cur_start, it.GetSize() / PageSize);
+                manager.FreeRaw(cur_start, it.GetSize() / PageSize);
             }
         }
     }
@@ -432,6 +433,20 @@ Result KMemoryManager::AllocateForProcess(KPageGroup* out, size_t num_pages, u32
     }
 
     R_SUCCEED();
+}
+
+void KMemoryManager::Impl::Free(KPhysicalAddress addr, size_t num_pages) {
+#ifdef __ANDROID__
+    // Return freed guest pages to the host now instead of leaving them committed in the memfd
+    // until the heap hands them out again. On the shared-RAM device those pages count against
+    // the process and help trigger the low memory killer. Small blocks are left to the heap.
+    if (m_system != nullptr && num_pages >= 16) {
+        const size_t offset =
+            static_cast<size_t>(GetInteger(addr) - Core::DramMemoryMap::Base);
+        m_system->DeviceMemory().buffer.ClearBackingRegion(offset, num_pages * PageSize, 0);
+    }
+#endif
+    m_heap.Free(addr, num_pages);
 }
 
 size_t KMemoryManager::Impl::Initialize(KPhysicalAddress address, size_t size,

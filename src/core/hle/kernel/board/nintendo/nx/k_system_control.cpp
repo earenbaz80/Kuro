@@ -13,6 +13,7 @@
 #include "core/hle/kernel/k_trace.h"
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/kernel/svc_results.h"
+#include "common/nx2_tuning.h"
 
 import common.alignment;
 import common.settings;
@@ -43,6 +44,14 @@ constexpr const std::size_t SecureAlignment = 128_KiB;
 namespace {
 
 using namespace Common::Literals;
+
+// Extra DRAM for the Switch 2 graphics server's own allocations (GPU-only regions). Kept as the
+// full 8 GiB on the 12 GB layout unless debug.eden.nx2_gfx_gib (or EDEN_NX2_GFX_GIB) overrides it;
+// smaller layouts get no extra unless the knob asks for some.
+size_t GetNx2GraphicsServerExtra(size_t default_size) {
+    const int gib = Common::Nx2Tuning::GetInt("EDEN_NX2_GFX_GIB", "debug.eden.nx2_gfx_gib", -1);
+    return gib >= 0 ? static_cast<size_t>(gib) * 1_GiB : default_size;
+}
 
 u32 GetMemorySizeForInit() {
     switch (Settings::values.memory_layout_mode.GetValue()) {
@@ -90,11 +99,12 @@ size_t KSystemControl::Init::GetIntendedMemorySize() {
     case Smc::MemorySize_6GB:
         return 6_GiB;
     case Smc::MemorySize_8GB:
-        return 8_GiB;
+        return 8_GiB + GetNx2GraphicsServerExtra(0);
     case Smc::MemorySize_10GB:
-        return 10_GiB;
+        return 10_GiB + GetNx2GraphicsServerExtra(0);
     case Smc::MemorySize_12GB:
-        return 12_GiB + KSystemControl::Nx2GraphicsServerMemorySize;
+        return 12_GiB +
+               GetNx2GraphicsServerExtra(KSystemControl::Nx2GraphicsServerMemorySize);
     }
 }
 

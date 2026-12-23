@@ -145,6 +145,7 @@ enum class SystemResultStatus : u32 {
     ErrorVideoCore,      ///< Error in the video core
     ErrorUnknown,        ///< Any other error
     ErrorLoader,         ///< The base for loader errors (too many to repeat)
+    ErrorMemoryAllocation = 0x10007, ///< Not enough host memory for the guest RAM
 };
 
 class System final : public ::AudioCore::Host, public VideoCore::Host {

@@ -3,8 +3,10 @@
 
 #include <array>
 #include <atomic>
+#include <limits>
 #include <memory>
 #include <mutex>
+#include <new>
 #include <optional>
 #include <unordered_map>
 #include <utility>
@@ -12,6 +14,7 @@
 #include "game_settings.h"
 #include "audio_core/audio_core.h"
 #include "common/logging.h"
+#include "common/nx2_tuning.h"
 #include "common/adpf.h"
 #include "core/core.h"
 
@@ -99,8 +102,30 @@ struct System::Impl {
 
     u64 program_id;
 
+    void CreateDeviceMemory() {
+        if (device_memory.has_value()) {
+            return;
+        }
+        try {
+            device_memory.emplace();
+        } catch (const std::bad_alloc&) {
+            LOG_CRITICAL(Core, "Not enough host memory for the guest RAM");
+            device_memory.reset();
+            return;
+        }
+        const auto base =
+            reinterpret_cast<uintptr_t>(device_memory->buffer.BackingBasePointer());
+        if (base == 0 || base == (std::numeric_limits<uintptr_t>::max)()) {
+            LOG_CRITICAL(Core, "Not enough host memory for the guest RAM");
+            device_memory.reset();
+        }
+    }
+
     void Initialize(System& system) {
-        device_memory.emplace();
+        // The backing size follows the memory layout, so rebuild the guest RAM here: a layout
+        // change (for example 4 GiB to 12 GiB for Switch 2) re-runs Initialize.
+        device_memory.reset();
+        CreateDeviceMemory();
 
         is_multicore = Settings::values.use_multi_core.GetValue();
         extended_memory_layout = Settings::values.memory_layout_mode.GetValue() != Settings::MemoryLayout::Memory_4Gb;
@@ -192,12 +217,23 @@ struct System::Impl {
         debugger.emplace(system, port);
     }
 
-    void InitializeKernel(System& system) {
+    bool InitializeKernel(System& system) {
         LOG_DEBUG(Core, "initialized OK");
+
+        // ShutdownMainProcess releases the guest RAM after a Switch 2 game; create it before
+        // the check below so an empty slot alone does not rerun the full Initialize.
+        if (!device_memory.has_value()) {
+            CreateDeviceMemory();
+        }
 
         // Setting changes may require a full system reinitialization (e.g., disabling multicore).
         ReinitializeIfNecessary(system);
+        if (!device_memory.has_value()) {
+            LOG_CRITICAL(Core, "Not enough host memory to start the guest kernel");
+            return false;
+        }
         kernel.Initialize();
+        return true;
     }
 
     SystemResultStatus SetupForApplicationProcess(System& system, Frontend::EmuWindow& emu_window) {
@@ -231,15 +267,29 @@ struct System::Impl {
 
         // Switch 2 titles size their heap from the total memory and need the 12 GiB layout. Set it
         // as a per-game value, so RestoreGlobalState brings back the configured layout afterwards.
-        if (virtual_filesystem != nullptr &&
-            Settings::values.memory_layout_mode.GetValue() != Settings::MemoryLayout::Memory_12Gb &&
-            IsSwitch2Program(GetGameFileFromPath(virtual_filesystem, filepath))) {
-            LOG_INFO(Core, "Switch 2 program: using the 12 GiB memory layout");
-            Settings::values.memory_layout_mode.SetGlobal(false);
-            Settings::values.memory_layout_mode.SetValue(Settings::MemoryLayout::Memory_12Gb);
+        // debug.eden.nx2_layout (or EDEN_NX2_LAYOUT) = 8 or 10 selects a smaller layout for testing.
+        const int nx2_layout_gib =
+            Common::Nx2Tuning::GetInt("EDEN_NX2_LAYOUT", "debug.eden.nx2_layout", 12);
+        const int nx2_effective_gib =
+            nx2_layout_gib == 8 ? 8 : nx2_layout_gib == 10 ? 10 : 12;
+        const Settings::MemoryLayout nx2_layout =
+            nx2_effective_gib == 8    ? Settings::MemoryLayout::Memory_8Gb
+            : nx2_effective_gib == 10 ? Settings::MemoryLayout::Memory_10Gb
+                                      : Settings::MemoryLayout::Memory_12Gb;
+        bool is_switch2_program = false;
+        if (virtual_filesystem != nullptr) {
+            is_switch2_program = IsSwitch2Program(GetGameFileFromPath(virtual_filesystem, filepath));
         }
+        if (is_switch2_program && Settings::values.memory_layout_mode.GetValue() != nx2_layout) {
+            LOG_INFO(Core, "Switch 2 program: using the {} GiB memory layout", nx2_effective_gib);
+            Settings::values.memory_layout_mode.SetGlobal(false);
+            Settings::values.memory_layout_mode.SetValue(nx2_layout);
+        }
+        nx2_program_active = is_switch2_program;
 
-        InitializeKernel(system);
+        if (!InitializeKernel(system)) {
+            return SystemResultStatus::ErrorMemoryAllocation;
+        }
 
         if (params.applet_type == Service::AM::AppletType::Application) {
             current_application_filepath = filepath;
@@ -382,6 +432,14 @@ struct System::Impl {
         // Reset all glue registrations
         arp_manager.ResetAll();
 
+        // The guest RAM memfd keeps every touched page until destroyed, and the next Load reused
+        // it. Release it after Switch 2 games; InitializeKernel creates it again, sized for the
+        // next game. Switch 1 keeps its behaviour.
+        if (nx2_program_active) {
+            device_memory.reset();
+            nx2_program_active = false;
+        }
+
         LOG_DEBUG(Core, "Shutdown OK");
     }
 
@@ -450,6 +508,7 @@ struct System::Impl {
     std::optional<Core::PerfStats> perf_stats;
     std::optional<Tegra::Host1x::Host1x> host1x_core;
     std::optional<Core::DeviceMemory> device_memory;
+    bool nx2_program_active{};
     std::optional<AudioCore::AudioCore> audio_core;
     std::optional<Tools::Freezer> memory_freezer;
     std::optional<Tools::RenderdocAPI> renderdoc_api;
