@@ -301,6 +301,21 @@ internal fun GameTile(
                 }
             }
         }
+        // NX2 covers keep their icon, so show the format as a badge over the art.
+        if (art != null && game.format == "NX2") {
+            Text(
+                text = game.format,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 10.sp,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color.Black.copy(alpha = 0.65f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+        }
     }
 }
 

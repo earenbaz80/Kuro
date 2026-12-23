@@ -118,6 +118,10 @@ static std::shared_ptr<NSP> OpenContainerAsNsp(const VirtualFile& file, Loader::
         }
     }
 
+    if (type == Loader::FileType::NUP) {
+        return nullptr;
+    }
+
     if (type == Loader::FileType::NSP) {
         auto nsp = std::make_shared<NSP>(file);
         return nsp->GetStatus() == Loader::ResultStatus::Success ? nsp : nullptr;
