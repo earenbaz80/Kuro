@@ -11,11 +11,19 @@
 #include "core/hle/kernel/k_client_port.h"
 #include "core/hle/kernel/k_client_session.h"
 #include "core/hle/kernel/k_port.h"
+#include "core/hle/kernel/k_process.h"
+#include "core/hle/kernel/k_resource_limit.h"
 #include "core/hle/kernel/k_scoped_resource_reservation.h"
 #include "core/hle/kernel/k_server_port.h"
+#include "core/hle/kernel/k_server_session.h"
+#include "core/hle/kernel/k_session.h"
+#include "core/hle/kernel/k_thread.h"
+#include "core/hle/kernel/kernel.h"
 #include "common/result.h"
 #include "core/hle/service/cmif_types.h"
+#include "core/hle/service/hle_ipc.h"
 #include "core/hle/service/ipc_helpers.h"
+#include "core/hle/service/nx2_stub_interface.h"
 #include "core/hle/service/server_manager.h"
 #include "core/hle/service/sm/sm.h"
 #include "core/hle/service/sm/sm_controller.h"
@@ -187,6 +195,31 @@ Result SM::GetServiceImpl(Kernel::KClientSession** out_client_session, HLEReques
     }
 
     if (port_result != ResultSuccess) {
+        // Switch 2 programs also ask for services Eden does not have at all (newer Mario Kart
+        // World updates open chat:u, GameChat, while booting). Nothing ever registers those, so
+        // waiting would hang them for good: hand out a placeholder whose commands are all
+        // auto-stubbed, like their unknown commands on existing services.
+        const auto* const caller = ctx.GetThread().GetOwnerProcess();
+        if (caller != nullptr && caller->IsSwitch2()) {
+            LOG_WARNING(Service_SM,
+                        "(STUBBED) Switch 2 service {} does not exist, returning a stub", name);
+            auto& kernel = system.Kernel();
+            ASSERT(Kernel::GetCurrentProcess(kernel).GetResourceLimit()->Reserve(
+                kernel, Kernel::LimitableResource::SessionCountMax, 1));
+
+            auto* session = Kernel::KSession::Create(kernel);
+            session->Initialize(kernel, nullptr, 0);
+            Kernel::KSession::Register(kernel, session);
+
+            auto manager =
+                std::make_shared<SessionRequestManager>(kernel, ctx.GetManager()->GetServerManager());
+            manager->SetSessionHandler(std::make_shared<INx2StubInterface>(
+                system, INx2StubInterface::InternName(std::format("{}{}", Nx2StubPrefix, name))));
+            ctx.GetManager()->GetServerManager().RegisterSession(&session->GetServerSession(),
+                                                                 manager);
+            *out_client_session = &session->GetClientSession();
+            return ResultSuccess;
+        }
         LOG_INFO(Service_SM, "Waiting for service {} to become available", name);
         ctx.SetIsDeferred();
         return Service::SM::ResultNotRegistered;
