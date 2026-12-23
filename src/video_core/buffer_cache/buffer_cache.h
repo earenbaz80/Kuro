@@ -393,9 +393,21 @@ template <class P>
 void BufferCache<P>::BindGraphicsUniformBuffer(size_t stage, u32 index, GPUVAddr gpu_addr,
                                                u32 size) {
     const std::optional<DAddr> device_addr = gpu_memory->GpuToCpuAddress(gpu_addr);
+    if (!device_addr || size == 0) {
+        channel_state->uniform_buffers[stage][index] = NULL_BINDING;
+        return;
+    }
+    // A constant buffer can be bound as a full 64 KiB window even when only part of it is mapped
+    // at that GPU address. Keep the binding inside its device-contiguous mapped range so buffer
+    // uploads never read unmapped device memory.
+    const u32 mapped_size = static_cast<u32>(gpu_memory->MaxContinuousRange(gpu_addr, size));
+    if (mapped_size == 0) {
+        channel_state->uniform_buffers[stage][index] = NULL_BINDING;
+        return;
+    }
     const Binding binding{
         .device_addr = *device_addr,
-        .size = size,
+        .size = mapped_size,
         .buffer_id = BufferId{},
     };
     channel_state->uniform_buffers[stage][index] = binding;
