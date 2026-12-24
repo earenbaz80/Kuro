@@ -391,6 +391,11 @@ FN_MAX_LIMIT_LIST
         return properties.float_controls;
     }
 
+    /// Returns task and mesh shader properties of the device.
+    const VkPhysicalDeviceMeshShaderPropertiesEXT& MeshShaderProperties() const {
+        return properties.mesh_shader;
+    }
+
     bool IsOptimalAstcSupported() const {
         return is_optimal_astc_supported;
     }
@@ -1222,6 +1227,7 @@ private:
         VkPhysicalDeviceMaintenance5PropertiesKHR maintenance5{};
         VkPhysicalDeviceDepthStencilResolveProperties depth_stencil_resolve{};
         VkPhysicalDeviceCustomBorderColorPropertiesEXT custom_border_color{};
+        VkPhysicalDeviceMeshShaderPropertiesEXT mesh_shader{};
 
         VkPhysicalDeviceProperties properties{};
     };
