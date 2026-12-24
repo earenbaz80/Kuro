@@ -79,7 +79,7 @@ u64 ShaderCache::MeshStateHash() const {
         const auto& geometry{regs.pipelines[static_cast<size_t>(Regs::ShaderType::Geometry)]};
         const GPUVAddr address{(static_cast<u64>(geometry.reserved[0] & 0xff) << 32) |
                                geometry.reserved[1]};
-        gpu_memory->ReadBlockUnsafe(address, state.data() + 3, 20 * sizeof(u32));
+        gpu_memory->ReadBlock(address, state.data() + 3, 20 * sizeof(u32));
     }
     return Common::CityHash64(reinterpret_cast<const char*>(state.data()), sizeof(state)) | 1;
 }
