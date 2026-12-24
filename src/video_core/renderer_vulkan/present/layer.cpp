@@ -196,8 +196,18 @@ void Layer::CreateRawImages(const Device& device, const Tegra::FramebufferConfig
 void Layer::RefreshResources(const Device& device, const Tegra::FramebufferConfig& framebuffer,
                             bool use_accelerated) {
     if (framebuffer.width == raw_width && framebuffer.height == raw_height &&
-        framebuffer.pixel_format == pixel_format && (use_accelerated || !raw_images.empty())) {
-        return;
+        framebuffer.pixel_format == pixel_format) {
+        if (use_accelerated) {
+            // Accelerated presentation samples the guest framebuffer image directly: release the
+            // raw staging buffer and images a previous non-accelerated frame may have created.
+            if (!raw_images.empty()) {
+                ReleaseRawImages();
+            }
+            return;
+        }
+        if (!raw_images.empty()) {
+            return;
+        }
     }
 
     raw_width = framebuffer.width;
@@ -284,6 +294,7 @@ void Layer::ReleaseRawImages() {
     for (const u64 tick : resource_ticks) {
         scheduler.Wait(tick);
     }
+    raw_image_views.clear();
     raw_images.clear();
     buffer.reset();
 }
