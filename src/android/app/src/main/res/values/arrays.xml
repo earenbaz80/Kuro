@@ -706,11 +706,13 @@
         <item>@string/overlay_profile_joycon</item>
         <item>@string/overlay_profile_pro</item>
         <item>@string/overlay_profile_xbox</item>
+        <item>@string/overlay_profile_neon</item>
     </string-array>
     <integer-array name="overlayProfileValues">
         <item>0</item>
         <item>1</item>
         <item>2</item>
+        <item>3</item>
     </integer-array>
     <string-array name="overlayVolumeKeysEntries">
         <item>@string/overlay_volume_keys_off</item>

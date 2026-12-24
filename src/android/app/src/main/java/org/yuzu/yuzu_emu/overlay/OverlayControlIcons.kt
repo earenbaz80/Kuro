@@ -58,7 +58,9 @@ object OverlayControlIcons {
         val tint = OverlayColors.resolved(body, overrides, controlId)
         val key = when (controlId) {
             OverlayControl.STICK_L.id,
-            OverlayControl.STICK_R.id -> "stick|$controlId|$face|${tint and 0xFFFFFF}|$iconSizeDp"
+            OverlayControl.STICK_R.id ->
+                "stick|$controlId|$face|${tint and 0xFFFFFF}|$iconSizeDp|" +
+                    "${OverlayArtwork.styleDrawable(R.drawable.joystick_range)}"
             else -> {
                 val drawableId = OverlayArtwork.drawableFor(controlId) ?: return null
                 "$controlId|$face|${tint and 0xFFFFFF}|$drawableId|$iconSizeDp"
@@ -104,10 +106,22 @@ object OverlayControlIcons {
 
     private fun renderStick(context: Context, tint: Int, iconSizeDp: Float): Bitmap {
         val target = targetMaxPixels(context, iconSizeDp)
-        val outer = OverlayVectorBitmap.render(context, R.drawable.joystick_range, 0.3f, target, tint)
+        val outer = OverlayVectorBitmap.render(
+            context,
+            OverlayArtwork.styleDrawable(R.drawable.joystick_range),
+            0.3f,
+            target,
+            tint
+        )
         val innerTarget =
             (max(outer.width, outer.height) / STICK_INNER_TO_OUTER).toInt().coerceAtLeast(1)
-        val inner = OverlayVectorBitmap.render(context, R.drawable.joystick, 1.0f, innerTarget, tint)
+        val inner = OverlayVectorBitmap.render(
+            context,
+            OverlayArtwork.styleDrawable(R.drawable.joystick),
+            1.0f,
+            innerTarget,
+            tint
+        )
         val composite = Bitmap.createBitmap(outer.width, outer.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(composite)
         canvas.drawBitmap(outer, 0f, 0f, null)

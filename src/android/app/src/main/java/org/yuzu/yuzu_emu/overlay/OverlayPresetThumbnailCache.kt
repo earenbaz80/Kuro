@@ -58,7 +58,8 @@ object OverlayPresetThumbnailCache {
                 append(data.individualScale)
             }
         }
-        return "L|$scale|$opacity|$layoutBody"
+        val profile = OverlayProfileManager.currentProfile().value
+        return "L|$profile|$scale|$opacity|$layoutBody"
     }
 
     fun signature(body: Int, face: String, overrides: Map<String, Int>): String =

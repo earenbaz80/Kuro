@@ -21,7 +21,8 @@ object OverlayProfileManager {
     enum class Profile(val value: Int, val labelRes: Int) {
         JOYCON(0, R.string.overlay_profile_joycon),
         PRO(1, R.string.overlay_profile_pro),
-        XBOX(2, R.string.overlay_profile_xbox);
+        XBOX(2, R.string.overlay_profile_xbox),
+        NEON(3, R.string.overlay_profile_neon);
 
         companion object {
             fun fromValue(value: Int): Profile =
@@ -176,6 +177,45 @@ object OverlayProfileManager {
             spec(true, 0.27f, p(0.20, 0.72), p(0.20, 0.81))
     )
 
+    // Compact frame layout: shoulder pairs in the top corners, thumb controls in the bottom
+    // corners with a clear gap in the middle band, smaller and thumb-friendly.
+    private val neonSpecs: Map<String, Spec> = mapOf(
+        OverlayControl.BUTTON_A.id to
+            spec(true, 0.112f, p(0.846, 0.60), p(0.902, 0.71)),
+        OverlayControl.BUTTON_B.id to
+            spec(true, 0.112f, p(0.78, 0.716), p(0.79, 0.773)),
+        OverlayControl.BUTTON_X.id to
+            spec(true, 0.112f, p(0.78, 0.484), p(0.79, 0.647)),
+        OverlayControl.BUTTON_Y.id to
+            spec(true, 0.112f, p(0.714, 0.60), p(0.678, 0.71)),
+        OverlayControl.BUTTON_PLUS.id to
+            spec(true, 0.085f, p(0.56, 0.07), p(0.56, 0.06)),
+        OverlayControl.BUTTON_MINUS.id to
+            spec(true, 0.085f, p(0.44, 0.07), p(0.44, 0.06)),
+        OverlayControl.BUTTON_HOME.id to
+            spec(false, 0.085f, p(0.60, 0.07), p(0.60, 0.06)),
+        OverlayControl.BUTTON_CAPTURE.id to
+            spec(false, 0.085f, p(0.40, 0.07), p(0.40, 0.06)),
+        OverlayControl.BUTTON_L.id to
+            spec(true, 0.19f, p(0.075, 0.215), p(0.14, 0.14)),
+        OverlayControl.BUTTON_R.id to
+            spec(true, 0.19f, p(0.925, 0.215), p(0.86, 0.14)),
+        OverlayControl.BUTTON_ZL.id to
+            spec(true, 0.19f, p(0.075, 0.09), p(0.14, 0.075)),
+        OverlayControl.BUTTON_ZR.id to
+            spec(true, 0.19f, p(0.925, 0.09), p(0.86, 0.075)),
+        OverlayControl.STICK_L.id to
+            spec(true, 0.24f, p(0.13, 0.62), p(0.21, 0.74)),
+        OverlayControl.STICK_R.id to
+            spec(true, 0.24f, p(0.895, 0.85), p(0.81, 0.88)),
+        OverlayControl.BUTTON_STICK_L.id to
+            spec(true, 0.085f, p(0.235, 0.91), p(0.385, 0.90)),
+        OverlayControl.BUTTON_STICK_R.id to
+            spec(true, 0.085f, p(0.775, 0.90), p(0.605, 0.90)),
+        OverlayControl.COMBINED_DPAD.id to
+            spec(true, 0.21f, p(0.105, 0.855), p(0.185, 0.90))
+    )
+
     // Near-square inner screens need wider spacing than the wide landscape layout.
     private val joyconFoldable: Map<String, Pair<Double, Double>> = mapOf(
         OverlayControl.BUTTON_A.id to p(0.92, 0.42),
@@ -237,6 +277,26 @@ object OverlayProfileManager {
         OverlayControl.COMBINED_DPAD.id to p(0.22, 0.74)
     )
 
+    private val neonFoldable: Map<String, Pair<Double, Double>> = mapOf(
+        OverlayControl.BUTTON_A.id to p(0.908, 0.56),
+        OverlayControl.BUTTON_B.id to p(0.79, 0.678),
+        OverlayControl.BUTTON_X.id to p(0.79, 0.442),
+        OverlayControl.BUTTON_Y.id to p(0.672, 0.56),
+        OverlayControl.BUTTON_PLUS.id to p(0.56, 0.08),
+        OverlayControl.BUTTON_MINUS.id to p(0.44, 0.08),
+        OverlayControl.BUTTON_HOME.id to p(0.60, 0.08),
+        OverlayControl.BUTTON_CAPTURE.id to p(0.40, 0.08),
+        OverlayControl.BUTTON_L.id to p(0.13, 0.23),
+        OverlayControl.BUTTON_R.id to p(0.87, 0.23),
+        OverlayControl.BUTTON_ZL.id to p(0.13, 0.09),
+        OverlayControl.BUTTON_ZR.id to p(0.87, 0.09),
+        OverlayControl.STICK_L.id to p(0.20, 0.63),
+        OverlayControl.STICK_R.id to p(0.83, 0.865),
+        OverlayControl.BUTTON_STICK_L.id to p(0.35, 0.91),
+        OverlayControl.BUTTON_STICK_R.id to p(0.65, 0.91),
+        OverlayControl.COMBINED_DPAD.id to p(0.16, 0.87)
+    )
+
     private fun withFoldable(
         base: Map<String, Spec>,
         foldable: Map<String, Pair<Double, Double>>
@@ -253,12 +313,16 @@ object OverlayProfileManager {
     private val xboxSpecsResolved: Map<String, Spec> by lazy {
         withFoldable(xboxSpecs, xboxFoldable)
     }
+    private val neonSpecsResolved: Map<String, Spec> by lazy {
+        withFoldable(neonSpecs, neonFoldable)
+    }
 
     private fun specsFor(profile: Profile): Map<String, Spec> =
         when (profile) {
             Profile.JOYCON -> joyconSpecsResolved
             Profile.PRO -> proSpecsResolved
             Profile.XBOX -> xboxSpecsResolved
+            Profile.NEON -> neonSpecsResolved
         }
 
     private val prefs

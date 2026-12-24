@@ -632,7 +632,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.facebutton_a,
+                            OverlayArtwork.styleDrawable(R.drawable.facebutton_a),
                             R.drawable.facebutton_a_depressed,
                             NativeButton.A,
                             data,
@@ -646,7 +646,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.facebutton_b,
+                            OverlayArtwork.styleDrawable(R.drawable.facebutton_b),
                             R.drawable.facebutton_b_depressed,
                             NativeButton.B,
                             data,
@@ -660,7 +660,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.facebutton_x,
+                            OverlayArtwork.styleDrawable(R.drawable.facebutton_x),
                             R.drawable.facebutton_x_depressed,
                             NativeButton.X,
                             data,
@@ -674,7 +674,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.facebutton_y,
+                            OverlayArtwork.styleDrawable(R.drawable.facebutton_y),
                             R.drawable.facebutton_y_depressed,
                             NativeButton.Y,
                             data,
@@ -688,7 +688,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.facebutton_plus,
+                            OverlayArtwork.styleDrawable(R.drawable.facebutton_plus),
                             R.drawable.facebutton_plus_depressed,
                             NativeButton.Plus,
                             data,
@@ -702,7 +702,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.facebutton_minus,
+                            OverlayArtwork.styleDrawable(R.drawable.facebutton_minus),
                             R.drawable.facebutton_minus_depressed,
                             NativeButton.Minus,
                             data,
@@ -716,7 +716,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.facebutton_home,
+                            OverlayArtwork.styleDrawable(R.drawable.facebutton_home),
                             R.drawable.facebutton_home_depressed,
                             NativeButton.Home,
                             data,
@@ -730,7 +730,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.facebutton_screenshot,
+                            OverlayArtwork.styleDrawable(R.drawable.facebutton_screenshot),
                             R.drawable.facebutton_screenshot_depressed,
                             NativeButton.Capture,
                             data,
@@ -744,7 +744,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.l_shoulder,
+                            OverlayArtwork.styleDrawable(R.drawable.l_shoulder),
                             R.drawable.l_shoulder_depressed,
                             NativeButton.L,
                             data,
@@ -758,7 +758,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.r_shoulder,
+                            OverlayArtwork.styleDrawable(R.drawable.r_shoulder),
                             R.drawable.r_shoulder_depressed,
                             NativeButton.R,
                             data,
@@ -772,7 +772,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.zl_trigger,
+                            OverlayArtwork.styleDrawable(R.drawable.zl_trigger),
                             R.drawable.zl_trigger_depressed,
                             NativeButton.ZL,
                             data,
@@ -786,7 +786,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.zr_trigger,
+                            OverlayArtwork.styleDrawable(R.drawable.zr_trigger),
                             R.drawable.zr_trigger_depressed,
                             NativeButton.ZR,
                             data,
@@ -800,7 +800,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.button_l3,
+                            OverlayArtwork.styleDrawable(R.drawable.button_l3),
                             R.drawable.button_l3_depressed,
                             NativeButton.LStick,
                             data,
@@ -814,7 +814,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayButton(
                             context,
                             windowSize,
-                            R.drawable.button_r3,
+                            OverlayArtwork.styleDrawable(R.drawable.button_r3),
                             R.drawable.button_r3_depressed,
                             NativeButton.RStick,
                             data,
@@ -828,8 +828,8 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayJoystick(
                             context,
                             windowSize,
-                            R.drawable.joystick_range,
-                            R.drawable.joystick,
+                            OverlayArtwork.styleDrawable(R.drawable.joystick_range),
+                            OverlayArtwork.styleDrawable(R.drawable.joystick),
                             R.drawable.joystick_depressed,
                             NativeAnalog.LStick,
                             NativeButton.LStick,
@@ -844,8 +844,8 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayJoystick(
                             context,
                             windowSize,
-                            R.drawable.joystick_range,
-                            R.drawable.joystick,
+                            OverlayArtwork.styleDrawable(R.drawable.joystick_range),
+                            OverlayArtwork.styleDrawable(R.drawable.joystick),
                             R.drawable.joystick_depressed,
                             NativeAnalog.RStick,
                             NativeButton.RStick,
@@ -860,7 +860,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                         initializeOverlayDpad(
                             context,
                             windowSize,
-                            R.drawable.dpad_standard,
+                            OverlayArtwork.styleDrawable(R.drawable.dpad_standard),
                             R.drawable.dpad_standard_cardinal_depressed,
                             R.drawable.dpad_standard_diagonal_depressed,
                             position
