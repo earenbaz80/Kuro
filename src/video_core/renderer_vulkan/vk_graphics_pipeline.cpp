@@ -1161,11 +1161,14 @@ void GraphicsPipeline::MakePipeline(VkRenderPass render_pass) {
         const Shader::Info& info{stage_infos[stage]};
         const VkShaderStageFlagBits stage_flag{
             StageFlag(info, MaxwellToVK::ShaderStage(Shader::StageFromIndex(stage)))};
-        // Votes, ballots and shuffles span the guest's 32-thread warp. A driver free to pick a
-        // narrower subgroup (Intel runs mesh shaders SIMD16) splits the warp and breaks them.
+        // Task and mesh programs: votes, ballots and shuffles span the guest's 32-thread warp. A
+        // driver free to pick a narrower subgroup (Intel runs mesh shaders SIMD16) splits the
+        // warp and breaks them. Other stages keep their default subgroup size.
+        const bool mesh_stage = info.is_task || info.is_mesh;
         const bool uses_warp_ops = info.uses_subgroup_vote || info.uses_subgroup_invocation_id ||
                                    info.uses_subgroup_shuffles || info.uses_subgroup_mask;
-        const bool force_warp_size = uses_warp_ops && device.IsExtSubgroupSizeControlSupported() &&
+        const bool force_warp_size = mesh_stage && uses_warp_ops &&
+                                     device.IsExtSubgroupSizeControlSupported() &&
                                      device.IsGuestWarpSizeSupported(stage_flag);
         shader_stages.emplace_back(VkPipelineShaderStageCreateInfo{
             .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
