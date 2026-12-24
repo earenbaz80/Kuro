@@ -1900,9 +1900,7 @@ private:
 
     // 434(u32 id from nx2:gpu 33): the session takes a reference on that GPU address space.
     void AttachGpuAddressSpace(HLERequestContext& ctx) {
-        const u32 id = ctx.CommandBuffer()[2];
-        LOG_INFO(Service, "nx2:gsv TIPC 434 address space {:#x}", id);
-        m_address_spaces.insert(id);
+        LOG_INFO(Service, "nx2:gsv TIPC 434 address space {:#x}", ctx.CommandBuffer()[2]);
         TipcReplyWords(ctx, {});
     }
 
@@ -2331,7 +2329,6 @@ private:
 
     std::shared_ptr<Nx2NativeObjects> m_objects{std::make_shared<Nx2NativeObjects>()};
     KernelHelpers::ServiceContext m_context;
-    std::set<u32> m_address_spaces;          ///< Ids attached with 434
     bool m_client_handle_registered = false; ///< Set by 11
     std::array<Kernel::KEvent*, 2> m_syncpt_events{};
     Core::Memory::Memory* m_syncpt_memory{};

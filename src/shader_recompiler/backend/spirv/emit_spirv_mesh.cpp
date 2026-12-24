@@ -55,15 +55,18 @@ void If(EmitContext& ctx, Id condition, Func&& body) {
     ctx.AddLabel(merge_label);
 }
 
+// Word of line 0 for element `index`: base + (index / 32) * num_lines * 32 + index % 32.
+Id FirstWord(EmitContext& ctx, Id index, u32 base, u32 num_lines) {
+    const Id group{ctx.OpShiftRightLogical(ctx.U32[1], index, ctx.Const(5U))};
+    const Id slot{ctx.OpBitwiseAnd(ctx.U32[1], index, ctx.Const(31U))};
+    return ctx.OpIAdd(ctx.U32[1], ctx.OpIMul(ctx.U32[1], group, ctx.Const(num_lines * 32)),
+                      ctx.OpIAdd(ctx.U32[1], slot, ctx.Const(base)));
+}
+
 // Copies the lines of element `index` (a vertex or a primitive) from the attribute region.
 void CopyLines(EmitContext& ctx, Id index, u32 base, u32 num_lines,
                const std::vector<EmitContext::MeshLineTarget>& targets) {
-    // Word of line 0: base + (index / 32) * num_lines * 32 + index % 32.
-    const Id group{ctx.OpShiftRightLogical(ctx.U32[1], index, ctx.Const(5U))};
-    const Id slot{ctx.OpBitwiseAnd(ctx.U32[1], index, ctx.Const(31U))};
-    const Id first{ctx.OpIAdd(ctx.U32[1],
-                              ctx.OpIMul(ctx.U32[1], group, ctx.Const(num_lines * 32)),
-                              ctx.OpIAdd(ctx.U32[1], slot, ctx.Const(base)))};
+    const Id first{FirstWord(ctx, index, base, num_lines)};
     for (u32 line = 0; line < num_lines; ++line) {
         const EmitContext::MeshLineTarget& target{targets[line]};
         if (!Sirit::ValidId(target.variable)) {
@@ -90,11 +93,7 @@ void ConvertDepth(EmitContext& ctx, Id vertex) {
     if (z_line == lines.end() || w_line == lines.end()) {
         return;
     }
-    const u32 num_lines{static_cast<u32>(lines.size())};
-    const Id group{ctx.OpShiftRightLogical(ctx.U32[1], vertex, ctx.Const(5U))};
-    const Id slot{ctx.OpBitwiseAnd(ctx.U32[1], vertex, ctx.Const(31U))};
-    const Id first{ctx.OpIAdd(ctx.U32[1], ctx.OpIMul(ctx.U32[1], group, ctx.Const(num_lines * 32)),
-                              slot)};
+    const Id first{FirstWord(ctx, vertex, 0, static_cast<u32>(lines.size()))};
     const auto read = [&](auto line) {
         const u32 offset{static_cast<u32>(line - lines.begin()) * 32};
         return ctx.OpBitcast(ctx.F32[1],
