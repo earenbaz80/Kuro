@@ -211,10 +211,16 @@ void EmitIsbeWriteMapU8(EmitContext& ctx, Id address, Id value) {
                 ctx.OpBitwiseAnd(ctx.U32[1], value, ctx.Const(0xffU)));
 }
 
-void EmitIsbeWriteMapU32(EmitContext& ctx, const IR::Value& address, Id value) {
-    // The primitive count: the map is written from its end, so its first word is at byte 3.
-    if (ctx.stage != Stage::Mesh || !address.IsImmediate() || address.U32() != 3) {
-        throw NotImplementedException("32-bit stage buffer map write");
+void EmitIsbeWriteMapU32(EmitContext& ctx, Id address, Id value) {
+    // The primitive count: any 32-bit map write carries it, whatever address it uses.
+    if (ctx.stage == Stage::Task) {
+        // A task program writes to its payload; the epilogue reads the count from word 1.
+        const Id index{ctx.OpShiftRightLogical(ctx.U32[1], address, ctx.Const(2U))};
+        ctx.OpStore(PayloadWord(ctx, index), value);
+        return;
+    }
+    if (ctx.stage != Stage::Mesh) {
+        throw NotImplementedException("Stage buffer map write outside task and mesh programs");
     }
     ctx.OpStore(ctx.mesh_primitive_count, value);
 }
