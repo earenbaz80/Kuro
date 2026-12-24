@@ -100,6 +100,8 @@ private:
     void ReportUnimplementedFunction(HLERequestContext& ctx, const FunctionInfoBase* info);
 
 protected:
+    /// Reply success with no data words, without the unimplemented-function report.
+    void StubReplyZeroed(HLERequestContext& ctx);
     ::Common::unordered_map<u32, FunctionInfoBase> handlers;
     ::Common::unordered_map<u32, FunctionInfoBase> handlers_tipc;
     /// Used to gain exclusive access to the service members, e.g. from CoreTiming thread.
