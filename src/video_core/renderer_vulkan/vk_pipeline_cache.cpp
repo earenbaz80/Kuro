@@ -932,8 +932,11 @@ u32 MeshRoundUp(u32 value, u32 granularity) noexcept {
 }
 
 u32 MeshVertexOutputBytes(const Shader::MeshInfo& mesh) {
-    u32 bytes{};
+    // A generic vec4 has up to four lines (X/Y/Z/W), but it is one output of 16 bytes.
+    std::array<bool, Shader::IR::NUM_GENERICS> generics{};
     bool position{};
+    // Points always get a PointSize output; other topologies only if the output map enables it.
+    bool point_size{mesh.topology == 0};
     for (const u32 line : mesh.vertex_lines) {
         const auto attribute{static_cast<Shader::IR::Attribute>(line)};
         if (attribute == Shader::IR::Attribute::PositionX ||
@@ -941,26 +944,37 @@ u32 MeshVertexOutputBytes(const Shader::MeshInfo& mesh) {
             attribute == Shader::IR::Attribute::PositionZ ||
             attribute == Shader::IR::Attribute::PositionW) {
             position = true;
+        } else if (attribute == Shader::IR::Attribute::PointSize) {
+            point_size = true;
         } else if (Shader::IR::IsGeneric(attribute)) {
-            bytes += 16; // vec4
+            generics[Shader::IR::GenericAttributeIndex(attribute)] = true;
         }
     }
-    return bytes + (position ? 16U : 0U) + (mesh.topology == 0 ? 4U : 0U);
+    const u32 generic_bytes{static_cast<u32>(std::ranges::count(generics, true)) * 16U};
+    return generic_bytes + (position ? 16U : 0U) + (point_size ? 4U : 0U);
 }
 
 u32 MeshPrimitiveOutputBytes(const Shader::MeshInfo& mesh) {
-    u32 bytes{};
+    std::array<bool, Shader::IR::NUM_GENERICS> generics{};
+    bool primitive_id{};
+    bool layer{};
+    bool viewport_index{};
     for (const u32 line : mesh.primitive_lines) {
         const auto attribute{static_cast<Shader::IR::Attribute>(line)};
         if (Shader::IR::IsGeneric(attribute)) {
-            bytes += 16; // vec4
-        } else if (attribute == Shader::IR::Attribute::PrimitiveId ||
-                   attribute == Shader::IR::Attribute::Layer ||
-                   attribute == Shader::IR::Attribute::ViewportIndex) {
-            bytes += 4;
+            generics[Shader::IR::GenericAttributeIndex(attribute)] = true;
+        } else if (attribute == Shader::IR::Attribute::PrimitiveId) {
+            primitive_id = true;
+        } else if (attribute == Shader::IR::Attribute::Layer) {
+            layer = true;
+        } else if (attribute == Shader::IR::Attribute::ViewportIndex) {
+            viewport_index = true;
         }
     }
-    return bytes;
+    const u32 generic_bytes{static_cast<u32>(std::ranges::count(generics, true)) * 16U};
+    const u32 builtin_bytes{4U * (static_cast<u32>(primitive_id) + static_cast<u32>(layer) +
+                                  static_cast<u32>(viewport_index))};
+    return generic_bytes + builtin_bytes;
 }
 
 u32 MeshSharedMemoryBytes(const Shader::MeshInfo& mesh) {
