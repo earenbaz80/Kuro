@@ -1013,9 +1013,9 @@ std::string CheckMeshPipelineLimits(
             return std::format("max vertices {} > maxMeshOutputVertices {}", mesh.max_vertices,
                                limits.maxMeshOutputVertices);
         }
-        if (mesh.OutputPrimitives() > limits.maxMeshOutputPrimitives) {
-            return std::format("max output primitives {} > maxMeshOutputPrimitives {}",
-                               mesh.OutputPrimitives(), limits.maxMeshOutputPrimitives);
+        if (mesh.max_primitives > limits.maxMeshOutputPrimitives) {
+            return std::format("max primitives {} > maxMeshOutputPrimitives {}",
+                               mesh.max_primitives, limits.maxMeshOutputPrimitives);
         }
         const u64 shared_bytes{MeshSharedMemoryBytes(mesh)};
         if (shared_bytes > limits.maxMeshSharedMemorySize) {
@@ -1032,7 +1032,7 @@ std::string CheckMeshPipelineLimits(
         const u64 primitive_bytes{
             MeshRoundUp(MeshPrimitiveOutputBytes(mesh), limits.meshOutputPerPrimitiveGranularity)};
         const u64 output_bytes{vertex_bytes * mesh.max_vertices +
-                               primitive_bytes * mesh.OutputPrimitives()};
+                               primitive_bytes * mesh.max_primitives};
         if (output_bytes > limits.maxMeshOutputMemorySize) {
             return std::format("output memory {} bytes > maxMeshOutputMemorySize {}",
                                output_bytes, limits.maxMeshOutputMemorySize);

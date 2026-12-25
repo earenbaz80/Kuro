@@ -260,12 +260,10 @@ void DefineEntryPoint(const IR::Program& program, EmitContext& ctx, Id main) {
                              1U);
         ctx.AddExecutionMode(main, spv::ExecutionMode::OutputVertices, program.mesh.max_vertices);
         ctx.AddExecutionMode(main, spv::ExecutionMode::OutputPrimitivesEXT,
-                             program.mesh.OutputPrimitives());
-        ctx.AddExecutionMode(main, program.mesh.OutputPrimitiveVertices() == 1
-                                       ? spv::ExecutionMode::OutputPoints
-                                   : program.mesh.OutputPrimitiveVertices() == 2
-                                       ? spv::ExecutionMode::OutputLinesEXT
-                                       : spv::ExecutionMode::OutputTrianglesEXT);
+                             program.mesh.max_primitives);
+        ctx.AddExecutionMode(main, program.mesh.topology == 0   ? spv::ExecutionMode::OutputPoints
+                                   : program.mesh.topology == 1 ? spv::ExecutionMode::OutputLinesEXT
+                                                                : spv::ExecutionMode::OutputTrianglesEXT);
         break;
     case Stage::TessellationControl:
         execution_model = spv::ExecutionModel::TessellationControl;
