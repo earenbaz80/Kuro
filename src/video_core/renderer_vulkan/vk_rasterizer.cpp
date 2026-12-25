@@ -449,6 +449,13 @@ void RecordSsboBarrier(Scheduler& scheduler, VkPipelineStageFlags src_stage) {
 // form) cannot be passed as it is: its instance count would become the Y group count. The groups
 // are read from guest memory here, after bringing GPU-written records back, and later issued
 // with vkCmdDrawMeshTasksEXT like the direct path.
+//
+// Unreachable today: a task/mesh pipeline needs native_turing (GraphicsEnvironment keys the Task
+// and Mesh stages on it), while DrawIndirect is only called by the HLE indirect macros, which
+// MacroEngine::Execute runs only when native_turing is off. Native NVN2 indirect draws do not
+// pass here either: their MME macros read the record with an MME DMA read and issue the draw
+// through the ordinary draw methods. The code stays so an indirect task/mesh draw is converted
+// instead of skipped if a path that can bind a mesh pipeline reaches DrawIndirect.
 bool ReadMeshDrawGroups(Tegra::MemoryManager& memory,
                         const Tegra::Engines::Maxwell3D::DrawManager::IndirectParams& params,
                         std::vector<u32>& groups, std::string& error) {
@@ -1086,7 +1093,8 @@ void RasterizerVulkan::DrawIndirect() {
     VideoCommon::Nx2Profile::Scope profile_scope{VideoCommon::Nx2Profile::Zone::Draw};
     const auto& params = maxwell3d->draw_manager.indirect_state;
     // Task/mesh pipelines: read the task workgroup counts before recording anything, as a GPU
-    // download syncs the scheduler (see ReadMeshDrawGroups). Only mesh draws need them.
+    // download syncs the scheduler (see ReadMeshDrawGroups, which no path reaches today). Only
+    // mesh draws need them.
     bool mesh_indirect{false};
     std::vector<u32> mesh_groups;
     if (maxwell3d->regs.IsMeshEnabled() && device.IsExtMeshShaderSupported()) {
@@ -1102,6 +1110,8 @@ void RasterizerVulkan::DrawIndirect() {
     buffer_cache.SetDrawIndirect(&params);
     PrepareDraw(params.is_indexed, [this, &params, mesh_indirect, &mesh_groups] {
         if (mesh_draw) {
+            // Dead today (see ReadMeshDrawGroups): an indirect task/mesh draw is converted to
+            // DrawMeshTasksEXT calls instead of being skipped.
             if (!mesh_indirect) {
                 return; // Skipped with its reason before recording.
             }
