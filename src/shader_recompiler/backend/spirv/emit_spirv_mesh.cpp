@@ -63,10 +63,11 @@ Id FirstWord(EmitContext& ctx, Id index, u32 base, u32 num_lines) {
                       ctx.OpIAdd(ctx.U32[1], slot, ctx.Const(base)));
 }
 
-// Copies the lines of element `index` (a vertex or a primitive) from the attribute region.
-void CopyLines(EmitContext& ctx, Id index, u32 base, u32 num_lines,
+// Copies the lines of `source` (a vertex or a guest primitive) from the attribute region to
+// output element `dest`.
+void CopyLines(EmitContext& ctx, Id source, Id dest, u32 base, u32 num_lines,
                const std::vector<EmitContext::MeshLineTarget>& targets) {
-    const Id first{FirstWord(ctx, index, base, num_lines)};
+    const Id first{FirstWord(ctx, source, base, num_lines)};
     for (u32 line = 0; line < num_lines; ++line) {
         const EmitContext::MeshLineTarget& target{targets[line]};
         if (!Sirit::ValidId(target.variable)) {
@@ -78,8 +79,8 @@ void CopyLines(EmitContext& ctx, Id index, u32 base, u32 num_lines,
         const Id value{target.is_float ? ctx.OpBitcast(ctx.F32[1], word) : word};
         const Id pointer_type{target.is_float ? ctx.output_f32 : ctx.output_u32};
         const Id pointer{target.element == ~0U
-                             ? ctx.OpAccessChain(pointer_type, target.variable, index)
-                             : ctx.OpAccessChain(pointer_type, target.variable, index,
+                             ? ctx.OpAccessChain(pointer_type, target.variable, dest)
+                             : ctx.OpAccessChain(pointer_type, target.variable, dest,
                                                  ctx.Const(target.element))};
         ctx.OpStore(pointer, value);
     }
@@ -121,10 +122,15 @@ void MeshEpilogue(EmitContext& ctx) {
     Barrier(ctx);
     const Id count{ctx.OpUMin(ctx.U32[1], ctx.OpLoad(ctx.U32[1], ctx.mesh_primitive_count),
                               ctx.Const(mesh.max_primitives))};
+    // A quad is two triangles: each guest primitive becomes PrimitivesPerPrimitive primitives.
+    const u32 primitives_per_primitive{mesh.PrimitivesPerPrimitive()};
+    const bool quads{primitives_per_primitive == 2};
+    const Id emitted{quads ? ctx.OpIMul(ctx.U32[1], count, ctx.Const(primitives_per_primitive))
+                           : count};
     const Id max_vertices{ctx.Const(mesh.max_vertices)};
-    // Marker for OpSetMeshOutputsEXT max_vertices, count (PatchMeshInstructions).
-    ctx.OpStore(max_vertices, count);
-    ctx.mesh_outputs_marker = {max_vertices, count};
+    // Marker for OpSetMeshOutputsEXT max_vertices, emitted (PatchMeshInstructions).
+    ctx.OpStore(max_vertices, emitted);
+    ctx.mesh_outputs_marker = {max_vertices, emitted};
 
     const Id invocation{LocalInvocation(ctx)};
     const u32 threads{ctx.mesh_threads};
@@ -132,7 +138,7 @@ void MeshEpilogue(EmitContext& ctx) {
                              Sirit::ValidId(ctx.output_position)};
     const u32 vertex_lines{static_cast<u32>(mesh.vertex_lines.size())};
     // Points need a size per vertex: the fixed state one, unless the program writes its own.
-    const bool points{mesh.PrimitiveVertices() == 1};
+    const bool points{mesh.OutputPrimitiveVertices() == 1};
     const Id point_size{ctx.Const(ctx.runtime_info.fixed_state_point_size.value_or(1.0f))};
     for (u32 first = 0; first < mesh.max_vertices; first += threads) {
         const Id vertex{ctx.OpIAdd(ctx.U32[1], invocation, ctx.Const(first))};
@@ -141,7 +147,7 @@ void MeshEpilogue(EmitContext& ctx) {
                 ctx.OpStore(ctx.OpAccessChain(ctx.output_f32, ctx.mesh_point_size, vertex),
                             point_size);
             }
-            CopyLines(ctx, vertex, 0, vertex_lines, ctx.mesh_vertex_targets);
+            CopyLines(ctx, vertex, vertex, 0, vertex_lines, ctx.mesh_vertex_targets);
             if (convert_depth) {
                 ConvertDepth(ctx, vertex);
             }
@@ -154,27 +160,41 @@ void MeshEpilogue(EmitContext& ctx) {
     }
     const u32 primitive_lines{static_cast<u32>(mesh.primitive_lines.size())};
     const u32 primitive_vertices{mesh.PrimitiveVertices()};
-    for (u32 first = 0; first < mesh.max_primitives; first += threads) {
+    const u32 output_vertices{mesh.OutputPrimitiveVertices()};
+    for (u32 first = 0; first < mesh.OutputPrimitives(); first += threads) {
         const Id primitive{ctx.OpIAdd(ctx.U32[1], invocation, ctx.Const(first))};
-        If(ctx, ctx.OpULessThan(ctx.U1, primitive, count), [&] {
-            // Vertex indices: map bytes 4 + primitive_vertices * primitive.
+        If(ctx, ctx.OpULessThan(ctx.U1, primitive, emitted), [&] {
+            // Guest primitive: a quad's two triangles share its map entry and its attributes.
+            const Id source{quads ? ctx.OpShiftRightLogical(ctx.U32[1], primitive, ctx.Const(1U))
+                                  : primitive};
+            // Vertex indices: map bytes 4 + primitive_vertices * source.
             const Id byte{ctx.OpIAdd(
-                ctx.U32[1], ctx.OpIMul(ctx.U32[1], primitive, ctx.Const(primitive_vertices)),
+                ctx.U32[1], ctx.OpIMul(ctx.U32[1], source, ctx.Const(primitive_vertices)),
                 ctx.Const(4U))};
-            std::array<Id, 3> indices;
+            std::array<Id, 4> indices;
             for (u32 element = 0; element < primitive_vertices; ++element) {
                 const Id address{ctx.OpIAdd(ctx.U32[1], byte, ctx.Const(element))};
                 indices[element] = ctx.OpLoad(ctx.U32[1], SharedWord(ctx, ctx.mesh_map, address));
             }
-            const Id index_type{ctx.U32[primitive_vertices]};
+            const Id index_type{ctx.U32[output_vertices]};
             const Id output_indices{ctx.TypePointer(spv::StorageClass::Output, index_type)};
+            Id output{indices[0]};
+            if (quads) {
+                // (0, 1, 2) for the first triangle, (0, 2, 3) for the second.
+                const Id second{ctx.OpIEqual(
+                    ctx.U1, ctx.OpBitwiseAnd(ctx.U32[1], primitive, ctx.Const(1U)),
+                    ctx.Const(1U))};
+                indices[1] = ctx.OpSelect(ctx.U32[1], second, indices[2], indices[1]);
+                indices[2] = ctx.OpSelect(ctx.U32[1], second, indices[3], indices[2]);
+                output = ctx.OpCompositeConstruct(index_type,
+                                                  std::span<const Id>(indices.data(), 3));
+            } else if (output_vertices != 1) {
+                output = ctx.OpCompositeConstruct(
+                    index_type, std::span<const Id>(indices.data(), output_vertices));
+            }
             ctx.OpStore(ctx.OpAccessChain(output_indices, ctx.mesh_primitive_indices, primitive),
-                        primitive_vertices == 1
-                            ? indices[0]
-                            : ctx.OpCompositeConstruct(
-                                  index_type,
-                                  std::span<const Id>(indices.data(), primitive_vertices)));
-            CopyLines(ctx, primitive, ctx.mesh_primitive_base, primitive_lines,
+                        output);
+            CopyLines(ctx, source, primitive, ctx.mesh_primitive_base, primitive_lines,
                       ctx.mesh_primitive_targets);
         });
     }

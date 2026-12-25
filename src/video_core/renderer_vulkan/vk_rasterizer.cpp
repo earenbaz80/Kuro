@@ -442,6 +442,73 @@ void RecordSsboBarrier(Scheduler& scheduler, VkPipelineStageFlags src_stage) {
         cmdbuf.PipelineBarrier(src_stage, vk::PIPELINE_STAGE_GRAPHICS_COMPUTE, 0, barrier);
     });
 }
+
+// First word of each draw record: the number of task workgroups when the pipeline is task or
+// mesh. Vulkan's vkCmdDrawMeshTasksIndirectEXT takes {groupCountX, groupCountY, groupCountZ}, so
+// the guest record ({vertexCount, instanceCount, firstVertex, baseInstance}, or the indexed
+// form) cannot be passed as it is: its instance count would become the Y group count. The groups
+// are read from guest memory here, after bringing GPU-written records back, and later issued
+// with vkCmdDrawMeshTasksEXT like the direct path.
+bool ReadMeshDrawGroups(Tegra::MemoryManager& memory,
+                        const Tegra::Engines::Maxwell3D::DrawManager::IndirectParams& params,
+                        std::vector<u32>& groups, std::string& error) {
+    if (params.is_byte_count) {
+        error = "byte-count indirect draw";
+        return false;
+    }
+    if (params.stride % sizeof(u32) != 0) {
+        error = std::format("stride {} is not a multiple of 4", params.stride);
+        return false;
+    }
+    size_t draws{params.max_draw_counts};
+    if (params.include_count) {
+        if (!memory.IsFullyMappedRange(params.count_start_address, sizeof(u32))) {
+            error = "count address is not mapped";
+            return false;
+        }
+        if (memory.IsMemoryDirty(params.count_start_address, sizeof(u32),
+                                 VideoCommon::CacheType::BufferCache)) {
+            memory.FlushRegion(params.count_start_address, sizeof(u32),
+                               VideoCommon::CacheType::BufferCache);
+        }
+        draws =
+            (std::min)(draws, static_cast<size_t>(memory.Read<u32>(params.count_start_address)));
+    }
+    groups.clear();
+    if (draws == 0) {
+        return true;
+    }
+    if (draws > 1 && params.stride < sizeof(u32)) {
+        error = std::format("{} draws with stride {}", draws, params.stride);
+        return false;
+    }
+    if (params.stride != 0 && draws - 1 > params.buffer_size / params.stride) {
+        error = std::format("{} draws at stride {} past buffer size {}", draws, params.stride,
+                            params.buffer_size);
+        return false;
+    }
+    const size_t span{params.stride != 0 ? (draws - 1) * params.stride + sizeof(u32)
+                                         : sizeof(u32)};
+    if (span > params.buffer_size) {
+        error = std::format("records need {} bytes, buffer size is {}", span, params.buffer_size);
+        return false;
+    }
+    if (!memory.IsFullyMappedRange(params.indirect_start_address, span)) {
+        error = "indirect buffer is not mapped";
+        return false;
+    }
+    if (memory.IsMemoryDirty(params.indirect_start_address, span,
+                             VideoCommon::CacheType::BufferCache)) {
+        memory.FlushRegion(params.indirect_start_address, span,
+                           VideoCommon::CacheType::BufferCache);
+    }
+    groups.resize(draws);
+    for (size_t i = 0; i < draws; ++i) {
+        memory.ReadBlockUnsafe(params.indirect_start_address + i * params.stride, &groups[i],
+                               sizeof(u32));
+    }
+    return true;
+}
 } // Anonymous namespace
 
 RasterizerVulkan::RasterizerVulkan(Core::Frontend::EmuWindow& emu_window_, Tegra::GPU& gpu_,
@@ -1018,13 +1085,41 @@ void RasterizerVulkan::Draw(bool is_indexed, u32 instance_count) {
 void RasterizerVulkan::DrawIndirect() {
     VideoCommon::Nx2Profile::Scope profile_scope{VideoCommon::Nx2Profile::Zone::Draw};
     const auto& params = maxwell3d->draw_manager.indirect_state;
-    buffer_cache.SetDrawIndirect(&params);
-    PrepareDraw(params.is_indexed, [this, &params] {
-        if (mesh_draw) {
-            // Indirect task/mesh draws would need vkCmdDrawMeshTasksIndirectEXT's layout.
+    // Task/mesh pipelines: read the task workgroup counts before recording anything, as a GPU
+    // download syncs the scheduler (see ReadMeshDrawGroups). Only mesh draws need them.
+    bool mesh_indirect{false};
+    std::vector<u32> mesh_groups;
+    if (maxwell3d->regs.IsMeshEnabled() && device.IsExtMeshShaderSupported()) {
+        std::string error;
+        mesh_indirect = ReadMeshDrawGroups(*gpu_memory, params, mesh_groups, error);
+        if (!mesh_indirect) {
             static bool logged{};
             if (!std::exchange(logged, true)) {
-                LOG_WARNING(Render_Vulkan, "Indirect task/mesh draw skipped");
+                LOG_WARNING(Render_Vulkan, "Indirect task/mesh draw skipped: {}", error);
+            }
+        }
+    }
+    buffer_cache.SetDrawIndirect(&params);
+    PrepareDraw(params.is_indexed, [this, &params, mesh_indirect, &mesh_groups] {
+        if (mesh_draw) {
+            if (!mesh_indirect) {
+                return; // Skipped with its reason before recording.
+            }
+            u32 issued{};
+            for (const u32 groups : mesh_groups) {
+                if (groups == 0) {
+                    continue;
+                }
+                scheduler.Record([groups](vk::CommandBuffer cmdbuf) {
+                    cmdbuf.DrawMeshTasksEXT(groups, 1, 1);
+                });
+                ++issued;
+            }
+            if (GPU::Logging::IsActive() &&
+                Settings::values.gpu_log_vulkan_calls.GetValue()) {
+                const std::string log_params = std::format("indirect, draws={}", issued);
+                GPU::Logging::GPULogger::GetInstance().LogVulkanCall(
+                    "vkCmdDrawMeshTasksEXT", log_params, VK_SUCCESS);
             }
             return;
         }

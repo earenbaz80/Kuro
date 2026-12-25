@@ -261,13 +261,52 @@ struct MeshInfo {
     u32 payload_words{}; ///< Task output region / mesh input region, in 32-bit words
     u32 max_vertices{};
     u32 max_primitives{};
-    u32 topology{}; ///< SET_MESH_SHADER_A output topology (0 = points, 1 = lines, 4 = triangles)
+    /// SET_MESH_SHADER_A output topology, in DRAW_CONTROL_A numbering: 0 points, 1 lines,
+    /// 2 line loop, 3 line strip, 4 triangles, 5 triangle strip, 6 triangle fan, 7 quads,
+    /// 8 quad strip.
+    u32 topology{};
     boost::container::static_vector<u32, 136> vertex_lines;
     boost::container::static_vector<u32, 136> primitive_lines;
 
+    /// Topologies the map region and Vulkan mesh outputs can express: the point, line and
+    /// triangle families, and quads, whose primitives expand to two triangles each. A polygon
+    /// (9) has no fixed primitive size in the map; adjacency (0xA..0xD) and patches (0xE) have no
+    /// Vulkan mesh output.
+    [[nodiscard]] static constexpr bool IsValidTopology(u32 value) noexcept {
+        return value <= 8;
+    }
+
     /// Vertex indices per primitive, which is also its byte count in the map region.
     [[nodiscard]] u32 PrimitiveVertices() const noexcept {
-        return topology == 0 ? 1 : topology == 1 ? 2 : 3;
+        switch (topology) {
+        case 0:
+            return 1;
+        case 1:
+        case 2:
+        case 3:
+            return 2;
+        case 7:
+        case 8:
+            return 4;
+        default:
+            return 3;
+        }
+    }
+
+    /// Vertex indices of each primitive the mesh program outputs to Vulkan, which only takes
+    /// lists: 1 for points, 2 for lines and 3 for triangles.
+    [[nodiscard]] u32 OutputPrimitiveVertices() const noexcept {
+        return topology == 0 ? 1 : topology <= 3 ? 2 : 3;
+    }
+
+    /// Vulkan primitives each primitive in the map becomes: a quad is two triangles.
+    [[nodiscard]] u32 PrimitivesPerPrimitive() const noexcept {
+        return topology == 7 || topology == 8 ? 2 : 1;
+    }
+
+    /// Largest number of Vulkan primitives a mesh workgroup outputs.
+    [[nodiscard]] u32 OutputPrimitives() const noexcept {
+        return max_primitives * PrimitivesPerPrimitive();
     }
 };
 

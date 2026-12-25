@@ -1669,18 +1669,18 @@ void EmitContext::DefineMesh(const IR::Program& program) {
     Name(mesh_primitive_count, "isbe_primitive_count");
 
     const Id vertex_count{Const(mesh_info.max_vertices)};
-    const Id primitive_count{Const(mesh_info.max_primitives)};
-    const u32 primitive_vertices{mesh_info.PrimitiveVertices()};
+    const Id primitive_count{Const(mesh_info.OutputPrimitives())};
+    const u32 output_vertices{mesh_info.OutputPrimitiveVertices()};
     mesh_primitive_indices = DefineVariable(
-        *this, TypeArray(U32[primitive_vertices], primitive_count),
-        primitive_vertices == 1   ? spv::BuiltIn::PrimitivePointIndicesEXT
-        : primitive_vertices == 2 ? spv::BuiltIn::PrimitiveLineIndicesEXT
-                                  : spv::BuiltIn::PrimitiveTriangleIndicesEXT,
+        *this, TypeArray(U32[output_vertices], primitive_count),
+        output_vertices == 1   ? spv::BuiltIn::PrimitivePointIndicesEXT
+        : output_vertices == 2 ? spv::BuiltIn::PrimitiveLineIndicesEXT
+                               : spv::BuiltIn::PrimitiveTriangleIndicesEXT,
         spv::StorageClass::Output);
     std::array<Id, IR::NUM_GENERICS> generics[2]{};
     Id& point_size{mesh_point_size};
     Id primitive_layer{}, primitive_viewport{}, primitive_id_output{};
-    if (primitive_vertices == 1) {
+    if (output_vertices == 1) {
         point_size = DefineVariable(*this, TypeArray(F32[1], vertex_count), spv::BuiltIn::PointSize,
                                     spv::StorageClass::Output);
     }
