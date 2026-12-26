@@ -134,24 +134,36 @@ TextureCache<P>::TextureCache(Runtime& runtime_, Tegra::MaxwellDeviceMemoryManag
 }
 
 template <class P>
-void TextureCache<P>::RunGarbageCollector() {
+size_t TextureCache<P>::RunGarbageCollector() {
     bool high_priority_mode = false;
     bool aggressive_mode = false;
+    bool allow_download = true;
     u64 ticks_to_destroy = 0;
     size_t num_iterations = 0;
+    size_t deleted = 0;
     const auto Configure = [&](bool allow_aggressive) {
         high_priority_mode = total_used_memory >= expected_memory;
         aggressive_mode = allow_aggressive && total_used_memory >= critical_memory;
         ticks_to_destroy = aggressive_mode ? 10ULL : high_priority_mode ? 25ULL : 50ULL;
-        // EDEN_NX2_TC_MIN_AGE=<frames>: never evict images used more recently (thrash tests).
-        static const u64 min_age = [] {
-            const char* value = std::getenv("EDEN_NX2_TC_MIN_AGE");
-            return value != nullptr ? std::strtoull(value, nullptr, 10) : 0ULL;
-        }();
-        ticks_to_destroy = (std::max)(ticks_to_destroy, min_age);
+        // EDEN_NX2_TC_MIN_AGE / debug.eden.tc_min_age (<frames>): never evict images used
+        // more recently (thrash tests).
+        const int min_age =
+            Common::Nx2Tuning::GetInt("EDEN_NX2_TC_MIN_AGE", "debug.eden.tc_min_age", 0);
+        ticks_to_destroy = (std::max)(ticks_to_destroy, static_cast<u64>((std::max)(min_age, 0)));
+        // EDEN_NX2_TC_BATCH / debug.eden.tc_batch: cap the images examined per pass.
+        const int batch =
+            Common::Nx2Tuning::GetInt("EDEN_NX2_TC_BATCH", "debug.eden.tc_batch", 0);
+        // EDEN_NX2_TC_DOWNLOAD / debug.eden.tc_download=0: never evict a modified image
+        // (a full GPU wait to download it back to guest memory).
+        allow_download =
+            Common::Nx2Tuning::GetInt("EDEN_NX2_TC_DOWNLOAD", "debug.eden.tc_download", 1) != 0;
         num_iterations = aggressive_mode ? 40 : (high_priority_mode ? 20 : 10);
+        if (batch > 0) {
+            num_iterations = (std::min)(num_iterations, static_cast<size_t>(batch));
+        }
     };
-    const auto Cleanup = [this, &num_iterations, &high_priority_mode, &aggressive_mode](ImageId image_id) {
+    const auto Cleanup = [this, &num_iterations, &high_priority_mode, &aggressive_mode,
+                          &allow_download, &deleted](ImageId image_id) {
         if (num_iterations == 0) {
             return true;
         }
@@ -161,7 +173,8 @@ void TextureCache<P>::RunGarbageCollector() {
             return false;
         }
         const bool must_download = IsDownloadable(image) && False(image.flags & ImageFlagBits::BadOverlap);
-        if ((!aggressive_mode && True(image.flags & ImageFlagBits::CostlyLoad)) || (!high_priority_mode && must_download)) {
+        if ((!aggressive_mode && True(image.flags & ImageFlagBits::CostlyLoad)) ||
+            (must_download && (!high_priority_mode || !allow_download))) {
             return false;
         }
         if (must_download) {
@@ -178,6 +191,7 @@ void TextureCache<P>::RunGarbageCollector() {
         ++(True(image.flags & ImageFlagBits::CostlyLoad) ? gc_costly_deletes : gc_deletes);
         UnregisterImage(image_id);
         DeleteImage(image_id, image.scale_tick > frame_tick + 5);
+        ++deleted;
         if (aggressive_mode && total_used_memory < critical_memory) {
             num_iterations >>= 2;
             aggressive_mode = false;
@@ -193,6 +207,7 @@ void TextureCache<P>::RunGarbageCollector() {
         Configure(true);
         lru_cache.ForEachItemBelow(frame_tick - ticks_to_destroy, Cleanup);
     }
+    return deleted;
 }
 
 template <class P>
@@ -309,11 +324,12 @@ void TextureCache<P>::TickFrame() {
         if constexpr (requires { runtime.LogMemoryStatistics(); }) {
             runtime.LogMemoryStatistics();
         }
-        LOG_INFO(HW_GPU, "Texture cache last 600 frames: created {} images, deleted {} (collector {}, {} costly, {} downloaded), {} async decodes, ASTC {} opaque / {} alpha",
+        LOG_INFO(HW_GPU, "Texture cache last 600 frames: created {} images, deleted {} (collector {}, {} costly, {} downloaded), {} async decodes, ASTC {} opaque / {} alpha, collector paused {} frames",
                  images_created, images_deleted, gc_deletes + gc_costly_deletes, gc_costly_deletes,
                  gc_download_deletes,
-                 async_decodes_queued, astc_opaque_images, astc_alpha_images);
+                 async_decodes_queued, astc_opaque_images, astc_alpha_images, gc_paused_frames);
         astc_opaque_images = astc_alpha_images = 0;
+        gc_paused_frames = 0;
         std::vector<std::pair<u32, u64>> shapes;
         for (const auto& [key, value] : created_shapes) shapes.emplace_back(value.first, key);
         std::sort(shapes.rbegin(), shapes.rend());
@@ -329,7 +345,29 @@ void TextureCache<P>::TickFrame() {
         images_created = images_deleted = 0;
     }
     if (total_used_memory > minimum_memory) {
-        RunGarbageCollector();
+        // EDEN_NX2_TC_HOLD / debug.eden.tc_hold: after a pass that evicted images, pause the
+        // collector so the freed memory (released a few frames later) can show up in the usage
+        // report instead of evicting more images every frame. Run again regardless once usage
+        // reaches the hard limit (EDEN_NX2_TC_HARD_MIB / debug.eden.tc_hard_mib, default
+        // critical + 512 MiB).
+        const int hold_ticks =
+            Common::Nx2Tuning::GetInt("EDEN_NX2_TC_HOLD", "debug.eden.tc_hold", 0);
+        u64 hard_limit = critical_memory + 512_MiB;
+        if (const int hard_mib =
+                Common::Nx2Tuning::GetInt("EDEN_NX2_TC_HARD_MIB", "debug.eden.tc_hard_mib", 0);
+            hard_mib > 0) {
+            hard_limit = static_cast<u64>(hard_mib) << 20;
+        }
+        const bool paused = hold_ticks > 0 && frame_tick < gc_hold_until &&
+                            total_used_memory < hard_limit;
+        if (paused) {
+            ++gc_paused_frames;
+        } else {
+            const size_t deleted = RunGarbageCollector();
+            if (hold_ticks > 0 && deleted > 0) {
+                gc_hold_until = frame_tick + static_cast<u64>(hold_ticks);
+            }
+        }
     }
     sentenced_images.Tick();
     sentenced_framebuffers.Tick();
