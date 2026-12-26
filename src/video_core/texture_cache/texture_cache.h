@@ -1076,8 +1076,11 @@ std::pair<typename P::ImageView*, bool> TextureCache<P>::TryFindFramebufferImage
             info.z_source = static_cast<u8>(SwizzleSource::B);
             info.w_source = static_cast<u8>(SwizzleSource::OneFloat);
         }
-        return std::make_pair(&slot_image_views[FindOrEmplaceImageView(image_id, info)],
-                              slot_images[image_id].IsRescaled());
+        const ImageViewId image_view_id = FindOrEmplaceImageView(image_id, info);
+        // Accelerated presentation samples this image directly every frame: keep it fresh in the
+        // LRU so the garbage collector does not evict it while it is on screen.
+        lru_cache.Touch(slot_images[image_id].lru_index, frame_tick);
+        return std::make_pair(&slot_image_views[image_view_id], slot_images[image_id].IsRescaled());
     };
 
     if (valid_image_ids.size() == 1) [[likely]] {
