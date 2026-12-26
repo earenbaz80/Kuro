@@ -12,8 +12,11 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <mutex>
 #include <span>
+#include <string>
 #include <thread>
+#include <unordered_set>
 #include <vector>
 #include <bit>
 #include <numeric>
@@ -174,6 +177,14 @@ Shader::RuntimeInfo MakeRuntimeInfo(std::span<const Shader::IR::Program> program
     } else {
         info.previous_stage_stores.mask.set();
     }
+    if (previous_program && previous_program->stage == Shader::Stage::Mesh) {
+        for (const u32 line : previous_program->mesh.primitive_lines) {
+            const auto attribute{static_cast<Shader::IR::Attribute>(line)};
+            if (Shader::IR::IsGeneric(attribute)) {
+                info.per_primitive_generics.set(Shader::IR::GenericAttributeIndex(attribute));
+            }
+        }
+    }
     const Shader::Stage stage{program.stage};
     const bool has_geometry{key.unique_hashes[4] != 0 && !programs[4].is_geometry_passthrough};
     const bool gl_ndc{key.state.ndc_minus_one_to_one != 0};
@@ -233,6 +244,12 @@ Shader::RuntimeInfo MakeRuntimeInfo(std::span<const Shader::IR::Program> program
             ASSERT(false);
             return Shader::TessSpacing::Equal;
         }();
+        break;
+    case Shader::Stage::Mesh:
+        info.convert_depth_mode = gl_ndc;
+        if (program.mesh.topology == 0) {
+            info.fixed_state_point_size = point_size;
+        }
         break;
     case Shader::Stage::Geometry:
         if (program.output_topology == Shader::OutputTopology::PointList) {
@@ -378,7 +395,9 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
                            Shader::Stage::TessellationEval) |
         subgroup_stage_bit(VK_SHADER_STAGE_GEOMETRY_BIT, Shader::Stage::Geometry) |
         subgroup_stage_bit(VK_SHADER_STAGE_FRAGMENT_BIT, Shader::Stage::Fragment) |
-        subgroup_stage_bit(VK_SHADER_STAGE_COMPUTE_BIT, Shader::Stage::Compute)};
+        subgroup_stage_bit(VK_SHADER_STAGE_COMPUTE_BIT, Shader::Stage::Compute) |
+        subgroup_stage_bit(VK_SHADER_STAGE_TASK_BIT_EXT, Shader::Stage::Task) |
+        subgroup_stage_bit(VK_SHADER_STAGE_MESH_BIT_EXT, Shader::Stage::Mesh)};
     if (driver_id == VK_DRIVER_ID_MESA_TURNIP) {
         supported_subgroup_stages &= ~(1u << static_cast<u32>(Shader::Stage::Geometry));
     }
@@ -682,6 +701,15 @@ void PipelineCache::LoadDiskResources(u64 title_id, std::stop_token stop_loading
         GraphicsPipelineCacheKey key;
         file.read(reinterpret_cast<char*>(&key), sizeof(key));
 
+        // Task/mesh pipelines are not stored (their mesh registers are not in the format); skip
+        // any that were.
+        if (std::ranges::any_of(envs, [](const FileEnvironment& env) {
+                return env.ShaderStage() == Shader::Stage::Task ||
+                       env.ShaderStage() == Shader::Stage::Mesh;
+            })) {
+            return;
+        }
+
         if ((key.state.extended_dynamic_state != 0) !=
                 dynamic_features.has_extended_dynamic_state ||
             (key.state.extended_dynamic_state_2 != 0) !=
@@ -893,6 +921,141 @@ GraphicsPipeline* PipelineCache::BuiltPipeline(GraphicsPipeline* pipeline) const
     return nullptr;
 }
 
+// Task and mesh programs can ask for more than the host driver allows. Check the mesh registers and
+// the output layout against the device limits before creating the pipeline: a driver rejection is
+// a Vulkan error and loses the device, while skipping here only drops the draws.
+u32 MeshRoundUp(u32 value, u32 granularity) noexcept {
+    if (granularity == 0) {
+        return value;
+    }
+    return ((value + granularity - 1) / granularity) * granularity;
+}
+
+u32 MeshVertexOutputBytes(const Shader::MeshInfo& mesh) {
+    // A generic vec4 has up to four lines (X/Y/Z/W), but it is one output of 16 bytes.
+    std::array<bool, Shader::IR::NUM_GENERICS> generics{};
+    bool position{};
+    // Points always get a PointSize output; other topologies only if the output map enables it.
+    bool point_size{mesh.topology == 0};
+    for (const u32 line : mesh.vertex_lines) {
+        const auto attribute{static_cast<Shader::IR::Attribute>(line)};
+        if (attribute == Shader::IR::Attribute::PositionX ||
+            attribute == Shader::IR::Attribute::PositionY ||
+            attribute == Shader::IR::Attribute::PositionZ ||
+            attribute == Shader::IR::Attribute::PositionW) {
+            position = true;
+        } else if (attribute == Shader::IR::Attribute::PointSize) {
+            point_size = true;
+        } else if (Shader::IR::IsGeneric(attribute)) {
+            generics[Shader::IR::GenericAttributeIndex(attribute)] = true;
+        }
+    }
+    const u32 generic_bytes{static_cast<u32>(std::ranges::count(generics, true)) * 16U};
+    return generic_bytes + (position ? 16U : 0U) + (point_size ? 4U : 0U);
+}
+
+u32 MeshPrimitiveOutputBytes(const Shader::MeshInfo& mesh) {
+    std::array<bool, Shader::IR::NUM_GENERICS> generics{};
+    bool primitive_id{};
+    bool layer{};
+    bool viewport_index{};
+    for (const u32 line : mesh.primitive_lines) {
+        const auto attribute{static_cast<Shader::IR::Attribute>(line)};
+        if (Shader::IR::IsGeneric(attribute)) {
+            generics[Shader::IR::GenericAttributeIndex(attribute)] = true;
+        } else if (attribute == Shader::IR::Attribute::PrimitiveId) {
+            primitive_id = true;
+        } else if (attribute == Shader::IR::Attribute::Layer) {
+            layer = true;
+        } else if (attribute == Shader::IR::Attribute::ViewportIndex) {
+            viewport_index = true;
+        }
+    }
+    const u32 generic_bytes{static_cast<u32>(std::ranges::count(generics, true)) * 16U};
+    const u32 builtin_bytes{4U * (static_cast<u32>(primitive_id) + static_cast<u32>(layer) +
+                                  static_cast<u32>(viewport_index))};
+    return generic_bytes + builtin_bytes;
+}
+
+u32 MeshSharedMemoryBytes(const Shader::MeshInfo& mesh) {
+    const u32 vertex_lines{static_cast<u32>(mesh.vertex_lines.size())};
+    const u32 primitive_lines{static_cast<u32>(mesh.primitive_lines.size())};
+    const u32 attribute_words{(std::max)(
+        Common::DivCeil(mesh.max_vertices, 32U) * vertex_lines * 32U +
+            Common::DivCeil(mesh.max_primitives, 32U) * primitive_lines * 32U,
+        1U)};
+    const u32 map_bytes{4U + mesh.PrimitiveVertices() * mesh.max_primitives};
+    // Attribute region (u32 words), map region (one u32 per map byte) and the primitive count.
+    return attribute_words * 4U + map_bytes * 4U + 4U;
+}
+
+std::string CheckMeshPipelineLimits(
+    const Device& device,
+    const std::array<Shader::IR::Program, Maxwell::MaxShaderProgram>& programs) {
+    if (!device.IsExtMeshShaderSupported()) {
+        return {};
+    }
+    const auto& limits{device.MeshShaderProperties()};
+    const auto check = [&](Shader::Stage stage, const Shader::MeshInfo& mesh) -> std::string {
+        const u64 payload_bytes{u64{mesh.payload_words} * 4U};
+        if (payload_bytes > limits.maxTaskPayloadSize) {
+            return std::format("payload {} bytes > maxTaskPayloadSize {}", payload_bytes,
+                               limits.maxTaskPayloadSize);
+        }
+        if (stage == Shader::Stage::Task) {
+            if (payload_bytes > limits.maxTaskPayloadAndSharedMemorySize) {
+                return std::format("payload {} bytes > maxTaskPayloadAndSharedMemorySize {}",
+                                   payload_bytes, limits.maxTaskPayloadAndSharedMemorySize);
+            }
+            return {};
+        }
+        if (mesh.max_vertices > limits.maxMeshOutputVertices) {
+            return std::format("max vertices {} > maxMeshOutputVertices {}", mesh.max_vertices,
+                               limits.maxMeshOutputVertices);
+        }
+        if (mesh.max_primitives > limits.maxMeshOutputPrimitives) {
+            return std::format("max primitives {} > maxMeshOutputPrimitives {}",
+                               mesh.max_primitives, limits.maxMeshOutputPrimitives);
+        }
+        const u64 shared_bytes{MeshSharedMemoryBytes(mesh)};
+        if (shared_bytes > limits.maxMeshSharedMemorySize) {
+            return std::format("shared memory {} bytes > maxMeshSharedMemorySize {}", shared_bytes,
+                               limits.maxMeshSharedMemorySize);
+        }
+        if (payload_bytes + shared_bytes > limits.maxMeshPayloadAndSharedMemorySize) {
+            return std::format(
+                "payload {} + shared {} bytes > maxMeshPayloadAndSharedMemorySize {}",
+                payload_bytes, shared_bytes, limits.maxMeshPayloadAndSharedMemorySize);
+        }
+        const u64 vertex_bytes{
+            MeshRoundUp(MeshVertexOutputBytes(mesh), limits.meshOutputPerVertexGranularity)};
+        const u64 primitive_bytes{
+            MeshRoundUp(MeshPrimitiveOutputBytes(mesh), limits.meshOutputPerPrimitiveGranularity)};
+        const u64 output_bytes{vertex_bytes * mesh.max_vertices +
+                               primitive_bytes * mesh.max_primitives};
+        if (output_bytes > limits.maxMeshOutputMemorySize) {
+            return std::format("output memory {} bytes > maxMeshOutputMemorySize {}",
+                               output_bytes, limits.maxMeshOutputMemorySize);
+        }
+        if (payload_bytes + output_bytes > limits.maxMeshPayloadAndOutputMemorySize) {
+            return std::format(
+                "payload {} + output {} bytes > maxMeshPayloadAndOutputMemorySize {}",
+                payload_bytes, output_bytes, limits.maxMeshPayloadAndOutputMemorySize);
+        }
+        return {};
+    };
+    for (const auto& program : programs) {
+        if (program.stage != Shader::Stage::Task && program.stage != Shader::Stage::Mesh) {
+            continue;
+        }
+        if (std::string violation{check(program.stage, program.mesh)}; !violation.empty()) {
+            return std::format("{}: {}",
+                               program.stage == Shader::Stage::Task ? "task" : "mesh", violation);
+        }
+    }
+    return {};
+}
+
 std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
     ShaderPools& pools, const GraphicsPipelineCacheKey& key,
     std::span<Shader::Environment* const> envs, PipelineStatistics* statistics,
@@ -922,6 +1085,22 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
         Shader::Environment& env{*envs[env_index]};
         ++env_index;
 
+        // Without VK_EXT_mesh_shader the driver cannot build a task/mesh pipeline; the draw is
+        // skipped (see the pipeline check in the rasterizer).
+        if ((env.ShaderStage() == Shader::Stage::Task ||
+             env.ShaderStage() == Shader::Stage::Mesh) &&
+            !device.IsExtMeshShaderSupported()) {
+            static std::atomic<bool> logged{};
+            if (!logged.exchange(true, std::memory_order_relaxed)) {
+                LOG_WARNING(Render_Vulkan,
+                            "{} has no VK_EXT_mesh_shader: pipelines with task/mesh shaders are "
+                            "skipped, so the geometry they draw (such as foliage and props) will "
+                            "be missing",
+                            device.GetModelName());
+            }
+            return nullptr;
+        }
+
         const u32 cfg_offset{static_cast<u32>(env.StartAddress() + sizeof(Shader::ProgramHeader))};
         Shader::Maxwell::Flow::CFG cfg(env, pools.flow_block, cfg_offset, index == 0);
         if (!uses_vertex_a || index != 1) {
@@ -946,6 +1125,18 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
         if (programs[index].info.requires_layer_emulation) {
             layer_source_program = &programs[index];
         }
+    }
+    if (const std::string violation{CheckMeshPipelineLimits(device, programs)};
+        !violation.empty()) {
+        static std::mutex log_mutex;
+        static std::unordered_set<std::string> logged;
+        std::scoped_lock lock{log_mutex};
+        if (logged.size() < 64 && logged.insert(violation).second) {
+            LOG_WARNING(Render_Vulkan,
+                        "Task/mesh pipeline {:#016x} exceeds device limits ({}); skipping it", hash,
+                        violation);
+        }
+        return nullptr;
     }
     std::array<const Shader::Info*, Maxwell::MaxShaderStage> infos{};
     std::array<vk::ShaderModule, Maxwell::MaxShaderStage> modules;
@@ -1058,6 +1249,12 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline() {
     auto pipeline{
         CreateGraphicsPipeline(main_pools, graphics_key, environments.Span(), nullptr, true)};
     if (!pipeline || pipeline_cache_filename.empty()) {
+        return pipeline;
+    }
+    if (pipeline->IsMeshPipeline()) {
+        // Not stored: task and mesh programs are translated with the mesh registers, which the
+        // cache format does not carry. The few of them rebuild quickly from the driver cache.
+        QueueVulkanPipelineCacheFlush();
         return pipeline;
     }
     serialization_thread.QueueWork([this, key = graphics_key, envs = std::move(environments.envs)] {
