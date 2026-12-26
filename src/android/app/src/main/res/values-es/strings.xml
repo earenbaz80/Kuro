@@ -25,6 +25,7 @@
     <string name="overlay_profile_joycon">Joy-Con</string>
     <string name="overlay_profile_pro">Pro Controller</string>
     <string name="overlay_profile_xbox">Xbox</string>
+    <string name="overlay_profile_neon">Marco neón</string>
     <string name="overlay_volume_keys">Botones de volumen</string>
     <string name="overlay_volume_keys_description">Usa los botones de volumen del teléfono como L/R o ZL/ZR</string>
     <string name="overlay_volume_keys_off">Desactivados</string>
