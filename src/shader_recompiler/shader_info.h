@@ -261,13 +261,21 @@ struct MeshInfo {
     u32 payload_words{}; ///< Task output region / mesh input region, in 32-bit words
     u32 max_vertices{};
     u32 max_primitives{};
-    /// SET_MESH_SHADER_A output topology, in DRAW_CONTROL_A numbering. Only points (0), lines (1)
-    /// and triangles (4) have a known meaning for mesh outputs: NVK emits only these three, and
-    /// the ISBE map is documented as primitive_count 8-bit indices with an unspecified
-    /// per-topology count, with no layout published for the other topology codes (line loop and
-    /// strip, triangle strip and fan, quads, quad strip, polygon, adjacency, patches). The NVN
-    /// mesh control section also carries only points, lines and triangles, so those codes are
-    /// refused instead of guessing how many map bytes each primitive uses.
+    /// SET_MESH_SHADER_A output topology, in DRAW_CONTROL_A numbering. The NVIDIA class header
+    /// (NVC597_SET_MESH_SHADER_A_OUTPUT_TOPOLOGY_*) defines the whole DRAW_CONTROL_A topology
+    /// enum, including line loop (2), line strip (3), triangle strip (5), triangle fan (6) and
+    /// quads (7). Only points (0), lines (1) and triangles (4) can be accepted today:
+    /// - The published ISBE output map layout is a 32-bit primitive_count followed by
+    ///   primitive_count * $vtx_per_prim_count 8-bit vertex indices (Mesa NVK isbe_layout notes;
+    ///   NAK lowers the map at 4 + primitive * vertices_per_prim). No layout is published for
+    ///   strips, fans or quads in mesh outputs, where indices per primitive is not that product.
+    /// - NVK emits only OutputPoints, OutputLinesEXT and OutputTrianglesEXT, and Vulkan/SPIR-V
+    ///   mesh shaders have no strip, fan or quad output mode.
+    /// - The NVN2 mesh control sections documented so far carry topology 1 points, 2 lines and
+    ///   3 triangles (LumaNX dmsh_meshstage.py, NX2navi AmpereLowering.cs, Eglantine tests,
+    ///   Hookshot vk_shader.cpp), which the driver turns into 0, 1 and 4. No NVN2 mesh program
+    ///   with another mesh topology is documented.
+    /// Those codes stay refused instead of guessing how many map bytes each primitive uses.
     u32 topology{};
     boost::container::static_vector<u32, 136> vertex_lines;
     boost::container::static_vector<u32, 136> primitive_lines;
