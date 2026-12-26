@@ -76,7 +76,7 @@ object OverlayPresetThumbnailCache {
         if (cache.get(key) != null || inflight.contains(key)) {
             return
         }
-        enqueueRender(context.applicationContext, key, body, face, overrides, null)
+        enqueueRender(context.applicationContext, key, body, overrides, null)
     }
 
     fun request(
@@ -92,14 +92,13 @@ object OverlayPresetThumbnailCache {
             onReady(cached)
             return
         }
-        enqueueRender(context.applicationContext, key, body, face, overrides, onReady)
+        enqueueRender(context.applicationContext, key, body, overrides, onReady)
     }
 
     private fun enqueueRender(
         context: Context,
         key: String,
         body: Int,
-        face: String,
         overrides: Map<String, Int>,
         onReady: ((Bitmap) -> Unit)?
     ) {
@@ -112,7 +111,7 @@ object OverlayPresetThumbnailCache {
         mainHandler.post {
             try {
                 if (cache.get(key) == null) {
-                    cache.put(key, renderBitmap(context, body, face, overrides))
+                    cache.put(key, renderBitmap(context, body, overrides))
                 }
                 val bitmap = cache.get(key) ?: return@post
                 pendingCallbacks.remove(key)?.forEach { callback -> callback(bitmap) }
@@ -134,13 +133,12 @@ object OverlayPresetThumbnailCache {
     private fun renderBitmap(
         context: Context,
         body: Int,
-        face: String,
         overrides: Map<String, Int>
     ): Bitmap {
         val (width, height) = renderSize(context)
         val (previewBody, previewOverrides) = OverlayColors.resolveForPreview(context, body, overrides)
         val overlay = InputOverlay(context, null)
-        overlay.applyStaticPreview(previewBody, face, previewOverrides)
+        overlay.applyStaticPreview(previewBody, previewOverrides)
         val widthSpec = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
         val heightSpec = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
         overlay.measure(widthSpec, heightSpec)

@@ -194,7 +194,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     }
 
 
-    fun applyStaticPreview(body: Int, face: String, overrides: Map<String, Int>) {
+    fun applyStaticPreview(body: Int, overrides: Map<String, Int>) {
         staticPreviewMode = true
         gamelessMode = true
         val (resolvedBody, resolvedOverrides) = OverlayColors.resolveForPreview(context, body, overrides)
