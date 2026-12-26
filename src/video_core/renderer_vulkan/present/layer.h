@@ -59,7 +59,8 @@ private:
     void CreateStagingBuffer(const Device& device, const Tegra::FramebufferConfig& framebuffer);
     void CreateRawImages(const Device& device, const Tegra::FramebufferConfig& framebuffer);
 
-    void RefreshResources(const Device& device, const Tegra::FramebufferConfig& framebuffer);
+    void RefreshResources(const Device& device, const Tegra::FramebufferConfig& framebuffer,
+                          bool use_accelerated);
     void SetAntiAliasPass(const Device& device);
 #ifdef HAS_RESHADE
     void SetPostProcessPass(const Device& device, bool is_applet);

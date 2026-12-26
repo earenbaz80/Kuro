@@ -99,7 +99,7 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
         (framebuffer.layer_stack_mask & Service::Nvnflinger::LayerStackBit(
                                             Service::Nvnflinger::LayerStackId::Recording)) == 0;
 
-    RefreshResources(device, framebuffer);
+    RefreshResources(device, framebuffer, use_accelerated);
     SetAntiAliasPass(device);
 #ifdef HAS_RESHADE
     SetPostProcessPass(device, is_applet);
@@ -183,7 +183,6 @@ void Layer::CreateStagingBuffer(const Device& device, const Tegra::FramebufferCo
 
 void Layer::CreateRawImages(const Device& device, const Tegra::FramebufferConfig& framebuffer) {
     const auto format = GetFormat(framebuffer);
-    resource_ticks.resize(image_count);
     raw_images.resize(image_count);
     raw_image_views.resize(image_count);
 
@@ -194,20 +193,36 @@ void Layer::CreateRawImages(const Device& device, const Tegra::FramebufferConfig
     }
 }
 
-void Layer::RefreshResources(const Device& device, const Tegra::FramebufferConfig& framebuffer) {
+void Layer::RefreshResources(const Device& device, const Tegra::FramebufferConfig& framebuffer,
+                            bool use_accelerated) {
     if (framebuffer.width == raw_width && framebuffer.height == raw_height &&
-        framebuffer.pixel_format == pixel_format && !raw_images.empty()) {
-        return;
+        framebuffer.pixel_format == pixel_format) {
+        if (use_accelerated) {
+            // Accelerated presentation samples the guest framebuffer image directly: release the
+            // raw staging buffer and images a previous non-accelerated frame may have created.
+            if (!raw_images.empty()) {
+                ReleaseRawImages();
+            }
+            return;
+        }
+        if (!raw_images.empty()) {
+            return;
+        }
     }
 
     raw_width = framebuffer.width;
     raw_height = framebuffer.height;
     pixel_format = framebuffer.pixel_format;
     anti_alias.emplace<std::monostate>();
+    resource_ticks.resize(image_count);
 
     ReleaseRawImages();
-    CreateStagingBuffer(device, framebuffer);
-    CreateRawImages(device, framebuffer);
+    // Accelerated presentation samples the guest framebuffer image directly; the raw staging
+    // buffer and raw images would only waste GPU memory (hundreds of MiB at 4K).
+    if (!use_accelerated) {
+        CreateStagingBuffer(device, framebuffer);
+        CreateRawImages(device, framebuffer);
+    }
 }
 
 void Layer::SetAntiAliasPass(const Device& device) {
@@ -279,6 +294,7 @@ void Layer::ReleaseRawImages() {
     for (const u64 tick : resource_ticks) {
         scheduler.Wait(tick);
     }
+    raw_image_views.clear();
     raw_images.clear();
     buffer.reset();
 }
