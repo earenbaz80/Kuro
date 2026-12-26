@@ -1285,6 +1285,7 @@ Wirklich fortfahren?</string>
     <string name="overlay_profile_joycon">Joy-Con</string>
     <string name="overlay_profile_pro">Pro Controller</string>
     <string name="overlay_profile_xbox">Xbox</string>
+    <string name="overlay_profile_neon">Neon-Rahmen</string>
     <string name="overlay_volume_keys">Lautstärketasten</string>
     <string name="overlay_volume_keys_description">Die Lautstärketasten des Telefons als L/R oder ZL/ZR verwenden.</string>
     <string name="overlay_volume_keys_off">Deaktiviert</string>

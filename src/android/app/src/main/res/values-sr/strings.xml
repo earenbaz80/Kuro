@@ -1252,6 +1252,7 @@
     <string name="using_per_game_config">Коришћење конфигурације по игри</string>
     <string name="overlay_profile_joycon">Joy-Con</string>
     <string name="overlay_profile_xbox">Xbox</string>
+    <string name="overlay_profile_neon">Неон оквир</string>
     <string name="overlay_preset_eden">Kuro</string>
     <string name="overlay_preset_joycon">Joy-Con</string>
     <string name="overlay_preset_super_famicom">Super Famicom</string>

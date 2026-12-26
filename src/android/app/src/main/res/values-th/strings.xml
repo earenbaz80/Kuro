@@ -25,6 +25,7 @@
 <string name="overlay_profile_joycon">Joy-Con</string>
 <string name="overlay_profile_pro">คอนโทรลเลอร์ Pro</string>
 <string name="overlay_profile_xbox">Xbox</string>
+<string name="overlay_profile_neon">กรอบนีออน</string>
 <string name="overlay_volume_keys">ปุ่มเสียง</string>
 <string name="overlay_volume_keys_description">ใช้ปุ่มเสียงของโทรศัพท์เป็น L/R หรือ ZL/ZR</string>
 <string name="overlay_volume_keys_off">ปิดใช้งาน</string>
