@@ -197,15 +197,12 @@ void Layer::RefreshResources(const Device& device, const Tegra::FramebufferConfi
                             bool use_accelerated) {
     if (framebuffer.width == raw_width && framebuffer.height == raw_height &&
         framebuffer.pixel_format == pixel_format) {
-        if (use_accelerated) {
-            // Accelerated presentation samples the guest framebuffer image directly: release the
-            // raw staging buffer and images a previous non-accelerated frame may have created.
-            if (!raw_images.empty()) {
-                ReleaseRawImages();
-            }
-            return;
-        }
-        if (!raw_images.empty()) {
+        // Accelerated presentation samples the guest framebuffer image directly and never needs
+        // the raw staging buffer or raw images. Keep any raw resources that already exist: the
+        // presentation can alternate between accelerated and raw frames, and recreating them
+        // every time would waste large allocations. They are only released below when the
+        // framebuffer size or format changes, or in the destructor.
+        if (use_accelerated || !raw_images.empty()) {
             return;
         }
     }
@@ -217,8 +214,7 @@ void Layer::RefreshResources(const Device& device, const Tegra::FramebufferConfi
     resource_ticks.resize(image_count);
 
     ReleaseRawImages();
-    // Accelerated presentation samples the guest framebuffer image directly; the raw staging
-    // buffer and raw images would only waste GPU memory (hundreds of MiB at 4K).
+    // Create the raw resources lazily. Accelerated presentation never samples them.
     if (!use_accelerated) {
         CreateStagingBuffer(device, framebuffer);
         CreateRawImages(device, framebuffer);
