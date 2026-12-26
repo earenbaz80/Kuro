@@ -291,6 +291,14 @@ void Layer::SetPostProcessPass(const Device& device, bool is_applet) {
 #endif
 
 void Layer::ReleaseRawImages() {
+    // The presentation draw is recorded after ConfigureDraw, so its tick can be newer than the
+    // ticks saved in resource_ticks. Flush and wait for the current tick first: that completes
+    // every recorded command, including the last presentation draw, before the raw images,
+    // their views and the staging buffer they sample are destroyed.
+    const u64 last_present_tick = scheduler.CurrentTick();
+    if (last_present_tick > 0) {
+        scheduler.Wait(last_present_tick);
+    }
     for (const u64 tick : resource_ticks) {
         scheduler.Wait(tick);
     }
