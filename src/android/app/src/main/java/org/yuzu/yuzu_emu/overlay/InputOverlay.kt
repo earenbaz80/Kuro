@@ -1099,13 +1099,15 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
          * @param context       Context for getting the vector drawable
          * @param drawableId    The ID of the drawable to scale.
          * @param scale         The scale factor for the bitmap.
+         * @param pressed       Whether this is the pressed state (Neon lights it up).
          * @return The scaled [Bitmap]
          */
         private fun getBitmap(
             context: Context,
             drawableId: Int,
             scale: Float,
-            controlId: String
+            controlId: String,
+            pressed: Boolean = false
         ): Bitmap {
             val vectorDrawable = ContextCompat.getDrawable(context, drawableId) as VectorDrawable
 
@@ -1138,12 +1140,19 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             val canvas = Canvas(scaledBitmap)
             vectorDrawable.setBounds(0, 0, canvas.width, canvas.height)
             vectorDrawable.draw(canvas)
+            // The Neon profile reuses its outline art for the pressed state: a second pass makes
+            // the glow light up, and the tint below is blended towards white.
+            val neonPressed = pressed && OverlayArtwork.isNeonProfile()
+            if (neonPressed) {
+                vectorDrawable.draw(canvas)
+            }
             val tint = if (BitmapTintState.staticPreview) {
                 BitmapTintState.tintFor(controlId)
             } else {
                 OverlayColors.colorFor(controlId)
             }
-            return OverlayBitmapTint.apply(scaledBitmap, tint)
+            val finalTint = if (neonPressed) OverlayArtwork.pressedTint(tint) else tint
+            return OverlayBitmapTint.apply(scaledBitmap, finalTint)
         }
 
         /**
@@ -1281,7 +1290,13 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
 
             // Initialize the InputOverlayDrawableButton.
             val defaultStateBitmap = getBitmap(context, defaultResId, scale, overlayControlData.id)
-            val pressedStateBitmap = getBitmap(context, pressedResId, scale, overlayControlData.id)
+            val pressedStateBitmap = getBitmap(
+                context,
+                OverlayArtwork.pressedDrawable(pressedResId),
+                scale,
+                overlayControlData.id,
+                pressed = true
+            )
             val overlayDrawable = InputOverlayDrawableButton(
                 res,
                 defaultStateBitmap,
@@ -1370,10 +1385,20 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             val dpadId = OverlayControl.COMBINED_DPAD.id
             val defaultStateBitmap =
                 getBitmap(context, defaultResId, scale, dpadId)
-            val pressedOneDirectionStateBitmap =
-                getBitmap(context, pressedOneDirectionResId, scale, dpadId)
-            val pressedTwoDirectionsStateBitmap =
-                getBitmap(context, pressedTwoDirectionsResId, scale, dpadId)
+            val pressedOneDirectionStateBitmap = getBitmap(
+                context,
+                OverlayArtwork.pressedDrawable(pressedOneDirectionResId),
+                scale,
+                dpadId,
+                pressed = true
+            )
+            val pressedTwoDirectionsStateBitmap = getBitmap(
+                context,
+                OverlayArtwork.pressedDrawable(pressedTwoDirectionsResId),
+                scale,
+                dpadId,
+                pressed = true
+            )
 
             val overlayDrawable = InputOverlayDrawableDpad(
                 res,
@@ -1448,7 +1473,13 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             // Initialize the InputOverlayDrawableJoystick.
             val bitmapOuter = getBitmap(context, resOuter, scale, overlayControlData.id)
             val bitmapInnerDefault = getBitmap(context, defaultResInner, 1.0f, overlayControlData.id)
-            val bitmapInnerPressed = getBitmap(context, pressedResInner, 1.0f, overlayControlData.id)
+            val bitmapInnerPressed = getBitmap(
+                context,
+                OverlayArtwork.pressedDrawable(pressedResInner),
+                1.0f,
+                overlayControlData.id,
+                pressed = true
+            )
 
             // Get the minimum and maximum coordinates of the screen where the button can be placed.
             val min = windowSize.first

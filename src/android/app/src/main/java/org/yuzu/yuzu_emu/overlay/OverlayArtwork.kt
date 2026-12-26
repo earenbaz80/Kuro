@@ -3,6 +3,7 @@
 
 package org.yuzu.yuzu_emu.overlay
 
+import android.graphics.Color
 import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.overlay.model.OverlayControl
 
@@ -36,6 +37,52 @@ object OverlayArtwork {
             R.drawable.dpad_standard -> R.drawable.neon_dpad
             else -> standardDrawableId
         }
+    }
+
+    /** Whether the Neon profile artwork is active. */
+    fun isNeonProfile(): Boolean = neonStyle()
+
+    /**
+     * Pressed-state artwork. The Neon profile reuses its neon outline for the controls and has
+     * two neon dpad variants that light the pressed direction, so the stock pressed art never
+     * shows. Other profiles keep their stock pressed drawables.
+     */
+    fun pressedDrawable(standardPressedDrawableId: Int): Int {
+        if (!neonStyle()) {
+            return standardPressedDrawableId
+        }
+        return when (standardPressedDrawableId) {
+            R.drawable.facebutton_a_depressed -> R.drawable.neon_facebutton_a
+            R.drawable.facebutton_b_depressed -> R.drawable.neon_facebutton_b
+            R.drawable.facebutton_x_depressed -> R.drawable.neon_facebutton_x
+            R.drawable.facebutton_y_depressed -> R.drawable.neon_facebutton_y
+            R.drawable.facebutton_plus_depressed -> R.drawable.neon_facebutton_plus
+            R.drawable.facebutton_minus_depressed -> R.drawable.neon_facebutton_minus
+            R.drawable.facebutton_home_depressed -> R.drawable.neon_facebutton_home
+            R.drawable.facebutton_screenshot_depressed -> R.drawable.neon_facebutton_screenshot
+            R.drawable.l_shoulder_depressed -> R.drawable.neon_l_shoulder
+            R.drawable.r_shoulder_depressed -> R.drawable.neon_r_shoulder
+            R.drawable.zl_trigger_depressed -> R.drawable.neon_zl_trigger
+            R.drawable.zr_trigger_depressed -> R.drawable.neon_zr_trigger
+            R.drawable.button_l3_depressed -> R.drawable.neon_button_l3
+            R.drawable.button_r3_depressed -> R.drawable.neon_button_r3
+            R.drawable.joystick_depressed -> R.drawable.neon_joystick
+            R.drawable.dpad_standard_cardinal_depressed -> R.drawable.neon_dpad_cardinal_pressed
+            R.drawable.dpad_standard_diagonal_depressed -> R.drawable.neon_dpad_diagonal_pressed
+            else -> standardPressedDrawableId
+        }
+    }
+
+    /** Pressed Neon tint: the control color mixed 35% towards white so the outline lights up. */
+    fun pressedTint(tint: Int): Int {
+        val red = Color.red(tint)
+        val green = Color.green(tint)
+        val blue = Color.blue(tint)
+        return Color.rgb(
+            red + ((255 - red) * 0.35f).toInt(),
+            green + ((255 - green) * 0.35f).toInt(),
+            blue + ((255 - blue) * 0.35f).toInt()
+        )
     }
 
     fun drawableFor(controlId: String): Int? =
