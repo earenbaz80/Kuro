@@ -65,7 +65,8 @@ private:
 #ifdef HAS_RESHADE
     void SetPostProcessPass(const Device& device, bool is_applet);
 #endif
-    void ReleaseRawImages();
+    void ReleaseRawResources();
+    void ReleaseRawImages(const Device& device);
 
     u64 CalculateBufferSize(const Tegra::FramebufferConfig& framebuffer) const;
     u64 GetRawImageOffset(const Tegra::FramebufferConfig& framebuffer, size_t image_index) const;
@@ -83,6 +84,7 @@ private:
     const size_t image_count{};
     vk::DescriptorPool descriptor_pool{};
     vk::DescriptorSets descriptor_sets{};
+    const VkDescriptorSetLayout descriptor_set_layout;
 
     vk::Buffer buffer{};
     std::vector<vk::Image> raw_images{};

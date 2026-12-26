@@ -67,6 +67,7 @@ Layer::Layer(const Device& device, MemoryAllocator& memory_allocator_, Scheduler
     , device_memory(device_memory_)
     , filters(filters_)
     , image_count(image_count_)
+    , descriptor_set_layout(layout)
 {
     CreateDescriptorPool(device);
     CreateDescriptorSets(device, layout);
@@ -80,7 +81,7 @@ Layer::Layer(const Device& device, MemoryAllocator& memory_allocator_, Scheduler
 }
 
 Layer::~Layer() {
-    ReleaseRawImages();
+    ReleaseRawResources();
 }
 
 void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_constants,
@@ -213,7 +214,7 @@ void Layer::RefreshResources(const Device& device, const Tegra::FramebufferConfi
     anti_alias.emplace<std::monostate>();
     resource_ticks.resize(image_count);
 
-    ReleaseRawImages();
+    ReleaseRawImages(device);
     // Create the raw resources lazily. Accelerated presentation never samples them.
     if (!use_accelerated) {
         CreateStagingBuffer(device, framebuffer);
@@ -286,7 +287,7 @@ void Layer::SetPostProcessPass(const Device& device, bool is_applet) {
 }
 #endif
 
-void Layer::ReleaseRawImages() {
+void Layer::ReleaseRawResources() {
     // The presentation draw is recorded after ConfigureDraw, so its tick can be newer than the
     // ticks saved in resource_ticks. Flush and wait for the current tick first: that completes
     // every recorded command, including the last presentation draw, before the raw images,
@@ -301,6 +302,21 @@ void Layer::ReleaseRawImages() {
     raw_image_views.clear();
     raw_images.clear();
     buffer.reset();
+}
+
+void Layer::ReleaseRawImages(const Device& device) {
+    // Raw image views were only written into the descriptor sets by non-accelerated frames.
+    const bool had_raw_images = !raw_images.empty();
+    ReleaseRawResources();
+    if (!had_raw_images) {
+        return;
+    }
+    // The descriptor sets of the other images still hold handles to the raw image views that
+    // were just destroyed. All recorded commands have completed (waited above), so drop the
+    // sets and recreate the pool with fresh sets that have no bindings.
+    descriptor_pool = CreateWrappedDescriptorPool(device, image_count, image_count);
+    descriptor_sets = vk::DescriptorSets{};
+    CreateDescriptorSets(device, descriptor_set_layout);
 }
 
 u64 Layer::CalculateBufferSize(const Tegra::FramebufferConfig& framebuffer) const {

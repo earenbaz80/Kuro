@@ -145,18 +145,21 @@ size_t TextureCache<P>::RunGarbageCollector() {
         high_priority_mode = total_used_memory >= expected_memory;
         aggressive_mode = allow_aggressive && total_used_memory >= critical_memory;
         ticks_to_destroy = aggressive_mode ? 10ULL : high_priority_mode ? 25ULL : 50ULL;
+        // Read the debug knobs once. GetInt reads environment variables and system properties,
+        // so it must not run on every frame or every collector pass.
         // EDEN_NX2_TC_MIN_AGE / debug.eden.tc_min_age (<frames>): never evict images used
         // more recently (thrash tests).
-        const int min_age =
+        static const int min_age =
             Common::Nx2Tuning::GetInt("EDEN_NX2_TC_MIN_AGE", "debug.eden.tc_min_age", 0);
         ticks_to_destroy = (std::max)(ticks_to_destroy, static_cast<u64>((std::max)(min_age, 0)));
         // EDEN_NX2_TC_BATCH / debug.eden.tc_batch: cap the images examined per pass.
-        const int batch =
+        static const int batch =
             Common::Nx2Tuning::GetInt("EDEN_NX2_TC_BATCH", "debug.eden.tc_batch", 0);
-        // EDEN_NX2_TC_DOWNLOAD / debug.eden.tc_download=0: never evict a modified image
-        // (a full GPU wait to download it back to guest memory).
-        allow_download =
+        // EDEN_NX2_TC_DOWNLOAD / debug.eden.tc_download=0: avoid the GPU wait to download a
+        // modified image back while memory is below the critical threshold.
+        static const bool allow_download_setting =
             Common::Nx2Tuning::GetInt("EDEN_NX2_TC_DOWNLOAD", "debug.eden.tc_download", 1) != 0;
+        allow_download = allow_download_setting;
         num_iterations = aggressive_mode ? 40 : (high_priority_mode ? 20 : 10);
         if (batch > 0) {
             num_iterations = (std::min)(num_iterations, static_cast<size_t>(batch));
@@ -173,8 +176,11 @@ size_t TextureCache<P>::RunGarbageCollector() {
             return false;
         }
         const bool must_download = IsDownloadable(image) && False(image.flags & ImageFlagBits::BadOverlap);
+        // EDEN_NX2_TC_DOWNLOAD=0 skips modified images only while memory is comfortable.
+        // At or above critical memory (aggressive mode) they are still downloaded and evicted,
+        // so the collector cannot let memory grow without bound.
         if ((!aggressive_mode && True(image.flags & ImageFlagBits::CostlyLoad)) ||
-            (must_download && (!high_priority_mode || !allow_download))) {
+            (must_download && !aggressive_mode && (!high_priority_mode || !allow_download))) {
             return false;
         }
         if (must_download) {
@@ -348,14 +354,14 @@ void TextureCache<P>::TickFrame() {
         // EDEN_NX2_TC_HOLD / debug.eden.tc_hold: after a pass that evicted images, pause the
         // collector so the freed memory (released a few frames later) can show up in the usage
         // report instead of evicting more images every frame. Run again regardless once usage
-        // reaches the hard limit (EDEN_NX2_TC_HARD_MIB / debug.eden.tc_hard_mib, default
-        // critical + 512 MiB).
-        const int hold_ticks =
+        // reaches the hard limit, which defaults to the critical threshold so the pause never
+        // lets usage go past it. EDEN_NX2_TC_HARD_MIB / debug.eden.tc_hard_mib overrides it.
+        static const int hold_ticks =
             Common::Nx2Tuning::GetInt("EDEN_NX2_TC_HOLD", "debug.eden.tc_hold", 0);
-        u64 hard_limit = critical_memory + 512_MiB;
-        if (const int hard_mib =
-                Common::Nx2Tuning::GetInt("EDEN_NX2_TC_HARD_MIB", "debug.eden.tc_hard_mib", 0);
-            hard_mib > 0) {
+        static const int hard_mib =
+            Common::Nx2Tuning::GetInt("EDEN_NX2_TC_HARD_MIB", "debug.eden.tc_hard_mib", 0);
+        u64 hard_limit = critical_memory;
+        if (hard_mib > 0) {
             hard_limit = static_cast<u64>(hard_mib) << 20;
         }
         const bool paused = hold_ticks > 0 && frame_tick < gc_hold_until &&
