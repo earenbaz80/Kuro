@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2026 SwitchOS UI authors
+// SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.switchos.switchui
