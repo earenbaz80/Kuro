@@ -136,6 +136,7 @@ fun SwitchHomeScreen(
     onOpenAlbum: (() -> Unit)? = null,
     onOpenMultiplayer: (() -> Unit)? = null,
     onOpenCast: (() -> Unit)? = null,
+    onOpenHomebrew: (() -> Unit)? = null,
     coverMode: String = "normal",
     barStyle: String = "translucent",
     background: (@Composable () -> Unit)? = null,
@@ -194,8 +195,8 @@ fun SwitchHomeScreen(
                 label = t(lang, "Iniciar juego", "Start game"),
                 accent = palette.accentRed,
                 filled = true,
-                onClick = { current?.let(onLaunchGame) }
                 launch = true,
+                onClick = { current?.let(onLaunchGame) }
             )
         )
         add(
@@ -260,6 +261,16 @@ fun SwitchHomeScreen(
                 )
             )
         }
+        if (onOpenHomebrew != null) {
+            add(
+                DockItem(
+                    icon = SwitchIcons.Homebrew,
+                    label = t(lang, "Homebrew", "Homebrew"),
+                    accent = SwitchAccents.Mint,
+                    onClick = onOpenHomebrew
+                )
+            )
+        }
         add(
             DockItem(
                 icon = SwitchIcons.Settings,
@@ -319,7 +330,7 @@ fun SwitchHomeScreen(
                     SwitchControllerAction.DOWN -> Unit
                     SwitchControllerAction.CONFIRM -> if (latestDock.isNotEmpty()) {
                         val item = latestDock[dockFocus.coerceIn(0, latestDock.lastIndex)]
-                        feedback.click()
+                        if (item.launch) feedback.launch() else feedback.click()
                         item.onClick()
                     }
                     SwitchControllerAction.OPTIONS -> latestCurrent?.let {
@@ -328,7 +339,7 @@ fun SwitchHomeScreen(
                     }
                     SwitchControllerAction.BACK -> {
                         dockFocused = false
-                        if (item.launch) feedback.launch() else feedback.click()
+                        feedback.click()
                     }
                     SwitchControllerAction.HOME -> Unit
                 }
@@ -350,11 +361,11 @@ fun SwitchHomeScreen(
                     }
                     SwitchControllerAction.UP -> Unit
                     SwitchControllerAction.CONFIRM -> latestCurrent?.let {
-                        feedback.click()
+                        feedback.launch()
                         latestOnLaunchGame(it)
                     }
                     SwitchControllerAction.OPTIONS -> latestCurrent?.let {
-                        feedback.launch()
+                        feedback.click()
                         latestOnOpenGameOptions(it)
                     }
                     SwitchControllerAction.BACK -> Unit
@@ -577,6 +588,7 @@ fun SwitchHomeScreen(
                     palette = palette,
                     glyph = "A",
                     label = "OK",
+                    launch = true,
                     onClick = { current?.let(onLaunchGame) }
                 )
             }
@@ -588,7 +600,6 @@ fun SwitchHomeScreen(
 /** Sort orders of the Home Menu. The button walks through them in this order. */
 enum class SwitchSortOrder {
     NAME_ASC,
-                    launch = true,
     NAME_DESC,
     TITLE_ID,
     LAST_PLAYED;

@@ -58,6 +58,7 @@ fun SwitchUiHost(
     onOpenAlbum: (() -> Unit)? = null,
     onOpenMultiplayer: (() -> Unit)? = null,
     onOpenCast: (() -> Unit)? = null,
+    onOpenHomebrew: (() -> Unit)? = null,
     onOpenEmulationSettings: (() -> Unit)? = null,
     systemActions: List<SwitchSettingsAction> = emptyList(),
     settingsGroups: List<SwitchSettingsGroup> = emptyList(),
@@ -139,8 +140,8 @@ fun SwitchUiHost(
             LocalDensity provides scaledDensity
         ) {
         ProvideUiFeedback {
-            when (screen) {
             SwitchUiScreenSounds(screen)
+            when (screen) {
                 SwitchUiScreen.HOME -> SwitchHomeScreen(
                     games = games,
                     status = status,
@@ -158,6 +159,7 @@ fun SwitchUiHost(
                     onOpenAlbum = onOpenAlbum,
                     onOpenMultiplayer = onOpenMultiplayer,
                     onOpenCast = onOpenCast,
+                    onOpenHomebrew = onOpenHomebrew,
                     coverMode = coverMode,
                     barStyle = barStyle,
                     background = homeBackground,

@@ -235,6 +235,28 @@ object SwitchIcons {
         }
     }
 
+    val Homebrew: ImageVector = switchIcon("SwitchHomebrew") {
+        line(1.8f) {
+            moveTo(5.4f, 8.2f)
+            horizontalLineTo(18.6f)
+            lineTo(19.7f, 19.0f)
+            arcTo(1.6f, 1.6f, 0f, false, true, 18.1f, 20.6f)
+            horizontalLineTo(5.9f)
+            arcTo(1.6f, 1.6f, 0f, false, true, 4.3f, 19.0f)
+            close()
+            moveTo(9f, 8.2f)
+            curveTo(9f, 5.4f, 10.2f, 4f, 12f, 4f)
+            curveTo(13.8f, 4f, 15f, 5.4f, 15f, 8.2f)
+        }
+        line(1.8f) {
+            moveTo(12f, 11.2f)
+            verticalLineTo(16.8f)
+            moveTo(9.7f, 14.6f)
+            lineTo(12f, 16.9f)
+            lineTo(14.3f, 14.6f)
+        }
+    }
+
     val Settings: ImageVector = switchIcon("SwitchSettings") {
         line(2.0f) {
             moveTo(4f, 6.5f)

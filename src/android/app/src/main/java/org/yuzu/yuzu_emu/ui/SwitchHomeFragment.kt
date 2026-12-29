@@ -599,6 +599,9 @@ class SwitchHomeFragment : Fragment() {
                     (requireActivity() as MainActivity).displayMultiplayerDialog()
                 },
                 onOpenCast = { openCast() },
+                onOpenHomebrew = {
+                    startActivity(Intent(requireContext(), HomebrewActivity::class.java))
+                },
                 systemActions = remember(tick, lang) {
                     listOf(
                         SwitchSettingsAction(
@@ -740,6 +743,9 @@ class SwitchHomeFragment : Fragment() {
             "emu_frame_gen" -> openComposeSettings(KuroNativeSettings.SECTION_FRAME_GEN)
             "emu_lossless" -> openSettingsSubscreen(SettingsSubscreen.LOSSLESS_MANAGER)
             "emu_advanced" -> openComposeSettings(KuroNativeSettings.SECTION_ADVANCED)
+            "data_homebrew" -> startActivity(
+                Intent(requireContext(), HomebrewActivity::class.java)
+            )
             "data_manage" -> openSettingsSubscreen(SettingsSubscreen.INSTALLABLE)
             "data_game_folders" -> openSettingsSubscreen(SettingsSubscreen.GAME_FOLDERS)
             "data_verify" -> verifyInstalledContent()

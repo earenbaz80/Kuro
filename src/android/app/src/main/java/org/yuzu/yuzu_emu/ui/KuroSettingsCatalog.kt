@@ -125,6 +125,11 @@ object KuroSettingsCatalog {
             category = "data",
             actions = listOf(
                 action(
+                    "data_homebrew",
+                    R.string.homebrew_title,
+                    R.string.homebrew_description
+                ),
+                action(
                     "data_game_folders",
                     R.string.manage_game_folders,
                     R.string.select_games_folder_description
