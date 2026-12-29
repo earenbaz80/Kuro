@@ -9,6 +9,7 @@ import android.view.InputDevice
 import androidx.annotation.Keep
 import org.yuzu.yuzu_emu.YuzuApplication
 import org.yuzu.yuzu_emu.R
+import org.yuzu.yuzu_emu.utils.InputHandler
 import org.yuzu.yuzu_emu.utils.InputHandler.getGUID
 
 @Keep
@@ -81,7 +82,7 @@ class YuzuPhysicalDevice(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             return false
         }
-        return device.sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null
+        return InputHandler.findGyroSensor(device.sensorManager) != null
     }
 }
 
