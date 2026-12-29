@@ -530,7 +530,7 @@ public:
     }
 
 public:
-    Result LoadFromMetadata(KernelCore& kernel, const FileSys::ProgramMetadata& metadata, std::size_t code_size, KProcessAddress aslr_space_start, size_t aslr_space_offset);
+    Result LoadFromMetadata(KernelCore& kernel, const FileSys::ProgramMetadata& metadata, std::size_t code_size, KProcessAddress aslr_space_start, size_t aslr_space_offset, bool enable_aslr = false);
 
     void LoadModule(KernelCore& kernel, CodeSet code_set, KProcessAddress base_addr);
 

@@ -281,15 +281,23 @@ Result KPageTableBase::InitializeForProcess(Svc::CreateProcessFlag as_type, bool
     m_resource_limit = resource_limit;
 
     // Determine the region we can place our undetermineds in.
+    // For 39-bit processes, keep the regions inside the code region: NCE builds truncate the
+    // 39-bit address space to 256GiB (38 bits, see KAddressSpaceInfo), which is also the size of
+    // the host fastmem arena. Without this cap, ASLR can place regions past the arena, where
+    // host mappings are skipped and the HostMemory range assertions trip.
+    const KProcessAddress alloc_end =
+        (m_address_space_width == 39) ? (std::min)(end, m_code_region_end) : end;
     KProcessAddress alloc_start;
     size_t alloc_size;
     if ((GetInteger(process_code_start) - GetInteger(m_code_region_start)) >=
-        (GetInteger(end) - GetInteger(process_code_end))) {
+        (GetInteger(alloc_end) - GetInteger(process_code_end))) {
         alloc_start = m_code_region_start;
         alloc_size = GetInteger(process_code_start) - GetInteger(m_code_region_start);
     } else {
         alloc_start = process_code_end;
-        alloc_size = GetInteger(end) - GetInteger(process_code_end);
+        alloc_size = GetInteger(alloc_end) > GetInteger(process_code_end)
+                         ? GetInteger(alloc_end) - GetInteger(process_code_end)
+                         : 0;
     }
 
     // FW 18+: Apply extra region size calculations for already available region size

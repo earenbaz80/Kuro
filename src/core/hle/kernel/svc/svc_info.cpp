@@ -45,8 +45,8 @@ Result GetInfo(Core::System& system, u64* result, InfoType info_id_type, Handle 
     case InfoType::Nx2RegionAddress:
     case InfoType::Nx2RegionSize:
     case InfoType::Nx2VammSize:
-    case InfoType::Nx2RemoteMemorySize:
-    case InfoType::Nx2RemoteMemoryUsed:
+    case InfoType::Nx2RemoteMemoryUsage:
+    case InfoType::Nx2RemoteMemoryUsagePeak:
     case InfoType::AliasRegionExtraSize: {
         R_UNLESS(info_sub_id == 0, ResultInvalidEnumValue);
 
@@ -87,15 +87,17 @@ Result GetInfo(Core::System& system, u64* result, InfoType info_id_type, Handle 
                         static_cast<u32>(info_id_type), *result);
             R_SUCCEED();
         }
-        case InfoType::Nx2RemoteMemorySize:
-            // Unknown real value; nothing backs it yet.
+        case InfoType::Nx2RemoteMemoryUsage:
+        case InfoType::Nx2RemoteMemoryUsagePeak: {
+            // Remote memory is the part of a process's memory the Switch 2 graphics stack maps
+            // into its own address space (SVC 0x84 MapRemoteMemory); 31 is the current usage and
+            // 32 the peak. Eden keeps the graphics stack in-process and implements no remote
+            // mappings, so the process neither uses nor has used any remote memory.
             *result = 0;
-            LOG_WARNING(Kernel_SVC, "(STUBBED) Switch 2 InfoType 31 (remote memory size), returning 0");
+            LOG_DEBUG(Kernel_SVC, "Switch 2 InfoType {} (remote memory {}), returning 0", info_id,
+                      info_id_type == InfoType::Nx2RemoteMemoryUsage ? "usage" : "peak");
             R_SUCCEED();
-        case InfoType::Nx2RemoteMemoryUsed:
-            *result = 0;
-            LOG_WARNING(Kernel_SVC, "(STUBBED) Switch 2 InfoType 32 (remote memory used), returning 0");
-            R_SUCCEED();
+        }
         case InfoType::Nx2VammSize:
             // A page granule: the SDK checks module addresses/sizes against (value - 1) and
             // VAMM maps one granule up front. 4 KiB matches what Switch 1 kernels use.

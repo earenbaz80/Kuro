@@ -173,6 +173,11 @@ void KScheduler::Initialize(KernelCore& kernel, KThread* main_thread, KThread* i
 void KScheduler::Activate(KernelCore& kernel) {
     ASSERT(GetCurrentThread(kernel).GetDisableDispatchCount() == 1);
 
+    // A core's initial thread (main thread) starts here, not through ScheduleImplFiber, so its
+    // context guard is not locked yet. Take it so Unload always finds the running thread's guard
+    // held (already-held guards fail try_lock).
+    (void)GetCurrentThread(kernel).m_context_guard.try_lock();
+
     // m_state.should_count_idle = KTargetSystem::IsDebugMode();
     m_is_active = true;
     RescheduleCurrentCore(kernel);

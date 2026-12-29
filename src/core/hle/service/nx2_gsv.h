@@ -1784,6 +1784,7 @@ public:
             {5, &INx2GraphicsSystemSession::Stub, "Unknown5"},
             {101, &INx2GraphicsSystemSession::Stub, "Unknown101"},
             {11, &INx2GraphicsSystemSession::RegisterClientHandle, "RegisterClientHandle"},
+            {126, &INx2GraphicsSystemSession::GetSessionFlag, "GetSessionFlag (guessed)"},
             {115, &INx2GraphicsSystemSession::QueryGrantedFeatures, "QueryGrantedFeatures"},
             {201, &INx2GraphicsSystemSession::CheckPermission, "CheckPermission201"},
             {301, &INx2GraphicsSystemSession::CheckPermission, "CheckPermission301"},
@@ -1913,6 +1914,13 @@ private:
         }
         m_client_handle_registered = true;
         TipcReplyWords(ctx, {});
+    }
+
+    // 126: the mode the SDK's root bootstrap reads right after 101 (libounce _gsvBootstrapRoot).
+    // Only mode 1 makes it send 120; 0 is the normal value (title 4 works with it).
+    void GetSessionFlag(HLERequestContext& ctx) {
+        LOG_INFO(Service, "nx2:gsv TIPC 126, returning mode 0");
+        TipcReplyWords(ctx, {0});
     }
 
     // nn::chat::gsv::Initialize sends 1201 then 1202, the same pair as 901/902 and 1001/1002.

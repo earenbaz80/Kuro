@@ -1192,7 +1192,7 @@ KProcess::KProcess(KernelCore& kernel)
 
 KProcess::~KProcess() = default;
 
-Result KProcess::LoadFromMetadata(KernelCore& kernel, const FileSys::ProgramMetadata& metadata, std::size_t code_size, KProcessAddress aslr_space_start, size_t aslr_space_offset) {
+Result KProcess::LoadFromMetadata(KernelCore& kernel, const FileSys::ProgramMetadata& metadata, std::size_t code_size, KProcessAddress aslr_space_start, size_t aslr_space_offset, bool enable_aslr) {
     // Create a resource limit for the process.
     const auto pool = static_cast<KMemoryManager::Pool>(metadata.GetPoolPartition());
     const auto physical_memory_size = kernel.MemoryManager().GetSize(pool);
@@ -1217,6 +1217,14 @@ Result KProcess::LoadFromMetadata(KernelCore& kernel, const FileSys::ProgramMeta
     // If we are 64-bit, create as such.
     if (metadata.Is64BitProgram()) {
         flag |= Svc::CreateProcessFlag::Is64Bit;
+    }
+
+    // Enable ASLR when asked, like the Horizon loader does by default. Homebrew NROs need it:
+    // without ASLR, the main thread stack is always mapped at the start of the stack region, and
+    // old libnx (threadCreate -> virtmemReserveMap) picks that same address for its thread stacks,
+    // so svcMapMemory fails with 0xD401 and the process exits during startup.
+    if (enable_aslr) {
+        flag |= Svc::CreateProcessFlag::EnableAslr;
     }
 
     // Set the address space type and code address.
