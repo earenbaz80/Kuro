@@ -118,7 +118,10 @@ internal fun DockButton(
                         Modifier
                     }
                 )
-                .clickable { feedback.click(); onClick() },
+                .clickable {
+                    if (item.launch) feedback.launch() else feedback.click()
+                    onClick()
+                },
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -144,7 +147,10 @@ internal fun DockButton(
                 },
                 shape = CircleShape
             )
-            .clickable { feedback.click(); onClick() },
+            .clickable {
+                if (item.launch) feedback.launch() else feedback.click()
+                onClick()
+            },
         contentAlignment = Alignment.Center
     ) {
         Icon(

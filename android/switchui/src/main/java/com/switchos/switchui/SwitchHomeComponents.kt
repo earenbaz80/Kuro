@@ -57,6 +57,7 @@ internal fun HintButton(
     palette: SwitchPalette,
     glyph: String,
     label: String,
+    launch: Boolean = false,
     onClick: () -> Unit
 ) {
     val feedback = LocalUiFeedback.current
@@ -65,7 +66,10 @@ internal fun HintButton(
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         modifier = Modifier
             .clip(RoundedCornerShape(24.dp))
-            .clickable { feedback.click(); onClick() }
+            .clickable {
+                if (launch) feedback.launch() else feedback.click()
+                onClick()
+            }
             .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
         val wideGlyph = glyph.length > 1

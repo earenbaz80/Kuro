@@ -110,6 +110,7 @@ internal data class DockItem(
     val label: String,
     val accent: Color,
     val filled: Boolean = false,
+    val launch: Boolean = false,
     val onClick: () -> Unit
 )
 
@@ -194,6 +195,7 @@ fun SwitchHomeScreen(
                 accent = palette.accentRed,
                 filled = true,
                 onClick = { current?.let(onLaunchGame) }
+                launch = true,
             )
         )
         add(
@@ -326,7 +328,7 @@ fun SwitchHomeScreen(
                     }
                     SwitchControllerAction.BACK -> {
                         dockFocused = false
-                        feedback.click()
+                        if (item.launch) feedback.launch() else feedback.click()
                     }
                     SwitchControllerAction.HOME -> Unit
                 }
@@ -352,7 +354,7 @@ fun SwitchHomeScreen(
                         latestOnLaunchGame(it)
                     }
                     SwitchControllerAction.OPTIONS -> latestCurrent?.let {
-                        feedback.click()
+                        feedback.launch()
                         latestOnOpenGameOptions(it)
                     }
                     SwitchControllerAction.BACK -> Unit
@@ -586,6 +588,7 @@ fun SwitchHomeScreen(
 /** Sort orders of the Home Menu. The button walks through them in this order. */
 enum class SwitchSortOrder {
     NAME_ASC,
+                    launch = true,
     NAME_DESC,
     TITLE_ID,
     LAST_PLAYED;

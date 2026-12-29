@@ -110,6 +110,7 @@ internal fun CartridgeRow(
     onLaunch: (SwitchGame) -> Unit
 ) {
     val carousel = coverMode == "carousel"
+    val feedback = LocalUiFeedback.current
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = if (carousel) Alignment.Center else Alignment.CenterStart
@@ -181,9 +182,11 @@ internal fun CartridgeRow(
                     loadGameIcon = loadGameIcon,
                     onClick = {
                         if (carousel && !isSelected) {
+                            feedback.click()
                             onSelect(idx)
                         } else {
                             if (!carousel && idx != selected) onSelect(idx)
+                            feedback.launch()
                             onLaunch(game)
                         }
                     },
@@ -236,7 +239,6 @@ internal fun GameTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val feedback = LocalUiFeedback.current
     var loadedIcon by remember(game.id, game.icon) { mutableStateOf(game.icon) }
     LaunchedEffect(game.id, game.icon, loadGameIcon) {
         if (loadedIcon == null) {
@@ -259,7 +261,7 @@ internal fun GameTile(
                 color = if (isSelected) palette.selectionCyan else palette.border,
                 shape = RoundedCornerShape(12.dp)
             )
-            .clickable { feedback.click(); onClick() },
+            .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
         val art: ImageBitmap? = loadedIcon

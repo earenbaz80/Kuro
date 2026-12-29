@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -139,6 +140,7 @@ fun SwitchUiHost(
         ) {
         ProvideUiFeedback {
             when (screen) {
+            SwitchUiScreenSounds(screen)
                 SwitchUiScreen.HOME -> SwitchHomeScreen(
                     games = games,
                     status = status,
@@ -193,6 +195,21 @@ fun SwitchUiHost(
                 }
             }
         }
+        }
+    }
+}
+
+/** Plays the Wii U Home Menu sound when the UI returns to the Home Menu. */
+@Composable
+private fun SwitchUiScreenSounds(screen: SwitchUiScreen) {
+    val feedback = LocalUiFeedback.current
+    var previous by remember { mutableStateOf(screen) }
+    LaunchedEffect(screen) {
+        if (screen != previous) {
+            if (screen == SwitchUiScreen.HOME) {
+                feedback.home()
+            }
+            previous = screen
         }
     }
 }
