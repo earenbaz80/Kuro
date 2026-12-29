@@ -356,6 +356,49 @@ private fun GyroCard(
                 color = palette.textSecondary,
                 fontSize = 12.sp
             )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(
+                    when {
+                        gyro.manualCalibrating -> R.string.controller_test_gyro_recalibrating
+                        gyro.calibrated -> R.string.controller_test_gyro_calibrated
+                        else -> R.string.controller_test_gyro_calibrating
+                    }
+                ),
+                color = if (gyro.calibrated && !gyro.manualCalibrating) {
+                    SuccessGreen
+                } else {
+                    palette.labelBlue
+                },
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = gyro.recalibrate,
+                enabled = gyro.status == GyroStatus.ACTIVE && !gyro.manualCalibrating,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.surfaceAlt,
+                    contentColor = palette.textPrimary,
+                    disabledContainerColor = palette.surfaceAlt,
+                    disabledContentColor = palette.textSecondary
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = stringResource(
+                        if (gyro.manualCalibrating) {
+                            R.string.controller_test_gyro_recalibrating_button
+                        } else {
+                            R.string.gyro_recalibrate
+                        }
+                    ),
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp
+                )
+            }
         }
     }
 }

@@ -2055,3 +2055,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <string name="language_picker_continue">Continue</string>
     <string name="cast_unavailable">Casting is not available on this device</string>
 </resources>
+    <string name="controller_test_gyro_calibrated">Calibration ready. Keep the controller still to correct drift.</string>
+    <string name="controller_test_gyro_calibrating">Automatic calibration: keep the controller still for a second.</string>
+    <string name="controller_test_gyro_recalibrating">Manual calibration: keep the controller still for a moment.</string>
+    <string name="controller_test_gyro_recalibrating_button">Calibrating...</string>
+    <string name="gyro_recalibrate">Recalibrate gyroscope</string>
+    <string name="gyro_recalibrate_started">Hold the phone and controllers still for a moment.</string>

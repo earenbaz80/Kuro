@@ -21,6 +21,7 @@ import org.yuzu.yuzu_emu.features.input.NativeInput
 import org.yuzu.yuzu_emu.features.input.YuzuInputOverlayDevice
 import org.yuzu.yuzu_emu.features.input.YuzuPhysicalDevice
 import org.yuzu.yuzu_emu.features.input.model.NpadStyleIndex
+import kotlin.math.sqrt
 
 object InputHandler {
     var androidControllers = mapOf<Int, YuzuPhysicalDevice>()
@@ -176,12 +177,20 @@ object InputHandler {
         return gameControllerDeviceIds
     }
 
-    private const val CONTROLLER_SENSOR_PERIOD_US = 10_000
     private const val NINTENDO_VENDOR_ID = 0x057E
     private const val JOYCON_LEFT_GUID = "0000000000002006000000000000057e"
     private const val JOYCON_RIGHT_GUID = "0000000000002007000000000000057e"
     private const val PLAYER_COUNT = 10
     private const val MOTION_STYLE_CHECK_MILLIS = 500L
+
+    /** Controllers often expose only the uncalibrated gyroscope; accept both. */
+    fun findGyroSensor(sensorManager: SensorManager): Sensor? =
+        sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+            ?: sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE_UNCALIBRATED)
+
+    fun findAccelSensor(sensorManager: SensorManager): Sensor? =
+        sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            ?: sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER_UNCALIBRATED)
 
     private data class ControllerSensorRegistration(
         val sensorManager: SensorManager,
@@ -393,6 +402,11 @@ object InputHandler {
         refreshPhoneMotionShadowed()
     }
 
+    /** Restarts manual gyro calibration for every controller with motion sensors. */
+    fun recalibrateControllerMotion() {
+        controllerSensorRegistrations.values.forEach { it.listener.recalibrateGyro() }
+    }
+
     private fun unregisterControllerSensor(deviceId: Int) {
         controllerSensorRegistrations.remove(deviceId)?.let {
             it.listener.active = false
@@ -430,13 +444,13 @@ object InputHandler {
 
             val device = InputDevice.getDevice(deviceId) ?: continue
             val sensorManager = device.sensorManager
-            val gyroSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) ?: continue
-            val accelSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            val gyroSensor = findGyroSensor(sensorManager) ?: continue
+            val accelSensor = findAccelSensor(sensorManager)
             val listener = ControllerMotionListener(guid, port, nintendoAxes)
             val registered = sensorManager.registerListener(
                 listener,
                 gyroSensor,
-                CONTROLLER_SENSOR_PERIOD_US,
+                SensorManager.SENSOR_DELAY_FASTEST,
                 0,
                 handler
             )
@@ -450,7 +464,7 @@ object InputHandler {
                 sensorManager.registerListener(
                     listener,
                     accelSensor,
-                    CONTROLLER_SENSOR_PERIOD_US,
+                    SensorManager.SENSOR_DELAY_FASTEST,
                     0,
                     handler
                 )
@@ -509,14 +523,21 @@ object InputHandler {
         private val accelScale = 1f / SensorManager.GRAVITY_EARTH
         private val accel = floatArrayOf(0f, 0f, SensorManager.GRAVITY_EARTH)
         private val gyro = FloatArray(3)
+        private val gyroRaw = FloatArray(3)
+        private val gyroCalibration = GyroCalibration()
         private var lastTimestamp = 0L
+
+        fun recalibrateGyro() {
+            gyroCalibration.requestRecalibration()
+        }
 
         override fun onSensorChanged(event: SensorEvent) {
             if (!active) {
                 return
             }
             when (event.sensor.type) {
-                Sensor.TYPE_ACCELEROMETER -> {
+                Sensor.TYPE_ACCELEROMETER,
+                Sensor.TYPE_ACCELEROMETER_UNCALIBRATED -> {
                     if (event.values.size < 3) {
                         return
                     }
@@ -524,7 +545,8 @@ object InputHandler {
                     accel[1] = event.values[1]
                     accel[2] = event.values[2]
                 }
-                Sensor.TYPE_GYROSCOPE -> updateGyro(event)
+                Sensor.TYPE_GYROSCOPE,
+                Sensor.TYPE_GYROSCOPE_UNCALIBRATED -> updateGyro(event)
             }
         }
 
@@ -532,14 +554,27 @@ object InputHandler {
             if (event.values.size < 3) {
                 return
             }
-            gyro[0] = event.values[0]
-            gyro[1] = event.values[1]
-            gyro[2] = event.values[2]
+            gyroRaw[0] = event.values[0]
+            gyroRaw[1] = event.values[1]
+            gyroRaw[2] = event.values[2]
 
             if (!NativeLibrary.isRunning() || NativeLibrary.isPaused()) {
                 lastTimestamp = 0L
+                if (gyroCalibration.isRecalibrating) {
+                    gyroCalibration.apply(gyroRaw, false)
+                }
                 return
             }
+            val accelG = sqrt(
+                accel[0] * accel[0] + accel[1] * accel[1] + accel[2] * accel[2]
+            ) / SensorManager.GRAVITY_EARTH
+            gyroCalibration.apply(
+                gyroRaw,
+                GyroCalibration.isAtRest(gyroRaw[0], gyroRaw[1], gyroRaw[2], accelG)
+            )
+            gyro[0] = gyroRaw[0]
+            gyro[1] = gyroRaw[1]
+            gyro[2] = gyroRaw[2]
 
             val now = event.timestamp
             if (lastTimestamp == 0L) {

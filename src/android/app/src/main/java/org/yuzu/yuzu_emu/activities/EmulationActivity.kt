@@ -27,6 +27,7 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import androidx.navigation.NavOptions
 import org.yuzu.yuzu_emu.fragments.EmulationFragment
@@ -63,6 +64,7 @@ import org.yuzu.yuzu_emu.model.EmulationViewModel
 import org.yuzu.yuzu_emu.model.Game
 import org.yuzu.yuzu_emu.network.NetPlayManager
 import org.yuzu.yuzu_emu.overlay.OverlayProfileManager
+import org.yuzu.yuzu_emu.utils.GyroCalibration
 import org.yuzu.yuzu_emu.utils.InputHandler
 import org.yuzu.yuzu_emu.utils.Log
 import org.yuzu.yuzu_emu.utils.MemoryUtil
@@ -72,6 +74,7 @@ import org.yuzu.yuzu_emu.utils.ParamPackage
 import org.yuzu.yuzu_emu.utils.ThemeHelper
 import java.text.NumberFormat
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import org.yuzu.yuzu_emu.utils.ForegroundService
 import androidx.core.os.BundleCompat
 
@@ -95,9 +98,14 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
 
     private val gyro = FloatArray(3)
     private val accel = FloatArray(3)
+    private val gyroRaw = FloatArray(3)
+    private val gyroCalibration = GyroCalibration()
     private val phoneGyroScale = 1f / (2f * Math.PI.toFloat())
     private var motionTimestamp: Long = 0
     private var flipMotionOrientation: Boolean = false
+    private var motionThread: HandlerThread? = null
+    private var motionHandler: Handler? = null
+    private var hasGyroSensor: Boolean = false
 
     private val actionPause = "ACTION_EMULATOR_PAUSE"
     private val actionPlay = "ACTION_EMULATOR_PLAY"
@@ -611,48 +619,80 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        if (!NativeLibrary.isRunning() || NativeLibrary.isPaused()) {
-            return
-        }
         if (InputHandler.isPhoneMotionShadowed) {
             return
         }
-
-        val rotation = this.display?.rotation
-        if (rotation == Surface.ROTATION_90) {
-            flipMotionOrientation = true
-        }
-        if (rotation == Surface.ROTATION_270) {
-            flipMotionOrientation = false
-        }
-
-        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
-            if (flipMotionOrientation) {
-                accel[0] = event.values[1] / SensorManager.GRAVITY_EARTH
-                accel[1] = -event.values[0] / SensorManager.GRAVITY_EARTH
-            } else {
-                accel[0] = -event.values[1] / SensorManager.GRAVITY_EARTH
-                accel[1] = event.values[0] / SensorManager.GRAVITY_EARTH
+        val values = event.values
+        if (!NativeLibrary.isRunning() || NativeLibrary.isPaused()) {
+            if (hasGyroSensor && gyroCalibration.isRecalibrating &&
+                event.sensor.type == Sensor.TYPE_GYROSCOPE && values.size >= 3
+            ) {
+                gyroRaw[0] = values[0]
+                gyroRaw[1] = values[1]
+                gyroRaw[2] = values[2]
+                gyroCalibration.apply(gyroRaw, false)
             }
-            accel[2] = -event.values[2] / SensorManager.GRAVITY_EARTH
-        }
-        if (event.sensor.type == Sensor.TYPE_GYROSCOPE) {
-            if (flipMotionOrientation) {
-                gyro[0] = -event.values[1] * phoneGyroScale
-                gyro[1] = event.values[0] * phoneGyroScale
-            } else {
-                gyro[0] = event.values[1] * phoneGyroScale
-                gyro[1] = -event.values[0] * phoneGyroScale
-            }
-            gyro[2] = event.values[2] * phoneGyroScale
-        }
-
-        // Only update state on accelerometer data
-        if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) {
             return
         }
-        val deltaTimestamp = (event.timestamp - motionTimestamp) / 1000
-        motionTimestamp = event.timestamp
+
+        when (event.sensor.type) {
+            Sensor.TYPE_ACCELEROMETER -> {
+                if (values.size < 3) return
+                val rotation = this.display?.rotation
+                if (rotation == Surface.ROTATION_90) {
+                    flipMotionOrientation = true
+                }
+                if (rotation == Surface.ROTATION_270) {
+                    flipMotionOrientation = false
+                }
+                if (flipMotionOrientation) {
+                    accel[0] = values[1] / SensorManager.GRAVITY_EARTH
+                    accel[1] = -values[0] / SensorManager.GRAVITY_EARTH
+                } else {
+                    accel[0] = -values[1] / SensorManager.GRAVITY_EARTH
+                    accel[1] = values[0] / SensorManager.GRAVITY_EARTH
+                }
+                accel[2] = -values[2] / SensorManager.GRAVITY_EARTH
+            }
+            Sensor.TYPE_GYROSCOPE -> {
+                if (values.size < 3) return
+                val accelG = sqrt(
+                    accel[0] * accel[0] + accel[1] * accel[1] + accel[2] * accel[2]
+                )
+                gyroRaw[0] = values[0]
+                gyroRaw[1] = values[1]
+                gyroRaw[2] = values[2]
+                gyroCalibration.apply(
+                    gyroRaw,
+                    GyroCalibration.isAtRest(values[0], values[1], values[2], accelG)
+                )
+                if (flipMotionOrientation) {
+                    gyro[0] = -gyroRaw[1] * phoneGyroScale
+                    gyro[1] = gyroRaw[0] * phoneGyroScale
+                } else {
+                    gyro[0] = gyroRaw[1] * phoneGyroScale
+                    gyro[1] = -gyroRaw[0] * phoneGyroScale
+                }
+                gyro[2] = gyroRaw[2] * phoneGyroScale
+            }
+            else -> return
+        }
+
+        // Send at gyro rate when the gyroscope exists; accelerometer-only devices send on accel.
+        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER && hasGyroSensor) {
+            return
+        }
+
+        val now = event.timestamp
+        val deltaTimestamp = when {
+            motionTimestamp == 0L -> {
+                motionTimestamp = now
+                return
+            }
+            now > motionTimestamp -> ((now - motionTimestamp) / 1000L).coerceIn(1_000L, 100_000L)
+            else -> return
+        }
+        motionTimestamp = now
         NativeInput.onDeviceMotionEvent(
             NativeInput.Player1Device,
             deltaTimestamp,
@@ -939,27 +979,49 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
         emulationViewModel.setProgramChanged(programIndex)
     }
 
+    /** Restarts manual gyro calibration for the phone sensors. */
+    fun recalibratePhoneGyro() {
+        gyroCalibration.requestRecalibration()
+    }
+
     private fun startMotionSensorListener() {
         val sensorManager = this.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val gyroSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
         val accelSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        sensorManager.registerListener(this, gyroSensor, SensorManager.SENSOR_DELAY_GAME)
-        sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_GAME)
+        if (gyroSensor == null && accelSensor == null) {
+            return
+        }
+        if (motionThread == null) {
+            val thread = HandlerThread("KuroPhoneMotion").apply { start() }
+            motionThread = thread
+            motionHandler = Handler(thread.looper)
+        }
+        val handler = motionHandler
+        hasGyroSensor = gyroSensor != null
+        motionTimestamp = 0
+        gyroCalibration.reset()
+        gyroSensor?.let {
+            sensorManager.registerListener(this, it, PHONE_SENSOR_PERIOD_US, 0, handler)
+        }
+        accelSensor?.let {
+            sensorManager.registerListener(this, it, PHONE_SENSOR_PERIOD_US, 0, handler)
+        }
     }
 
     private fun stopMotionSensorListener() {
         val sensorManager = this.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        val gyroSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
-        val accelSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-
-        sensorManager.unregisterListener(this, gyroSensor)
-        sensorManager.unregisterListener(this, accelSensor)
+        sensorManager.unregisterListener(this)
         motionTimestamp = 0
+        gyroCalibration.reset()
+        motionHandler = null
+        motionThread?.quitSafely()
+        motionThread = null
     }
 
     companion object {
         const val EXTRA_SELECTED_GAME = "SelectedGame"
         const val EXTRA_OVERLAY_GAMELESS_EDIT_MODE = "overlayGamelessEditMode"
+        private const val PHONE_SENSOR_PERIOD_US = 10_000
         private const val ROM_SWAP_STOP_TIMEOUT_MS = 5000L
         @Volatile
         private var processHasEmulationSession = false

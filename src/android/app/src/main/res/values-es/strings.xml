@@ -1479,3 +1479,9 @@
     <string name="language_picker_continue">Continuar</string>
     <string name="cast_unavailable">La proyección no está disponible en este dispositivo</string>
 </resources>
+    <string name="controller_test_gyro_calibrated">Calibración lista. Mantené el mando quieto para corregir la deriva.</string>
+    <string name="controller_test_gyro_calibrating">Calibración automática: mantené el mando quieto un segundo.</string>
+    <string name="controller_test_gyro_recalibrating">Calibración manual: mantené el mando quieto un momento.</string>
+    <string name="controller_test_gyro_recalibrating_button">Calibrando...</string>
+    <string name="gyro_recalibrate">Recalibrar giroscopio</string>
+    <string name="gyro_recalibrate_started">Mantené el teléfono y los mandos quietos un momento.</string>

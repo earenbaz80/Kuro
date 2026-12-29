@@ -1398,6 +1398,12 @@ Wirklich fortfahren?</string>
     <string name="controller_test_gyro_stopped">Gyroskopsignal beendet.</string>
     <string name="controller_test_gyro_active">Gyroskop aktiv</string>
     <string name="controller_test_gyro_hint">Bewege oder drehe den Controller, um die Achsen zu prüfen.</string>
+    <string name="controller_test_gyro_calibrated">Kalibrierung bereit. Halte den Controller still, um die Drift zu korrigieren.</string>
+    <string name="controller_test_gyro_calibrating">Automatische Kalibrierung: Halte den Controller einen Moment still.</string>
+    <string name="controller_test_gyro_recalibrating">Manuelle Kalibrierung: Halte den Controller einen Moment still.</string>
+    <string name="controller_test_gyro_recalibrating_button">Kalibriere...</string>
+    <string name="gyro_recalibrate">Giroskop neu kalibrieren</string>
+    <string name="gyro_recalibrate_started">Halte das Telefon und die Controller einen Moment still.</string>
     <string name="controller_test_gyro_pad">Gyroskop-Anzeige für X und Y</string>
     <string name="controller_test_vibrator">Vibration</string>
     <string name="controller_test_vibration_available">Die Controllervibration ist verfügbar.</string>

@@ -21,7 +21,9 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.yuzu.yuzu_emu.features.input.YuzuVibrator
+import org.yuzu.yuzu_emu.utils.GyroCalibration
 import org.yuzu.yuzu_emu.utils.InputHandler
+import kotlin.math.sqrt
 
 internal const val GYRO_SCALE = 8f
 internal const val VIBRATION_PULSE_MS = 700L
@@ -38,6 +40,9 @@ private class GyroRaw {
     @Volatile var x: Float = 0f
     @Volatile var y: Float = 0f
     @Volatile var z: Float = 0f
+    @Volatile var ax: Float = 0f
+    @Volatile var ay: Float = 0f
+    @Volatile var az: Float = SensorManager.GRAVITY_EARTH
     @Volatile var lastEventNanos: Long = 0L
     @Volatile var samples: Int = 0
 }
@@ -47,7 +52,10 @@ internal data class GyroUiState(
     val x: Float,
     val y: Float,
     val z: Float,
-    val status: GyroStatus
+    val status: GyroStatus,
+    val calibrated: Boolean,
+    val manualCalibrating: Boolean,
+    val recalibrate: () -> Unit
 )
 
 internal data class VibratorUiState(
@@ -107,6 +115,7 @@ internal fun rememberControllers(inputManager: InputManager): List<InputDevice> 
 @Composable
 internal fun rememberGyroState(device: InputDevice?, active: Boolean): GyroUiState {
     val raw = remember(device?.id) { GyroRaw() }
+    val calibration = remember(device?.id) { GyroCalibration() }
     val sensorManager = remember(device) {
         if (device != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runCatching { device.sensorManager }.getOrNull()
@@ -115,33 +124,73 @@ internal fun rememberGyroState(device: InputDevice?, active: Boolean): GyroUiSta
         }
     }
     val gyroSensor = remember(sensorManager) {
-        sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+        sensorManager?.let { InputHandler.findGyroSensor(it) }
+    }
+    val accelSensor = remember(sensorManager) {
+        sensorManager?.let { InputHandler.findAccelSensor(it) }
     }
     val hasGyro = gyroSensor != null
     var gyroX by remember(device?.id) { mutableStateOf(0f) }
     var gyroY by remember(device?.id) { mutableStateOf(0f) }
     var gyroZ by remember(device?.id) { mutableStateOf(0f) }
+    var gyroCalibrated by remember(device?.id) { mutableStateOf(false) }
+    var gyroManualCalibrating by remember(device?.id) { mutableStateOf(false) }
     var status by remember(device?.id) {
         mutableStateOf(if (hasGyro) GyroStatus.WAITING else GyroStatus.MISSING)
     }
 
-    DisposableEffect(sensorManager, gyroSensor, active) {
+    DisposableEffect(sensorManager, gyroSensor, accelSensor, active) {
         if (active && sensorManager != null && gyroSensor != null) {
+            val sample = FloatArray(3)
             val listener = object : SensorEventListener {
                 override fun onSensorChanged(event: SensorEvent) {
-                    if (event.values.size >= 3) {
-                        raw.x = event.values[0]
-                        raw.y = event.values[1]
-                        raw.z = event.values[2]
-                        raw.lastEventNanos = System.nanoTime()
-                        raw.samples += 1
+                    when (event.sensor.type) {
+                        Sensor.TYPE_ACCELEROMETER,
+                        Sensor.TYPE_ACCELEROMETER_UNCALIBRATED -> {
+                            if (event.values.size >= 3) {
+                                raw.ax = event.values[0]
+                                raw.ay = event.values[1]
+                                raw.az = event.values[2]
+                            }
+                        }
+                        Sensor.TYPE_GYROSCOPE,
+                        Sensor.TYPE_GYROSCOPE_UNCALIBRATED -> {
+                            if (event.values.size >= 3) {
+                                val accelG = sqrt(
+                                    raw.ax * raw.ax + raw.ay * raw.ay + raw.az * raw.az
+                                ) / SensorManager.GRAVITY_EARTH
+                                sample[0] = event.values[0]
+                                sample[1] = event.values[1]
+                                sample[2] = event.values[2]
+                                calibration.apply(
+                                    sample,
+                                    GyroCalibration.isAtRest(
+                                        sample[0],
+                                        sample[1],
+                                        sample[2],
+                                        accelG
+                                    )
+                                )
+                                raw.x = sample[0]
+                                raw.y = sample[1]
+                                raw.z = sample[2]
+                                raw.lastEventNanos = System.nanoTime()
+                                raw.samples += 1
+                            }
+                        }
                     }
                 }
 
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
             }
             sensorManager.registerListener(listener, gyroSensor, SensorManager.SENSOR_DELAY_GAME)
-            onDispose { sensorManager.unregisterListener(listener) }
+            accelSensor?.let {
+                sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_GAME)
+            }
+            onDispose {
+                sensorManager.unregisterListener(listener)
+                calibration.reset()
+            }
         } else {
             onDispose {}
         }
@@ -160,6 +209,8 @@ internal fun rememberGyroState(device: InputDevice?, active: Boolean): GyroUiSta
             gyroX = raw.x
             gyroY = raw.y
             gyroZ = raw.z
+            gyroCalibrated = calibration.isCalibrated
+            gyroManualCalibrating = calibration.isRecalibrating
             val now = System.nanoTime()
             val received = raw.samples > 0
             status = when {
@@ -177,7 +228,10 @@ internal fun rememberGyroState(device: InputDevice?, active: Boolean): GyroUiSta
         x = gyroX,
         y = gyroY,
         z = gyroZ,
-        status = status
+        status = status,
+        calibrated = gyroCalibrated,
+        manualCalibrating = gyroManualCalibrating,
+        recalibrate = { calibration.requestRecalibration() }
     )
 }
 

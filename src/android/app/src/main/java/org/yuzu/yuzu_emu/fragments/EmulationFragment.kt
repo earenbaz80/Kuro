@@ -865,6 +865,18 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                     true
                 }
 
+                R.id.menu_recalibrate_gyro -> {
+                    emulationActivity?.recalibratePhoneGyro()
+                    InputHandler.recalibrateControllerMotion()
+                    binding.drawerLayout.closeDrawer(binding.inGameMenu)
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.gyro_recalibrate_started,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    true
+                }
+
                 R.id.menu_settings -> {
                     val action = HomeNavigationDirections.actionGlobalSettingsActivity(
                         null,
