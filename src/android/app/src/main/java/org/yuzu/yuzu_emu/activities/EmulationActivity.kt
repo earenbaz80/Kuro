@@ -114,6 +114,9 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
 
     private val emulationViewModel: EmulationViewModel by viewModels()
     private val consumedStartDevices = mutableSetOf<Int>()
+    private val captureLongPressHandler = Handler(Looper.getMainLooper())
+    private var pendingCaptureRunnable: Runnable? = null
+    private var pendingCaptureDeviceId = -1
 
     private var foregroundService: Intent? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -291,6 +294,7 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
     }
 
     override fun onDestroy() {
+        cancelPendingCapture()
         releaseVolumeOverlayButtons()
         InputHandler.stopControllerMotion()
         mainHandler.removeCallbacks(romSwapStopTimeoutRunnable)
@@ -530,23 +534,33 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
             }
         }
 
+        // Capture takes a screenshot on a short press and leaves the game on a long press.
         if (isControllerInput && event.keyCode == KeyEvent.KEYCODE_BUTTON_MODE) {
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                currentEmulationFragment()?.takeScreenshot()
+            when (event.action) {
+                KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) {
+                    cancelPendingCapture()
+                    val runnable = Runnable {
+                        pendingCaptureRunnable = null
+                        pendingCaptureDeviceId = -1
+                        currentEmulationFragment()?.exitToHome()
+                    }
+                    pendingCaptureRunnable = runnable
+                    pendingCaptureDeviceId = event.deviceId
+                    captureLongPressHandler.postDelayed(runnable, CAPTURE_LONG_PRESS_MS)
+                }
+                KeyEvent.ACTION_UP -> if (event.deviceId == pendingCaptureDeviceId) {
+                    val wasShortPress = pendingCaptureRunnable != null
+                    cancelPendingCapture()
+                    if (wasShortPress) {
+                        currentEmulationFragment()?.takeScreenshot()
+                    }
+                }
             }
             return true
         }
 
         if (emulationViewModel.drawerOpen.value) {
             return super.dispatchKeyEvent(event)
-        }
-
-        // Plus and Minus leave the game and return to the Kuro home screen.
-        if (isControllerInput && isHomeShortcutKey(event.keyCode)) {
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                currentEmulationFragment()?.exitToHome()
-            }
-            return true
         }
 
         if (isControllerInput && event.action == KeyEvent.ACTION_DOWN) {
@@ -556,12 +570,10 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
         return InputHandler.dispatchKeyEvent(event)
     }
 
-    private fun isHomeShortcutKey(keyCode: Int): Boolean = when (keyCode) {
-        KeyEvent.KEYCODE_BUTTON_START,
-        KeyEvent.KEYCODE_BUTTON_SELECT,
-        KeyEvent.KEYCODE_PLUS,
-        KeyEvent.KEYCODE_MINUS -> true
-        else -> false
+    private fun cancelPendingCapture() {
+        pendingCaptureRunnable?.let { captureLongPressHandler.removeCallbacks(it) }
+        pendingCaptureRunnable = null
+        pendingCaptureDeviceId = -1
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
@@ -615,6 +627,9 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
 
     override fun onInputDeviceRemoved(deviceId: Int) {
         consumedStartDevices.remove(deviceId)
+        if (deviceId == pendingCaptureDeviceId) {
+            cancelPendingCapture()
+        }
         InputHandler.updateControllerData()
         notifyPhysicalControllerState()
     }
@@ -1038,6 +1053,7 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
         const val EXTRA_SELECTED_GAME = "SelectedGame"
         const val EXTRA_OVERLAY_GAMELESS_EDIT_MODE = "overlayGamelessEditMode"
         private const val PHONE_SENSOR_PERIOD_US = 10_000
+        private const val CAPTURE_LONG_PRESS_MS = 700L
         private const val ROM_SWAP_STOP_TIMEOUT_MS = 5000L
         @Volatile
         private var processHasEmulationSession = false

@@ -101,6 +101,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
             android:exported="false"/>
 
         <activity
+            android:name="org.yuzu.yuzu_emu.ui.KuroBackupActivity"
+            android:theme="@style/Theme.Yuzu.Main"
+            android:label="@string/kuro_backup_title"
+            android:exported="false"/>
+
+        <activity
             android:name="org.yuzu.yuzu_emu.ui.KuroSettingsDetailActivity"
             android:theme="@style/Theme.Yuzu.Main"
             android:label="@string/preferences_settings"

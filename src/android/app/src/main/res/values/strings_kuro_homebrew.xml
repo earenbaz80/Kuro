@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="homebrew_filter_updates">Updates</string>
+    <string name="homebrew_update_available">Update available: %1$s → %2$s</string>
+    <string name="homebrew_update_available_banner">Update available · installed %1$s → new %2$s</string>
+    <string name="homebrew_stage_downloading_percent">Downloading… %1$d%%</string>
+    <string name="homebrew_stage_downloading_size">Downloading… %1$d%% · %2$s / %3$s</string>
+    <string name="homebrew_stage_verifying">Verifying file…</string>
+    <string name="homebrew_stage_installing">Installing…</string>
+    <string name="homebrew_paused_progress">Paused · %1$d%%</string>
+    <string name="homebrew_pause">Pause</string>
+    <string name="homebrew_resume">Resume</string>
+    <string name="homebrew_verify_failed">The downloaded file did not pass verification. Please try again.</string>
+</resources>

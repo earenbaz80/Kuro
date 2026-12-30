@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: Copyright 2026 Kuro Emulator Project -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="kuro_backup_title">Backup</string>
+    <string name="kuro_backup_description">Save your save data and settings in one file, or restore them from a backup.</string>
+    <string name="kuro_backup_description_short">Export or import save data and per-game settings</string>
+    <string name="kuro_backup_includes_title">What the backup includes</string>
+    <string name="kuro_backup_includes_saves">• All save data</string>
+    <string name="kuro_backup_includes_settings">• Global settings and per-game settings</string>
+    <string name="kuro_backup_excludes">It does not include games, firmware, keys, profiles or caches. Importing replaces current save data and settings with the ones in the backup.</string>
+    <string name="kuro_backup_close_game_hint">Close any running game before exporting or importing.</string>
+    <string name="kuro_backup_back">Back</string>
+    <string name="kuro_backup_export">Export backup</string>
+    <string name="kuro_backup_import">Import backup</string>
+    <string name="kuro_backup_cancel">Cancel</string>
+    <string name="kuro_backup_exporting">Exporting backup…</string>
+    <string name="kuro_backup_importing">Importing backup…</string>
+    <string name="kuro_backup_progress_percent">%1$s %2$d%% (%3$s / %4$s)</string>
+    <string name="kuro_backup_progress_bytes">%1$s %2$s</string>
+    <string name="kuro_backup_export_success">Backup exported: %1$d save files (%2$s) and %3$d per-game settings.</string>
+    <string name="kuro_backup_import_success">Backup imported: %1$d save files and %2$d per-game settings.</string>
+    <string name="kuro_backup_export_failed">Could not export the backup: %1$s</string>
+    <string name="kuro_backup_import_failed">Could not import the backup: %1$s</string>
+    <string name="kuro_backup_export_cancelled">Backup export cancelled.</string>
+    <string name="kuro_backup_import_cancelled">Backup import cancelled.</string>
+    <string name="kuro_backup_invalid_file">This file is not a valid Kuro backup.</string>
+    <string name="kuro_backup_confirm_title">Restore backup?</string>
+    <string name="kuro_backup_confirm_message">Current save data and settings (global and per-game) will be replaced by the ones in the backup. Games, firmware and keys are not touched.</string>
+    <string name="kuro_backup_confirm_import">Restore</string>
+</resources>

@@ -102,6 +102,7 @@ import kotlin.math.pow
 @Composable
 internal fun CartridgeRow(
     palette: SwitchPalette,
+    lang: SwitchLanguage = SwitchLanguage.EN,
     games: List<SwitchGame>,
     selected: Int,
     coverMode: String,
@@ -177,6 +178,7 @@ internal fun CartridgeRow(
                 val fallbackOffset = (idx - selected).toFloat()
                 GameTile(
                     palette = palette,
+                    lang = lang,
                     game = game,
                     isSelected = isSelected,
                     size = tile,
@@ -241,6 +243,7 @@ internal fun CartridgeRow(
 @Composable
 internal fun GameTile(
     palette: SwitchPalette,
+    lang: SwitchLanguage = SwitchLanguage.EN,
     game: SwitchGame,
     isSelected: Boolean,
     size: Dp,
@@ -327,6 +330,32 @@ internal fun GameTile(
                     .background(Color.Black.copy(alpha = 0.65f))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
+        }
+        // A game with its own settings shows a small badge over the cover.
+        if (game.hasCustomSettings) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(8.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color.Black.copy(alpha = 0.7f))
+                    .padding(horizontal = 6.dp, vertical = 3.dp)
+            ) {
+                Icon(
+                    imageVector = SwitchIcons.Settings,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(11.dp)
+                )
+                Text(
+                    text = t(lang, "Ajustes", "Custom"),
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 9.sp
+                )
+            }
         }
     }
 }

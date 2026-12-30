@@ -94,8 +94,19 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     // Lets the host activity take screenshots for the on-screen Capture button
     var onCaptureButtonPressed: (() -> Unit)? = null
 
-    // Lets the host screen close the game when Plus or Minus is pressed
-    var onHomeShortcutPressed: (() -> Unit)? = null
+    // Lets the host screen close the game when Capture is held down
+    var onCaptureLongPressed: (() -> Unit)? = null
+
+    private val captureLongPressHandler = Handler(Looper.getMainLooper())
+    private var captureLongPressRunnable: Runnable? = null
+    private var captureLongPressed = false
+
+    override fun onDetachedFromWindow() {
+        captureLongPressRunnable?.let { captureLongPressHandler.removeCallbacks(it) }
+        captureLongPressRunnable = null
+        captureLongPressed = false
+        super.onDetachedFromWindow()
+    }
 
     override fun onCheckIsTextEditor(): Boolean = true
 
@@ -313,18 +324,28 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             }
             if (button.button == NativeButton.Capture) {
                 if (button.status == NativeInput.ButtonState.PRESSED) {
-                    onCaptureButtonPressed?.invoke()
-                }
-                playHaptics(event)
-                shouldUpdateView = true
-                continue
-            }
-            val homeShortcut = onHomeShortcutPressed
-            if (homeShortcut != null &&
-                (button.button == NativeButton.Plus || button.button == NativeButton.Minus)
-            ) {
-                if (button.status == NativeInput.ButtonState.PRESSED) {
-                    homeShortcut.invoke()
+                    val longPressAction = onCaptureLongPressed
+                    if (longPressAction != null) {
+                        captureLongPressRunnable?.let { captureLongPressHandler.removeCallbacks(it) }
+                        captureLongPressed = false
+                        val runnable = Runnable {
+                            captureLongPressRunnable = null
+                            captureLongPressed = true
+                            longPressAction.invoke()
+                        }
+                        captureLongPressRunnable = runnable
+                        captureLongPressHandler.postDelayed(runnable, CAPTURE_LONG_PRESS_MS)
+                    } else {
+                        onCaptureButtonPressed?.invoke()
+                    }
+                } else {
+                    val wasShortPress = captureLongPressRunnable != null
+                    captureLongPressRunnable?.let { captureLongPressHandler.removeCallbacks(it) }
+                    captureLongPressRunnable = null
+                    if (wasShortPress && !captureLongPressed) {
+                        onCaptureButtonPressed?.invoke()
+                    }
+                    captureLongPressed = false
                 }
                 playHaptics(event)
                 shouldUpdateView = true
@@ -1080,6 +1101,8 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     }
 
     companion object {
+        const val CAPTURE_LONG_PRESS_MS = 700L
+
         private object BitmapTintState {
             var staticPreview = false
             var tintFor: (String) -> Int = { OverlayColors.colorFor(it) }
@@ -1536,4 +1559,5 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             return overlayDrawable
         }
     }
+
 }

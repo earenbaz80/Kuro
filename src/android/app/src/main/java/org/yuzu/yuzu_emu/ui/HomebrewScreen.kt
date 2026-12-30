@@ -108,6 +108,7 @@ private fun categoryLabelRes(category: String): Int =
 
 private const val QUICK_INSTALLED = "installed"
 private const val QUICK_NEW = "new"
+private const val QUICK_UPDATES = "updates"
 private const val QUICK_SWITCH1 = "s1"
 private const val QUICK_SWITCH2 = "s2"
 private const val SORT_NAME = "name"
@@ -122,10 +123,26 @@ private const val DAY_MS = 24L * 60L * 60L * 1000L
 
 private val QUICK_FILTERS = listOf(
     QUICK_INSTALLED to R.string.homebrew_filter_installed,
+    QUICK_UPDATES to R.string.homebrew_filter_updates,
     QUICK_NEW to R.string.homebrew_filter_new,
     QUICK_SWITCH1 to R.string.homebrew_filter_switch1,
     QUICK_SWITCH2 to R.string.homebrew_filter_switch2
 )
+
+/** Progress of a running or paused Homebrew install, shown on cards and in the detail. */
+data class HomebrewDownloadState(
+    val stage: HomebrewManager.InstallStage = HomebrewManager.InstallStage.DOWNLOADING,
+    val downloaded: Long = 0L,
+    val total: Long = 0L,
+    val paused: Boolean = false
+) {
+    val percent: Int
+        get() = if (total > 0L) {
+            ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
+        } else {
+            0
+        }
+}
 
 private val SORTS = listOf(
     SORT_NAME to R.string.homebrew_sort_name,
@@ -162,7 +179,8 @@ internal fun filterHomebrewCatalog(
     quickFilter: String,
     sort: String,
     installed: Set<String>,
-    nowMillis: Long
+    nowMillis: Long,
+    updates: Set<String> = emptySet()
 ): List<HomebrewPackage> {
     val text = query.trim().lowercase(Locale.getDefault())
     val filtered = packages.filter { pkg ->
@@ -175,6 +193,7 @@ internal fun filterHomebrewCatalog(
             pkg.description.lowercase(Locale.getDefault()).contains(text)
         val matchesQuick = when (quickFilter) {
             QUICK_INSTALLED -> pkg.name in installed
+            QUICK_UPDATES -> pkg.name in updates
             QUICK_NEW -> {
                 // Switch 2 only counts the date the site first listed the app, not its release check date.
                 val date = repoDateMillis(
@@ -223,16 +242,25 @@ private fun formatCount(value: Long): String = when {
     else -> value.toString()
 }
 
+private fun formatBytes(bytes: Long): String = when {
+    bytes >= 1024L * 1024L * 1024L -> String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
+    bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+    bytes >= 1024L -> String.format(Locale.US, "%.1f KB", bytes / 1024.0)
+    else -> "$bytes B"
+}
+
 @Composable
 internal fun HomebrewScreen(
     packages: List<HomebrewPackage>,
     loading: Boolean,
     error: String?,
-    progress: Map<String, Int>,
+    progress: Map<String, HomebrewDownloadState>,
     busyName: String?,
     installed: Map<String, HomebrewManager.Installed>,
     onRefresh: () -> Unit,
     onInstall: (HomebrewPackage) -> Unit,
+    onPause: (HomebrewPackage) -> Unit,
+    onResume: (HomebrewPackage) -> Unit,
     onUninstall: (HomebrewPackage) -> Unit,
     onOpen: (HomebrewPackage) -> Unit,
     onOpenProject: (String) -> Unit,
@@ -266,7 +294,11 @@ internal fun HomebrewScreen(
         }
     }
 
-    val filtered = remember(packages, query, category, quickFilter, sort, installed, nowMillis) {
+    val updates = remember(packages, installed) {
+        HomebrewRepo.updatesFor(packages, installed)
+    }
+
+    val filtered = remember(packages, query, category, quickFilter, sort, installed, nowMillis, updates) {
         filterHomebrewCatalog(
             packages = packages,
             query = query,
@@ -274,7 +306,8 @@ internal fun HomebrewScreen(
             quickFilter = quickFilter,
             sort = sort,
             installed = installed.keys,
-            nowMillis = nowMillis
+            nowMillis = nowMillis,
+            updates = updates
         )
     }
 
@@ -287,12 +320,15 @@ internal fun HomebrewScreen(
         HomebrewDetail(
             pkg = selected,
             installedEntry = installed[selected.name],
-            progress = progress[selected.name],
+            state = progress[selected.name],
             busy = busyName == selected.name,
             anyBusy = busyName != null,
+            hasUpdate = selected.name in updates,
             palette = palette,
             onBack = { feedback.click(); selectedName = null },
             onInstall = { feedback.click(); onInstall(selected) },
+            onPause = { onPause(selected) },
+            onResume = { onResume(selected) },
             onUninstall = { feedback.click(); onUninstall(selected) },
             onOpen = { feedback.click(); onOpen(selected) },
             onOpenProject = { feedback.click(); onOpenProject(selected.projectUrl) },
@@ -521,9 +557,13 @@ internal fun HomebrewScreen(
                             HomebrewCard(
                                 pkg = pkg,
                                 installedEntry = entry,
-                                progress = progress[pkg.name],
+                                state = progress[pkg.name],
                                 busy = busyName == pkg.name,
+                                anyBusy = busyName != null,
+                                hasUpdate = pkg.name in updates,
                                 palette = palette,
+                                onPause = { onPause(pkg) },
+                                onResume = { onResume(pkg) },
                                 onClick = {
                                     feedback.click()
                                     selectedName = pkg.name
@@ -569,9 +609,13 @@ private fun HomebrewChip(
 private fun HomebrewCard(
     pkg: HomebrewPackage,
     installedEntry: HomebrewManager.Installed?,
-    progress: Int?,
+    state: HomebrewDownloadState?,
     busy: Boolean,
+    anyBusy: Boolean,
+    hasUpdate: Boolean,
     palette: SwitchPalette,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
     onClick: () -> Unit
 ) {
     val icon = rememberRemoteBitmap(HomebrewRepo.iconUrl(pkg), 160)
@@ -623,6 +667,15 @@ private fun HomebrewCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        if (hasUpdate && installedEntry != null) {
+            Spacer(Modifier.height(4.dp))
+            HomebrewUpdateBadge(
+                installedVersion = installedEntry.version,
+                catalogVersion = pkg.version,
+                palette = palette,
+                compact = true
+            )
+        }
         Spacer(Modifier.height(4.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -657,26 +710,15 @@ private fun HomebrewCard(
         )
         Spacer(Modifier.height(4.dp))
         when {
-            progress != null -> {
-                LinearProgressIndicator(
-                    progress = progress / 100f,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp)),
-                    color = palette.selectionCyan,
-                    trackColor = palette.surfaceAlt
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = if (busy) {
-                        stringResource(R.string.homebrew_downloading, progress)
-                    } else {
-                        stringResource(R.string.homebrew_busy)
-                    },
-                    color = palette.textSecondary,
-                    fontSize = 11.sp,
-                    maxLines = 1
+            state != null -> {
+                HomebrewProgressBlock(
+                    state = state,
+                    busy = busy,
+                    canResume = !anyBusy,
+                    palette = palette,
+                    compact = true,
+                    onPause = onPause,
+                    onResume = onResume
                 )
             }
 
@@ -690,7 +732,7 @@ private fun HomebrewCard(
                 )
             }
 
-            installedEntry != null && installedEntry.version != pkg.version -> {
+            hasUpdate -> {
                 Text(
                     text = stringResource(R.string.homebrew_update),
                     color = palette.labelBlue,
@@ -717,12 +759,15 @@ private fun HomebrewCard(
 private fun HomebrewDetail(
     pkg: HomebrewPackage,
     installedEntry: HomebrewManager.Installed?,
-    progress: Int?,
+    state: HomebrewDownloadState?,
     busy: Boolean,
     anyBusy: Boolean,
+    hasUpdate: Boolean,
     palette: SwitchPalette,
     onBack: () -> Unit,
     onInstall: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
     onUninstall: () -> Unit,
     onOpen: () -> Unit,
     onOpenProject: () -> Unit,
@@ -825,42 +870,37 @@ private fun HomebrewDetail(
                     }
                     if (installedEntry != null) {
                         Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = if (installedEntry.version != pkg.version) {
-                                stringResource(R.string.homebrew_installed) +
-                                    " " + installedEntry.version + " → " + pkg.version
-                            } else {
-                                stringResource(R.string.homebrew_installed) + " " + installedEntry.version
-                            },
-                            color = palette.labelBlue,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        if (hasUpdate) {
+                            HomebrewUpdateBadge(
+                                installedVersion = installedEntry.version,
+                                catalogVersion = pkg.version,
+                                palette = palette,
+                                compact = false
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.homebrew_installed) +
+                                    " " + installedEntry.version,
+                                color = palette.labelBlue,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }
 
             Spacer(Modifier.height(12.dp))
 
-            if (progress != null) {
-                LinearProgressIndicator(
-                    progress = progress / 100f,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = palette.selectionCyan,
-                    trackColor = palette.surfaceAlt
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = if (busy) {
-                        stringResource(R.string.homebrew_downloading, progress)
-                    } else {
-                        stringResource(R.string.homebrew_busy)
-                    },
-                    color = palette.textSecondary,
-                    fontSize = 12.sp
+            if (state != null) {
+                HomebrewProgressBlock(
+                    state = state,
+                    busy = busy,
+                    canResume = !anyBusy,
+                    palette = palette,
+                    compact = false,
+                    onPause = onPause,
+                    onResume = onResume
                 )
                 Spacer(Modifier.height(8.dp))
             }
@@ -874,12 +914,12 @@ private fun HomebrewDetail(
                 if (pkg.isInstallable) {
                     val label = when {
                         installedEntry == null -> R.string.homebrew_install
-                        installedEntry.version != pkg.version -> R.string.homebrew_update
+                        hasUpdate -> R.string.homebrew_update
                         else -> R.string.homebrew_reinstall
                     }
                     Button(
                         onClick = onInstall,
-                        enabled = !anyBusy,
+                        enabled = !anyBusy && state?.paused != true,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = palette.selectionCyan
                         ),
@@ -1008,6 +1048,129 @@ private fun HomebrewDetail(
             }
 
             Spacer(Modifier.height(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun HomebrewUpdateBadge(
+    installedVersion: String,
+    catalogVersion: String,
+    palette: SwitchPalette,
+    compact: Boolean
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(palette.labelBlue.copy(alpha = 0.16f))
+            .border(1.dp, palette.labelBlue, RoundedCornerShape(6.dp))
+            .padding(horizontal = 6.dp, vertical = 3.dp)
+    ) {
+        Text(
+            text = if (compact) {
+                stringResource(R.string.homebrew_update_available, installedVersion, catalogVersion)
+            } else {
+                stringResource(
+                    R.string.homebrew_update_available_banner,
+                    installedVersion,
+                    catalogVersion
+                )
+            },
+            color = palette.labelBlue,
+            fontSize = if (compact) 11.sp else 12.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun HomebrewProgressBlock(
+    state: HomebrewDownloadState,
+    busy: Boolean,
+    canResume: Boolean,
+    palette: SwitchPalette,
+    compact: Boolean,
+    onPause: () -> Unit,
+    onResume: () -> Unit
+) {
+    val downloading = state.stage == HomebrewManager.InstallStage.DOWNLOADING
+    val barHeight = if (compact) 4.dp else 6.dp
+    if (downloading && state.total > 0L) {
+        LinearProgressIndicator(
+            progress = state.percent / 100f,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(barHeight)
+                .clip(RoundedCornerShape(2.dp)),
+            color = palette.selectionCyan,
+            trackColor = palette.surfaceAlt
+        )
+    } else {
+        LinearProgressIndicator(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(barHeight)
+                .clip(RoundedCornerShape(2.dp)),
+            color = palette.selectionCyan,
+            trackColor = palette.surfaceAlt
+        )
+    }
+    Spacer(Modifier.height(4.dp))
+    val stageText = when {
+        state.paused -> stringResource(R.string.homebrew_paused_progress, state.percent)
+        downloading -> if (state.total > 0L) {
+            stringResource(
+                R.string.homebrew_stage_downloading_size,
+                state.percent,
+                formatBytes(state.downloaded),
+                formatBytes(state.total)
+            )
+        } else {
+            stringResource(R.string.homebrew_stage_downloading_percent, state.percent)
+        }
+        state.stage == HomebrewManager.InstallStage.VERIFYING ->
+            stringResource(R.string.homebrew_stage_verifying)
+        else -> stringResource(R.string.homebrew_stage_installing)
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stageText,
+            color = palette.textSecondary,
+            fontSize = if (compact) 11.sp else 12.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (state.paused) {
+            TextButton(
+                onClick = onResume,
+                enabled = canResume,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.homebrew_resume),
+                    color = palette.selectionCyan,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        } else if (busy) {
+            TextButton(
+                onClick = onPause,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.homebrew_pause),
+                    color = palette.selectionCyan,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

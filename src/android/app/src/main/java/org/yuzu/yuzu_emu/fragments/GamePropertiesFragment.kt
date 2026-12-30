@@ -36,6 +36,7 @@ import org.yuzu.yuzu_emu.databinding.FragmentGamePropertiesBinding
 import org.yuzu.yuzu_emu.features.DocumentProvider
 import org.yuzu.yuzu_emu.features.settings.model.Settings
 import org.yuzu.yuzu_emu.features.settings.ui.SettingsSubscreen
+import org.yuzu.yuzu_emu.features.settings.utils.SettingsFile
 import org.yuzu.yuzu_emu.model.AddonViewModel
 import org.yuzu.yuzu_emu.model.DriverViewModel
 import org.yuzu.yuzu_emu.model.GameProperty
@@ -332,6 +333,39 @@ class GamePropertiesFragment : Fragment() {
                     }
                 )
             )
+
+            if (SettingsFile.getCustomSettingsFile(args.game).exists()) {
+                add(
+                    SubmenuProperty(
+                        R.string.kuro_game_reset_settings,
+                        R.string.kuro_game_reset_settings_description,
+                        R.drawable.ic_delete,
+                        action = {
+                            MessageDialogFragment.newInstance(
+                                requireActivity(),
+                                titleId = R.string.kuro_game_reset_settings_confirm_title,
+                                descriptionId = R.string.kuro_game_reset_settings_confirm_text,
+                                positiveAction = {
+                                    val removed = runCatching {
+                                        SettingsFile.getCustomSettingsFile(args.game).delete()
+                                    }.getOrDefault(false)
+                                    Toast.makeText(
+                                        requireContext(),
+                                        if (removed) {
+                                            R.string.kuro_game_reset_settings_done
+                                        } else {
+                                            R.string.kuro_game_reset_settings_failed
+                                        },
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    homeViewModel.reloadPropertiesList(true)
+                                },
+                                showNegativeButton = true
+                            ).show(parentFragmentManager, MessageDialogFragment.TAG)
+                        }
+                    )
+                )
+            }
 
             if (!args.game.isHomebrew) {
                 add(

@@ -45,6 +45,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -71,6 +72,8 @@ import com.switchos.switchui.SwitchController
 import com.switchos.switchui.SwitchControllerKind
 import com.switchos.switchui.SwitchGame
 import com.switchos.switchui.SwitchLanguage
+import com.switchos.switchui.SwitchLibraryFilter
+import com.switchos.switchui.SwitchSortOrder
 import com.switchos.switchui.SwitchSettingsAction
 import com.switchos.switchui.SwitchSettingsGroup
 import com.switchos.switchui.SwitchStatus
@@ -103,6 +106,7 @@ import org.yuzu.yuzu_emu.model.Game
 import org.yuzu.yuzu_emu.model.GamesViewModel
 import org.yuzu.yuzu_emu.ui.main.MainActivity
 import org.yuzu.yuzu_emu.utils.BluetoothConnectPermission
+import org.yuzu.yuzu_emu.utils.DirectoryInitialization
 import org.yuzu.yuzu_emu.utils.FileUtil
 import org.yuzu.yuzu_emu.utils.GameHelper
 import org.yuzu.yuzu_emu.utils.GameMetadata
@@ -116,6 +120,13 @@ import org.yuzu.yuzu_emu.utils.StorageAutoFlow
 private sealed interface IconCacheEntry
 private class LoadedIcon(val image: ImageBitmap) : IconCacheEntry
 private object MissingIcon : IconCacheEntry
+
+private data class SetupCheckSummary(
+    val fileAccess: Boolean,
+    val dataFolderReady: Boolean,
+    val dataFolderPath: String,
+    val gameFolders: Int
+)
 
 /**
  * Our Home Menu in place of the old games screen. The navigation graph still uses the
@@ -131,6 +142,7 @@ class SwitchHomeFragment : Fragment() {
     // The app stores the last played time in the default preferences. We bump this on
     // resume so the list re-sorts after a game closes.
     private var resumeTick by mutableIntStateOf(0)
+    private var closeSettingsKey by mutableIntStateOf(0)
 
     private val bluetoothConnectPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -349,6 +361,12 @@ class SwitchHomeFragment : Fragment() {
                 mutableStateOf(edenPrefs.getBoolean(Settings.PREF_FIRST_APP_LAUNCH, true))
             }
             var firstRunStep by remember { mutableStateOf<FirstRunStep?>(null) }
+            var checkPassed by rememberSaveable { mutableStateOf(false) }
+            val checkPassedState by rememberUpdatedState(checkPassed)
+            var fileAccessGranted by remember { mutableStateOf(true) }
+            var dataFolderReady by remember { mutableStateOf(true) }
+            var dataFolderPath by remember { mutableStateOf("") }
+            var gameFolderCount by remember { mutableStateOf(0) }
             var autoScanning by rememberSaveable { mutableStateOf(false) }
             var autoScanMessage by rememberSaveable { mutableStateOf<String?>(null) }
             var autoScanProgress by rememberSaveable { mutableStateOf<String?>(null) }
@@ -376,13 +394,54 @@ class SwitchHomeFragment : Fragment() {
                 while (true) {
                     val nextStep = withContext(Dispatchers.IO) { readFirstRunStep() }
                     firstRunStep = nextStep
-                    if (nextStep == null) {
+                    if (nextStep == null && checkPassedState) {
                         edenPrefs.edit { putBoolean(Settings.PREF_FIRST_APP_LAUNCH, false) }
                         gamesViewModel.reloadGames(directoriesChanged = true, firstStartup = false)
                         showFirstRun = false
                         break
                     }
                     delay(400L)
+                }
+            }
+            // Keeps the first-run check (file access, data folder, games folder) up to date.
+            LaunchedEffect(showFirstRun) {
+                if (!showFirstRun) return@LaunchedEffect
+                while (true) {
+                    val summary = withContext(Dispatchers.IO) {
+                        val granted = runCatching {
+                            StorageAutoFinder.hasAllFilesAccess(context)
+                        }.getOrDefault(false)
+                        val dirReady = runCatching {
+                            if (!DirectoryInitialization.areDirectoriesReady) {
+                                return@runCatching false
+                            }
+                            val dir = File(
+                                DirectoryInitialization.userDirectory ?: return@runCatching false
+                            )
+                            if (!dir.isDirectory) return@runCatching false
+                            val probe = File(dir, ".kuro_setup_check")
+                            runCatching {
+                                probe.writeText("ok")
+                                probe.delete()
+                            }.getOrDefault(false)
+                        }.getOrDefault(false)
+                        val path = runCatching {
+                            if (DirectoryInitialization.areDirectoriesReady) {
+                                DirectoryInitialization.userDirectory.orEmpty()
+                            } else {
+                                ""
+                            }
+                        }.getOrDefault("")
+                        val folders = runCatching {
+                            NativeConfig.getGameDirs().size
+                        }.getOrDefault(0)
+                        SetupCheckSummary(granted, dirReady, path, folders)
+                    }
+                    fileAccessGranted = summary.fileAccess
+                    dataFolderReady = summary.dataFolderReady
+                    dataFolderPath = summary.dataFolderPath
+                    gameFolderCount = summary.gameFolders
+                    delay(700L)
                 }
             }
             LaunchedEffect(showFirstRun, tick) {
@@ -450,6 +509,14 @@ class SwitchHomeFragment : Fragment() {
                 showFirstRun = false
                 gamesViewModel.reloadGames(directoriesChanged = true, firstStartup = false)
             }
+            // Opens the initial check again from Settings without deleting any data.
+            LaunchedEffect(closeSettingsKey) {
+                if (closeSettingsKey > 0) {
+                    firstRunStep = null
+                    checkPassed = false
+                    showFirstRun = true
+                }
+            }
             var themeMode by remember(tick) { mutableStateOf(readTheme()) }
             var lang by remember(tick) { mutableStateOf(readLang()) }
             val invertConfirmBack = remember(tick) {
@@ -471,12 +538,45 @@ class SwitchHomeFragment : Fragment() {
             }
             var profileAvatar by remember { mutableStateOf<ImageBitmap?>(null) }
             var profileName by remember { mutableStateOf("") }
+            var customSettingsPaths by remember { mutableStateOf<Set<String>>(emptySet()) }
+            LaunchedEffect(allGames, tick) {
+                customSettingsPaths = withContext(Dispatchers.IO) {
+                    runCatching {
+                        if (!DirectoryInitialization.areDirectoriesReady) {
+                            return@runCatching emptySet<String>()
+                        }
+                        val dir = DirectoryInitialization.userDirectory
+                            ?: return@runCatching emptySet<String>()
+                        allGames.filter { game ->
+                            File(dir, "config/custom/${game.settingsName}.ini").isFile
+                        }.map { it.path }.toSet()
+                    }.getOrDefault(emptySet())
+                }
+            }
             val gameIconLoader: suspend (SwitchGame) -> ImageBitmap? = remember {
                 { game -> getGameIcon(game.id) }
             }
             // Keep the list stable across status updates.
-            val switchGames = remember(allGames, lastPlayed) {
-                allGames.map { it.toSwitchGame(lastPlayed[it.path] ?: 0L) }
+            val switchGames = remember(allGames, lastPlayed, customSettingsPaths) {
+                allGames.map {
+                    it.toSwitchGame(
+                        lastPlayed[it.path] ?: 0L,
+                        hasCustomSettings = it.path in customSettingsPaths
+                    )
+                }
+            }
+            val initialLibraryQuery = remember {
+                prefs.getString(KEY_LIBRARY_QUERY, "") ?: ""
+            }
+            val initialLibrarySort = remember {
+                runCatching {
+                    SwitchSortOrder.valueOf(prefs.getString(KEY_LIBRARY_SORT, "") ?: "")
+                }.getOrDefault(SwitchSortOrder.NAME_ASC)
+            }
+            val initialLibraryFilter = remember {
+                runCatching {
+                    SwitchLibraryFilter.valueOf(prefs.getString(KEY_LIBRARY_FILTER, "") ?: "")
+                }.getOrDefault(SwitchLibraryFilter.ALL)
             }
 
             LaunchedEffect(tick) {
@@ -635,6 +735,7 @@ class SwitchHomeFragment : Fragment() {
                     buildSettingsGroups(context)
                 },
                 onSettingsAction = { id -> handleSettingsAction(id) },
+                closeSettingsKey = closeSettingsKey,
                 homeBackground = when {
                     bgModeState == BG_OFF -> null
                     bgModeState == BG_IMAGE && !bgImageState.isNullOrEmpty() -> {
@@ -650,6 +751,18 @@ class SwitchHomeFragment : Fragment() {
                     coverMode = mode
                     coverModeState = mode
                     prefs.edit { putString(KEY_COVER_MODE, mode) }
+                },
+                initialLibraryQuery = initialLibraryQuery,
+                initialLibrarySort = initialLibrarySort,
+                initialLibraryFilter = initialLibraryFilter,
+                onLibraryQueryChange = { value ->
+                    prefs.edit { putString(KEY_LIBRARY_QUERY, value) }
+                },
+                onLibrarySortChange = { value ->
+                    prefs.edit { putString(KEY_LIBRARY_SORT, value.name) }
+                },
+                onLibraryFilterChange = { value ->
+                    prefs.edit { putString(KEY_LIBRARY_FILTER, value.name) }
                 },
                 barStyle = barStyle,
                 onSetBarStyle = { style ->
@@ -676,9 +789,10 @@ class SwitchHomeFragment : Fragment() {
                 modifier = Modifier.fillMaxSize()
             )
             val currentFirstRunStep = firstRunStep
-            if (showFirstRun && currentFirstRunStep != null) {
+            if (showFirstRun && (currentFirstRunStep != null || !checkPassed)) {
+                val stepToShow = if (!checkPassed) FirstRunStep.CHECK else currentFirstRunStep!!
                 FirstRunOnboarding(
-                    step = currentFirstRunStep,
+                    step = stepToShow,
                     onAddKeys = {
                         firstRunProdKeyPicker.launch(kuroDocumentPickerIntent(arrayOf("*/*")))
                     },
@@ -695,6 +809,12 @@ class SwitchHomeFragment : Fragment() {
                     autoScanMessage = autoScanMessage,
                     showAutoPermission = autoPermissionNeeded && !autoScanning,
                     onAutoScan = { requestAutoPermission() },
+                    checkFileAccess = fileAccessGranted,
+                    checkDataFolderOk = dataFolderReady,
+                    checkDataFolderPath = dataFolderPath,
+                    checkGameFolderCount = gameFolderCount,
+                    onGrantPermission = { requestAutoPermission() },
+                    onContinue = { checkPassed = true },
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -751,7 +871,11 @@ class SwitchHomeFragment : Fragment() {
             "data_homebrew" -> startActivity(
                 Intent(requireContext(), HomebrewActivity::class.java)
             )
+            "data_backup" -> startActivity(
+                Intent(requireContext(), KuroBackupActivity::class.java)
+            )
             "data_manage" -> openSettingsSubscreen(SettingsSubscreen.INSTALLABLE)
+            "data_setup_check" -> closeSettingsKey++
             "data_game_folders" -> openSettingsSubscreen(SettingsSubscreen.GAME_FOLDERS)
             "data_verify" -> verifyInstalledContent()
             "data_share_log" -> shareLog()
@@ -1295,6 +1419,9 @@ class SwitchHomeFragment : Fragment() {
         private const val KEY_BG_VIDEO = "home_bg_video"
         private const val KEY_COVER_MODE = "home_cover_mode"
         private const val KEY_BAR_STYLE = "bar_style"
+        private const val KEY_LIBRARY_QUERY = "library_query"
+        private const val KEY_LIBRARY_SORT = "library_sort"
+        private const val KEY_LIBRARY_FILTER = "library_filter"
         private const val KEY_BATTERY_PREFIX = "controller_battery_"
         private const val ICON_CACHE_MAX_BYTES = 16 * 1024 * 1024
         private const val AVATAR_MAX_DIMENSION = 128

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings added by Kuro for the Home menu, per-game settings and first-run check. -->
+<resources>
+    <string name="kuro_setup_check_step">Initial check</string>
+    <string name="kuro_setup_check_text">Before you start, check that Kuro can read your files and save its data.</string>
+    <string name="kuro_setup_check_access">File access</string>
+    <string name="kuro_setup_check_access_ok">Allowed. Kuro can look for your games automatically.</string>
+    <string name="kuro_setup_check_access_missing">Needed to find your games and folders automatically.</string>
+    <string name="kuro_setup_check_grant">Allow</string>
+    <string name="kuro_setup_check_data">Kuro data folder</string>
+    <string name="kuro_setup_check_data_ok">Ready to store settings and data.</string>
+    <string name="kuro_setup_check_data_failed">Kuro cannot write to its data folder.</string>
+    <string name="kuro_setup_check_games">Games folder</string>
+    <string name="kuro_setup_check_games_ok">Folders added: %1$d</string>
+    <string name="kuro_setup_check_games_missing">No games folder yet. Choose the folder where your games are.</string>
+    <string name="kuro_setup_check_choose_games">Choose folder</string>
+    <string name="kuro_setup_continue">Continue</string>
+    <string name="kuro_setup_check_repeat_title">Repeat initial check</string>
+    <string name="kuro_setup_check_repeat_description">Check file access, data folder and games folder again</string>
+    <string name="kuro_setup_roms_text_where">Put your games (XCI, NSP or NRO files) in a folder on the phone storage or the SD card. Then tap Choose folder and select that folder.</string>
+
+    <string name="kuro_game_reset_settings">Reset game settings</string>
+    <string name="kuro_game_reset_settings_description">Use the global settings again and remove the custom settings of this game</string>
+    <string name="kuro_game_reset_settings_confirm_title">Reset game settings?</string>
+    <string name="kuro_game_reset_settings_confirm_text">The custom settings of this game will be removed. The game will use the global settings again.</string>
+    <string name="kuro_game_reset_settings_done">Game settings reset</string>
+    <string name="kuro_game_reset_settings_failed">Could not reset the game settings</string>
+</resources>

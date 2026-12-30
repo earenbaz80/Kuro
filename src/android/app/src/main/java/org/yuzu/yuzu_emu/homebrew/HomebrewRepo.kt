@@ -105,6 +105,52 @@ object HomebrewRepo {
         .callTimeout(120, TimeUnit.SECONDS)
         .build()
 
+    /** Client for package downloads: no overall call timeout, so large files can finish. */
+    fun newDownloadClient(): OkHttpClient = newClient()
+        .newBuilder()
+        .callTimeout(0, TimeUnit.MILLISECONDS)
+        .build()
+
+    /**
+     * True when [catalogVersion] is newer than [installedVersion].
+     * Leading v/V is ignored and number groups are compared left to right.
+     * When either version has no numbers, any different text counts as an update.
+     */
+    fun isNewerVersion(catalogVersion: String, installedVersion: String): Boolean {
+        val catalog = versionNumbers(catalogVersion)
+        val installed = versionNumbers(installedVersion)
+        if (catalog.isEmpty() || installed.isEmpty()) {
+            return installedVersion.isNotBlank() &&
+                normalizeVersion(catalogVersion) != normalizeVersion(installedVersion)
+        }
+        val count = maxOf(catalog.size, installed.size)
+        for (index in 0 until count) {
+            val catalogPart = catalog.getOrElse(index) { 0 }
+            val installedPart = installed.getOrElse(index) { 0 }
+            if (catalogPart != installedPart) {
+                return catalogPart > installedPart
+            }
+        }
+        return false
+    }
+
+    /** Names of installable packages whose catalog version is newer than the installed one. */
+    fun updatesFor(
+        packages: List<HomebrewPackage>,
+        installed: Map<String, HomebrewManager.Installed>
+    ): Set<String> = packages.filter { pkg ->
+        val entry = installed[pkg.name]
+        entry != null && pkg.isInstallable && isNewerVersion(pkg.version, entry.version)
+    }.map { it.name }.toSet()
+
+    private fun versionNumbers(version: String): List<Int> =
+        Regex("\\d+").findAll(version)
+            .mapNotNull { it.value.toIntOrNull() }
+            .toList()
+
+    private fun normalizeVersion(version: String): String =
+        version.trim().removePrefix("v").removePrefix("V").lowercase()
+
     @Throws(IOException::class)
     fun fetchRepo(client: OkHttpClient = newClient()): List<HomebrewPackage> {
         val request = Request.Builder()

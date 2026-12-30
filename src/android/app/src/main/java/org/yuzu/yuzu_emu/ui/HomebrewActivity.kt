@@ -16,7 +16,9 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.yuzu.yuzu_emu.R
@@ -37,9 +39,10 @@ class HomebrewActivity : AppCompatActivity() {
     private val packages = mutableStateOf<List<HomebrewPackage>>(emptyList())
     private val loading = mutableStateOf(true)
     private val error = mutableStateOf<String?>(null)
-    private val progress = mutableStateMapOf<String, Int>()
+    private val progress = mutableStateMapOf<String, HomebrewDownloadState>()
     private val busy = mutableStateOf<String?>(null)
     private val installed = mutableStateOf<Map<String, HomebrewManager.Installed>>(emptyMap())
+    private var installJob: Job? = null
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(YuzuApplication.applyLanguage(base))
@@ -61,6 +64,8 @@ class HomebrewActivity : AppCompatActivity() {
                     installed = installed.value,
                     onRefresh = { loadPackages() },
                     onInstall = { pkg -> install(pkg) },
+                    onPause = { pkg -> pause(pkg) },
+                    onResume = { pkg -> install(pkg) },
                     onUninstall = { pkg -> confirmUninstall(pkg) },
                     onOpen = { pkg -> openInstalled(pkg) },
                     onOpenProject = { url -> openProject(url) },
@@ -114,29 +119,42 @@ class HomebrewActivity : AppCompatActivity() {
         }
     }
 
+    /** Starts an install, or resumes a paused one (the partial file is reused). */
     private fun install(pkg: HomebrewPackage) {
         if (busy.value != null) return
+        val previous = progress[pkg.name]
         busy.value = pkg.name
-        progress[pkg.name] = 0
-        lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    HomebrewManager.install(applicationContext, pkg) { downloaded, total ->
-                        val percent = if (total > 0L) {
-                            ((downloaded * 100) / total).toInt().coerceIn(0, 100)
-                        } else {
-                            0
+        progress[pkg.name] = (previous ?: HomebrewDownloadState()).copy(paused = false)
+        var job: Job? = null
+        job = lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    HomebrewManager.install(applicationContext, pkg) { state ->
+                        runOnUiThread {
+                            // Ignore late updates once the install was paused.
+                            if (progress[pkg.name]?.paused == true) return@runOnUiThread
+                            progress[pkg.name] = HomebrewDownloadState(
+                                stage = state.stage,
+                                downloaded = state.downloaded,
+                                total = state.total,
+                                paused = false
+                            )
                         }
-                        runOnUiThread { progress[pkg.name] = percent }
                     }
                 }
-            }
-            progress.remove(pkg.name)
-            busy.value = null
-            result.onSuccess {
+                progress.remove(pkg.name)
+                busy.value = null
                 installed.value = HomebrewManager.loadInstalled(applicationContext)
                 toast(getString(R.string.homebrew_install_success, pkg.title))
-            }.onFailure { e ->
+            } catch (e: CancellationException) {
+                // Pause: keep the progress entry so the card offers Resume.
+                progress[pkg.name] = (progress[pkg.name] ?: HomebrewDownloadState()).copy(paused = true)
+                busy.value = null
+                throw e
+            } catch (e: Exception) {
+                progress.remove(pkg.name)
+                busy.value = null
+                installed.value = HomebrewManager.loadInstalled(applicationContext)
                 Log.warning("[HomebrewActivity] Install of ${pkg.name} failed: ${e.message}")
                 toast(
                     getString(
@@ -144,8 +162,17 @@ class HomebrewActivity : AppCompatActivity() {
                         pkg.title
                     ) + (e.message?.let { ": $it" } ?: "")
                 )
+            } finally {
+                if (installJob === job) installJob = null
             }
         }
+        installJob = job
+    }
+
+    private fun pause(pkg: HomebrewPackage) {
+        if (busy.value != pkg.name) return
+        progress[pkg.name] = (progress[pkg.name] ?: HomebrewDownloadState()).copy(paused = true)
+        installJob?.cancel()
     }
 
     private fun confirmUninstall(pkg: HomebrewPackage) {
@@ -156,6 +183,8 @@ class HomebrewActivity : AppCompatActivity() {
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.homebrew_uninstall) { _, _ ->
                 HomebrewManager.uninstall(applicationContext, pkg.name)
+                HomebrewManager.discardPartial(applicationContext, pkg)
+                progress.remove(pkg.name)
                 installed.value = HomebrewManager.loadInstalled(applicationContext)
                 toast(getString(R.string.homebrew_uninstalled, pkg.title))
             }

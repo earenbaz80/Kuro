@@ -139,6 +139,12 @@ fun SwitchHomeScreen(
     onOpenHomebrew: (() -> Unit)? = null,
     coverMode: String = "normal",
     barStyle: String = "translucent",
+    initialQuery: String = "",
+    initialSort: SwitchSortOrder = SwitchSortOrder.NAME_ASC,
+    initialFilter: SwitchLibraryFilter = SwitchLibraryFilter.ALL,
+    onQueryChange: (String) -> Unit = {},
+    onSortChange: (SwitchSortOrder) -> Unit = {},
+    onFilterChange: (SwitchLibraryFilter) -> Unit = {},
     background: (@Composable () -> Unit)? = null,
     loadGameIcon: (suspend (SwitchGame) -> ImageBitmap?)? = null,
     modifier: Modifier = Modifier
@@ -146,8 +152,9 @@ fun SwitchHomeScreen(
     val palette = paletteFor(if (background != null) SwitchThemeMode.DARK else themeMode)
     val feedback = LocalUiFeedback.current
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    var query by rememberSaveable { mutableStateOf("") }
-    var sort by rememberSaveable { mutableStateOf(SwitchSortOrder.NAME_ASC) }
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
+    var sort by rememberSaveable { mutableStateOf(initialSort) }
+    var filter by rememberSaveable { mutableStateOf(initialFilter) }
     var showOptions by rememberSaveable { mutableStateOf(false) }
     var dockFocus by rememberSaveable { mutableIntStateOf(0) }
     var dockFocused by rememberSaveable { mutableStateOf(false) }
@@ -155,12 +162,18 @@ fun SwitchHomeScreen(
     // The phone's back gesture closes the options panel.
     BackHandler(enabled = showOptions) { showOptions = false }
 
-    // Search and sort stay behind the dock buttons.
-    val visible = remember(games, query, sort) {
-        val matching = if (query.isBlank()) {
-            games
-        } else {
-            games.filter { it.title.contains(query.trim(), ignoreCase = true) }
+    // Search, filter and sort stay behind the dock buttons and are saved by the app.
+    val visible = remember(games, query, sort, filter) {
+        val matching = games.filter { game ->
+            val matchesQuery = query.isBlank() ||
+                game.title.contains(query.trim(), ignoreCase = true)
+            val matchesFilter = when (filter) {
+                SwitchLibraryFilter.ALL -> true
+                SwitchLibraryFilter.CUSTOM_SETTINGS -> game.hasCustomSettings
+                SwitchLibraryFilter.SWITCH2 -> game.format == "NX2"
+                SwitchLibraryFilter.HOMEBREW -> game.isHomebrew
+            }
+            matchesQuery && matchesFilter
         }
         when (sort) {
             SwitchSortOrder.NAME_ASC -> matching.sortedBy { it.title.lowercase() }
@@ -462,6 +475,7 @@ fun SwitchHomeScreen(
             } else {
                 CartridgeRow(
                     palette = palette,
+                    lang = lang,
                     games = visible,
                     selected = index,
                     coverMode = coverMode,
@@ -478,8 +492,26 @@ fun SwitchHomeScreen(
                     lang = lang,
                     query = query,
                     sort = sort,
-                    onQuery = { query = it },
-                    onSort = { sort = sort.next() },
+                    filter = filter,
+                    onQuery = {
+                        query = it
+                        onQueryChange(it)
+                    },
+                    onSort = {
+                        val next = sort.next()
+                        sort = next
+                        onSortChange(next)
+                    },
+                    onFilter = {
+                        filter = it
+                        onFilterChange(it)
+                    },
+                    onClear = {
+                        query = ""
+                        onQueryChange("")
+                        filter = SwitchLibraryFilter.ALL
+                        onFilterChange(SwitchLibraryFilter.ALL)
+                    },
                     onAddGames = onRequestGames,
                     onClose = { showOptions = false },
                     modifier = Modifier

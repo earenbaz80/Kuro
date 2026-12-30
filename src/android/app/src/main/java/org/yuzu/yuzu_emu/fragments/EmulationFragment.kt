@@ -1815,7 +1815,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         clearPausedFrame()
         _binding?.surfaceInputOverlay?.touchEventListener = null
         _binding?.surfaceInputOverlay?.onCaptureButtonPressed = null
-        _binding?.surfaceInputOverlay?.onHomeShortcutPressed = null
+        _binding?.surfaceInputOverlay?.onCaptureLongPressed = null
         _binding = null
         isAmiiboPickerOpen = false
     }
@@ -2890,7 +2890,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         }
 
         binding.surfaceInputOverlay.onCaptureButtonPressed = { takeScreenshot() }
-        binding.surfaceInputOverlay.onHomeShortcutPressed = { exitToHome() }
+        binding.surfaceInputOverlay.onCaptureLongPressed = { exitToHome() }
 
         binding.surfaceInputOverlay.touchEventListener = { event ->
             when (event.actionMasked) {

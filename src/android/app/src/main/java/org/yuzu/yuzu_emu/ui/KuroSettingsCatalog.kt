@@ -135,6 +135,16 @@ object KuroSettingsCatalog {
                     R.string.select_games_folder_description
                 ),
                 action(
+                    "data_setup_check",
+                    R.string.kuro_setup_check_repeat_title,
+                    R.string.kuro_setup_check_repeat_description
+                ),
+                action(
+                    "data_backup",
+                    R.string.kuro_backup_title,
+                    R.string.kuro_backup_description_short
+                ),
+                action(
                     "data_manage",
                     R.string.manage_yuzu_data,
                     R.string.manage_yuzu_data_description

@@ -4,6 +4,8 @@
 package org.yuzu.yuzu_emu.homebrew
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import okhttp3.Request
@@ -15,15 +17,19 @@ import org.yuzu.yuzu_emu.utils.GameFolderOperations
 import org.yuzu.yuzu_emu.utils.Log
 import org.yuzu.yuzu_emu.utils.NativeConfig
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 /**
  * Downloads, extracts and removes homebrew packages from the Homebrew App Store
- * Switch repository. Every package is stored in `<app files>/homebrew/<name>/`
- * and that folder is registered as a game folder, so the NRO appears in the
- * library and can be launched with the normal game launcher.
+ * Switch repository and the switch2homebrew.com catalog. Every package is stored in
+ * `<app files>/homebrew/<name>/` and that folder is registered as a game folder, so the
+ * NRO appears in the library and can be launched with the normal game launcher.
+ *
+ * Downloads go to a persistent partial file. Pausing cancels the coroutine and keeps that
+ * file, so resuming continues with an HTTP Range request instead of starting over.
  */
 object HomebrewManager {
     private const val PREFS = "kuro_homebrew"
@@ -32,12 +38,27 @@ object HomebrewManager {
     private const val MAX_EXTRACT_BYTES = 1500L * 1024L * 1024L
     private const val TAG = "HomebrewManager"
 
+    /** Step of an install that the Homebrew screen shows to the user. */
+    enum class InstallStage { DOWNLOADING, VERIFYING, INSTALLING }
+
+    data class InstallProgress(
+        val stage: InstallStage,
+        val downloaded: Long,
+        val total: Long
+    )
+
     data class Installed(
         val name: String,
         val title: String,
         val version: String,
         val nroPath: String
     )
+
+    /** The server has no usable copy of the package (missing or outdated file). */
+    private class UnavailableException(message: String) : IOException(message)
+
+    /** The downloaded file does not match the catalog hash or is not a valid package. */
+    private class VerificationException(message: String) : IOException(message)
 
     fun installRoot(): File {
         val context = YuzuApplication.appContext
@@ -95,81 +116,127 @@ object HomebrewManager {
         GameFolderOperations.markGameFoldersChanged()
     }
 
+    private fun cacheDir(context: Context): File =
+        File(context.cacheDir, DIR_NAME).apply { mkdirs() }
+
+    /** Partial download file of a package. It survives a paused install. */
+    private fun partFile(context: Context, pkg: HomebrewPackage): File {
+        val name = if (pkg.source == HomebrewRepo.SOURCE_S2 && pkg.archiveKind != "zip") {
+            pkg.name + ".nro.part"
+        } else {
+            pkg.name + ".zip.part"
+        }
+        return File(cacheDir(context), name)
+    }
+
+    /** Marks that a partial file already holds the full download. */
+    private fun doneFile(part: File): File = File(part.absolutePath + ".done")
+
+    /** Deletes a paused partial download of a package. */
+    fun discardPartial(context: Context, pkg: HomebrewPackage) {
+        val part = partFile(context, pkg)
+        part.delete()
+        doneFile(part).delete()
+    }
+
     @Throws(IOException::class)
     suspend fun install(
         context: Context,
         pkg: HomebrewPackage,
-        onProgress: (downloaded: Long, total: Long) -> Unit
+        onProgress: (InstallProgress) -> Unit
     ) {
         if (!pkg.isInstallable) {
             throw IOException("Package has no NRO app")
         }
-        val cacheDir = File(context.cacheDir, DIR_NAME).apply { mkdirs() }
-        if (pkg.source == HomebrewRepo.SOURCE_S2) {
-            installS2(context, pkg, cacheDir, onProgress)
-            return
-        }
-        val zipFile = File(cacheDir, pkg.name + ".zip")
-        zipFile.delete()
-
+        val part = partFile(context, pkg)
+        val done = doneFile(part)
+        var keepPartial = false
         try {
-            download(context, pkg, zipFile, onProgress)
-
-            val root = installRoot()
-            val target = File(root, pkg.name)
-            val staging = File(root, ".staging-" + pkg.name)
-            staging.deleteRecursively()
-            staging.mkdirs()
-            try {
-                unzip(zipFile, staging)
-                val nro = findNro(staging, pkg.nroZipPath)
-                    ?: throw IOException("No NRO found in package")
-                if (target.exists()) {
-                    target.deleteRecursively()
+            if (done.isFile && part.isFile && part.length() > 0L) {
+                // The download finished earlier and the install was paused (or failed) later.
+                onProgress(InstallProgress(InstallStage.VERIFYING, part.length(), part.length()))
+            } else {
+                val hadPartial = part.isFile && part.length() > 0L
+                download(context, pkg, part, onProgress)
+                if (!verifyDownload(context, pkg, part, onProgress)) {
+                    part.delete()
+                    done.delete()
+                    if (!hadPartial) {
+                        throw VerificationException(context.getString(R.string.homebrew_verify_failed))
+                    }
+                    // A resumed partial was corrupt: start over once from zero.
+                    download(context, pkg, part, onProgress)
+                    if (!verifyDownload(context, pkg, part, onProgress)) {
+                        throw VerificationException(context.getString(R.string.homebrew_verify_failed))
+                    }
                 }
-                if (!staging.renameTo(target)) {
-                    staging.copyRecursively(target, overwrite = true)
-                    staging.deleteRecursively()
-                }
-                val installedNro = File(target, nro.relativeTo(staging).path)
-                if (!installedNro.isFile) {
-                    throw IOException("Could not move package files")
-                }
-                val installed = loadInstalled(context).toMutableMap()
-                installed[pkg.name] = Installed(
-                    name = pkg.name,
-                    title = pkg.title,
-                    version = pkg.version,
-                    nroPath = installedNro.absolutePath
-                )
-                saveInstalled(context, installed)
-                ensureGameDir()
-                Log.info("[$TAG] Installed ${pkg.name} ${pkg.version} at ${installedNro.absolutePath}")
-            } finally {
-                staging.deleteRecursively()
+                done.createNewFile()
             }
+            val size = part.length()
+            onProgress(InstallProgress(InstallStage.INSTALLING, size, size))
+            if (pkg.source == HomebrewRepo.SOURCE_S2) {
+                installS2Package(context, pkg, part)
+            } else {
+                installZipPackage(context, pkg, part)
+            }
+        } catch (e: CancellationException) {
+            // Paused: keep the partial file so the next install resumes from it.
+            keepPartial = true
+            throw e
         } finally {
-            zipFile.delete()
+            if (!keepPartial) {
+                part.delete()
+                done.delete()
+            }
         }
     }
 
-    /** Installs a package of the switch2homebrew.com catalog (direct NRO or ZIP). */
-    private suspend fun installS2(
-        context: Context,
-        pkg: HomebrewPackage,
-        cacheDir: File,
-        onProgress: (downloaded: Long, total: Long) -> Unit
-    ) {
-        val isZip = pkg.archiveKind == "zip"
-        val downloadFile = File(cacheDir, if (isZip) pkg.name + ".zip" else pkg.directNroName)
-        downloadFile.delete()
+    /** Installs a hb-app.store package from a downloaded zip. */
+    private fun installZipPackage(context: Context, pkg: HomebrewPackage, zipFile: File) {
         val root = installRoot()
         val target = File(root, pkg.name)
         val staging = File(root, ".staging-" + pkg.name)
         staging.deleteRecursively()
         staging.mkdirs()
         try {
-            downloadDirect(pkg, downloadFile, onProgress)
+            unzip(zipFile, staging)
+            val nro = findNro(staging, pkg.nroZipPath)
+                ?: throw IOException("No NRO found in package")
+            if (target.exists()) {
+                target.deleteRecursively()
+            }
+            if (!staging.renameTo(target)) {
+                staging.copyRecursively(target, overwrite = true)
+                staging.deleteRecursively()
+            }
+            val installedNro = File(target, nro.relativeTo(staging).path)
+            if (!installedNro.isFile) {
+                throw IOException("Could not move package files")
+            }
+            val installed = loadInstalled(context).toMutableMap()
+            installed[pkg.name] = Installed(
+                name = pkg.name,
+                title = pkg.title,
+                version = pkg.version,
+                nroPath = installedNro.absolutePath
+            )
+            saveInstalled(context, installed)
+            ensureGameDir()
+            Log.info("[$TAG] Installed ${pkg.name} ${pkg.version} at ${installedNro.absolutePath}")
+        } finally {
+            staging.deleteRecursively()
+        }
+    }
+
+    /** Installs a switch2homebrew.com package (direct NRO or ZIP) from a downloaded file. */
+    private fun installS2Package(context: Context, pkg: HomebrewPackage, downloadFile: File) {
+        val isZip = pkg.archiveKind == "zip"
+        val root = installRoot()
+        val target = File(root, pkg.name)
+        val staging = File(root, ".staging-" + pkg.name)
+        staging.deleteRecursively()
+        staging.mkdirs()
+        try {
             val nro: File
             if (isZip) {
                 unzip(downloadFile, staging)
@@ -177,6 +244,7 @@ object HomebrewManager {
                     ?: throw IOException("No NRO found in package")
             } else {
                 nro = File(staging, pkg.directNroName)
+                nro.parentFile?.mkdirs()
                 downloadFile.copyTo(nro, overwrite = true)
             }
             if (target.exists()) {
@@ -206,71 +274,85 @@ object HomebrewManager {
         }
     }
 
-    /** Downloads a switch2homebrew.com package and checks its SHA-256. */
-    private suspend fun downloadDirect(
-        pkg: HomebrewPackage,
-        file: File,
-        onProgress: (downloaded: Long, total: Long) -> Unit
-    ) {
-        try {
-            val client = HomebrewRepo.newClient()
-            val request = Request.Builder()
-                .url(pkg.downloadUrl)
-                .header("User-Agent", "Kuro-Android")
-                .build()
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    throw IOException("HTTP ${response.code}")
-                }
-                val body = response.body ?: throw IOException("Empty response")
-                val total = body.contentLength().takeIf { it > 0 } ?: (pkg.filesizeKb * 1024L)
-                body.byteStream().use { input ->
-                    file.outputStream().use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        var downloaded = 0L
-                        while (true) {
-                            currentCoroutineContext().ensureActive()
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            output.write(buffer, 0, read)
-                            downloaded += read
-                            onProgress(downloaded, total)
-                        }
-                    }
-                }
-            }
-            if (pkg.sha256.isNotEmpty()) {
-                val actual = sha256(file)
-                if (!actual.equals(pkg.sha256, ignoreCase = true)) {
-                    throw IOException("SHA-256 mismatch")
-                }
-            }
-        } catch (e: IOException) {
-            file.delete()
-            throw e
-        }
-    }
-
-    /** The server has no usable copy of the package (missing or outdated file). */
-    private class UnavailableException(message: String) : IOException(message)
-
-    /** Downloads the package zip, trying each mirror until one gives a valid file. */
+    /**
+     * Tries each mirror of the package, keeping the partial file across attempts.
+     * Throws [UnavailableException] when no mirror has the file.
+     */
     private suspend fun download(
         context: Context,
         pkg: HomebrewPackage,
-        zipFile: File,
+        part: File,
+        onProgress: (InstallProgress) -> Unit
+    ) {
+        val urls = if (pkg.source == HomebrewRepo.SOURCE_S2) {
+            listOf(pkg.downloadUrl)
+        } else {
+            HomebrewRepo.zipUrls(pkg.name)
+        }
+        val fallbackTotal = pkg.filesizeKb * 1024L
+        var lastError: IOException? = null
+        for (url in urls) {
+            try {
+                downloadUrl(url, part, fallbackTotal) { downloaded, total ->
+                    onProgress(InstallProgress(InstallStage.DOWNLOADING, downloaded, total))
+                }
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                currentCoroutineContext().ensureActive()
+                Log.warning("[$TAG] Download of ${pkg.name} from $url failed: ${e.message}")
+                lastError = e
+            }
+        }
+        if (lastError is UnavailableException) {
+            throw IOException(context.getString(R.string.homebrew_unavailable), lastError)
+        }
+        throw lastError ?: IOException("No download source")
+    }
+
+    /**
+     * Downloads [url] into [part], resuming with an HTTP Range request when the partial
+     * file already has bytes. A server that ignores the range (HTTP 200) restarts the file.
+     */
+    private suspend fun downloadUrl(
+        url: String,
+        part: File,
+        fallbackTotal: Long,
         onProgress: (downloaded: Long, total: Long) -> Unit
     ) {
-        var lastError: IOException? = null
-        for (url in HomebrewRepo.zipUrls(pkg.name)) {
-            zipFile.delete()
+        val client = HomebrewRepo.newDownloadClient()
+        var attemptsLeft = 2
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val existing = if (part.isFile) part.length() else 0L
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", "Kuro-Android")
+                .apply {
+                    if (existing > 0L) {
+                        header("Range", "bytes=$existing-")
+                    }
+                }
+                .build()
+            val call = client.newCall(request)
+            // Pause cancels the coroutine; cancel the call too so the pause is immediate.
+            val handle = currentCoroutineContext()[Job]?.invokeOnCompletion { cause ->
+                if (cause is CancellationException) {
+                    call.cancel()
+                }
+            }
             try {
-                val client = HomebrewRepo.newClient()
-                val request = Request.Builder()
-                    .url(url)
-                    .header("User-Agent", "Kuro-Android")
-                    .build()
-                client.newCall(request).execute().use { response ->
+                val restart = call.execute().use { response ->
+                    if (response.code == 416) {
+                        // The partial does not fit this file: start over from zero.
+                        part.delete()
+                        if (existing > 0L && attemptsLeft > 1) {
+                            attemptsLeft -= 1
+                            return@use true
+                        }
+                        throw IOException("HTTP 416")
+                    }
                     if (!response.isSuccessful) {
                         val message = "HTTP ${response.code}"
                         if (response.code == 404 || response.code == 410) {
@@ -279,11 +361,20 @@ object HomebrewManager {
                         throw IOException(message)
                     }
                     val body = response.body ?: throw IOException("Empty response")
-                    val total = body.contentLength().takeIf { it > 0 } ?: (pkg.filesizeKb * 1024L)
+                    val resuming = existing > 0L && response.code == 206
+                    val startSize = if (resuming) existing else 0L
+                    val remaining = body.contentLength().takeIf { it > 0L }
+                    val total = when {
+                        remaining != null && resuming -> existing + remaining
+                        remaining != null -> remaining
+                        fallbackTotal > 0L -> fallbackTotal
+                        else -> 0L
+                    }
+                    var downloaded = startSize
+                    onProgress(downloaded, total)
                     body.byteStream().use { input ->
-                        zipFile.outputStream().use { output ->
+                        FileOutputStream(part, resuming).use { output ->
                             val buffer = ByteArray(64 * 1024)
-                            var downloaded = 0L
                             while (true) {
                                 currentCoroutineContext().ensureActive()
                                 val read = input.read(buffer)
@@ -294,24 +385,66 @@ object HomebrewManager {
                             }
                         }
                     }
+                    false
                 }
-                if (pkg.md5.isNotEmpty()) {
-                    val actual = md5(zipFile)
-                    if (!actual.equals(pkg.md5, ignoreCase = true)) {
-                        throw UnavailableException("MD5 mismatch")
-                    }
+                if (!restart) {
+                    return
                 }
-                return
             } catch (e: IOException) {
-                Log.warning("[$TAG] Download of ${pkg.name} from $url failed: ${e.message}")
-                lastError = e
+                currentCoroutineContext().ensureActive()
+                throw e
+            } finally {
+                handle?.dispose()
             }
         }
-        zipFile.delete()
-        if (lastError is UnavailableException) {
-            throw IOException(context.getString(R.string.homebrew_unavailable), lastError)
+    }
+
+    /** Checks the downloaded file against the catalog hash (or its package structure). */
+    private suspend fun verifyDownload(
+        context: Context,
+        pkg: HomebrewPackage,
+        file: File,
+        onProgress: (InstallProgress) -> Unit
+    ): Boolean {
+        val size = if (file.isFile) file.length() else 0L
+        onProgress(InstallProgress(InstallStage.VERIFYING, size, size))
+        currentCoroutineContext().ensureActive()
+        if (!file.isFile || size <= 0L) {
+            return false
         }
-        throw lastError ?: IOException("No download source")
+        if (pkg.source == HomebrewRepo.SOURCE_S2) {
+            if (pkg.sha256.isNotEmpty()) {
+                return sha256(file).equals(pkg.sha256, ignoreCase = true)
+            }
+            return if (pkg.archiveKind == "zip") isReadableZip(file) else true
+        }
+        if (pkg.md5.isNotEmpty()) {
+            return md5(file).equals(pkg.md5, ignoreCase = true)
+        }
+        return isReadableZip(file)
+    }
+
+    /** Reads every zip entry so truncated or corrupt archives are rejected. */
+    private fun isReadableZip(file: File): Boolean {
+        return try {
+            var total = 0L
+            ZipInputStream(file.inputStream().buffered()).use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    input.nextEntry ?: break
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        total += read
+                        if (total > MAX_EXTRACT_BYTES) return false
+                    }
+                    input.closeEntry()
+                }
+            }
+            true
+        } catch (e: IOException) {
+            false
+        }
     }
 
     fun uninstall(context: Context, name: String) {

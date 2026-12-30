@@ -53,11 +53,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.switchos.switchui.SwitchPalette
 import com.switchos.switchui.rememberSwitchUiFeedback
 import kotlinx.coroutines.delay
 import org.yuzu.yuzu_emu.R
 
-internal enum class FirstRunStep { KEYS, FIRMWARE, ROMS }
+internal enum class FirstRunStep { CHECK, KEYS, FIRMWARE, ROMS }
 
 @Composable
 internal fun FirstRunOnboarding(
@@ -72,36 +73,58 @@ internal fun FirstRunOnboarding(
     autoScanMessage: String? = null,
     showAutoPermission: Boolean = false,
     onAutoScan: (() -> Unit)? = null,
+    checkFileAccess: Boolean = true,
+    checkDataFolderOk: Boolean = true,
+    checkDataFolderPath: String = "",
+    checkGameFolderCount: Int = 0,
+    onGrantPermission: () -> Unit = {},
+    onContinue: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val palette = rememberSwitchPalette(context)
     val feedback = rememberSwitchUiFeedback()
-    val stepNumber = step.ordinal + 1
+    val stepNumber = when (step) {
+        FirstRunStep.CHECK -> 0
+        FirstRunStep.KEYS -> 1
+        FirstRunStep.FIRMWARE -> 2
+        FirstRunStep.ROMS -> 3
+    }
     val textRes = when (step) {
+        FirstRunStep.CHECK -> R.string.kuro_setup_check_text
         FirstRunStep.KEYS -> R.string.kuro_setup_keys_text
         FirstRunStep.FIRMWARE -> R.string.kuro_setup_firmware_text
-        FirstRunStep.ROMS -> R.string.kuro_setup_roms_text
+        FirstRunStep.ROMS -> R.string.kuro_setup_roms_text_where
     }
     val downloadRes = when (step) {
         FirstRunStep.KEYS -> R.string.kuro_setup_keys_download
         FirstRunStep.FIRMWARE -> R.string.kuro_setup_firmware_download
-        FirstRunStep.ROMS -> null
+        FirstRunStep.CHECK, FirstRunStep.ROMS -> null
     }
     val buttonRes = if (step == FirstRunStep.ROMS) {
         R.string.kuro_setup_choose_folder
     } else {
         R.string.kuro_setup_add
     }
-    val onAction = when (step) {
+    val onAction: () -> Unit = when (step) {
+        FirstRunStep.CHECK -> onContinue
         FirstRunStep.KEYS -> onAddKeys
         FirstRunStep.FIRMWARE -> onAddFirmware
         FirstRunStep.ROMS -> onChooseRoms
     }
     val fullText = stringResource(textRes)
+    val subtitle = if (step == FirstRunStep.CHECK) {
+        stringResource(R.string.kuro_setup_check_step)
+    } else {
+        stringResource(R.string.kuro_setup_step, stepNumber)
+    }
 
     var visibleChars by remember(step) { mutableIntStateOf(0) }
     LaunchedEffect(step, fullText) {
+        if (step == FirstRunStep.CHECK) {
+            visibleChars = fullText.length
+            return@LaunchedEffect
+        }
         visibleChars = 0
         while (visibleChars < fullText.length) {
             delay(24L)
@@ -118,8 +141,10 @@ internal fun FirstRunOnboarding(
         ),
         label = "typewriter cursor alpha"
     )
-    val shownText = fullText.take(visibleChars)
-    val cursor = if (visibleChars >= fullText.length && cursorAlpha < 0.5f) "" else "▌"
+    val shownText = if (step == FirstRunStep.CHECK) fullText else fullText.take(visibleChars)
+    val cursor = if (step == FirstRunStep.CHECK ||
+        (visibleChars >= fullText.length && cursorAlpha < 0.5f)
+    ) "" else "▌"
     val scrimInteraction = remember { MutableInteractionSource() }
 
     Box(
@@ -158,7 +183,7 @@ internal fun FirstRunOnboarding(
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        text = stringResource(R.string.kuro_setup_step, stepNumber),
+                        text = subtitle,
                         color = palette.textSecondary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
@@ -179,23 +204,81 @@ internal fun FirstRunOnboarding(
 
             Spacer(Modifier.height(14.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            if (step == FirstRunStep.CHECK) {
                 Text(
-                    text = shownText + cursor,
+                    text = shownText,
                     color = palette.textPrimary,
                     fontSize = 17.sp,
                     lineHeight = 24.sp,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(Modifier.height(14.dp))
+                SetupCheckRow(
+                    palette = palette,
+                    label = stringResource(R.string.kuro_setup_check_access),
+                    detail = if (checkFileAccess) {
+                        stringResource(R.string.kuro_setup_check_access_ok)
+                    } else {
+                        stringResource(R.string.kuro_setup_check_access_missing)
+                    },
+                    ok = checkFileAccess,
+                    actionLabel = if (checkFileAccess) null else {
+                        stringResource(R.string.kuro_setup_check_grant)
+                    },
+                    onAction = onGrantPermission
+                )
+                Spacer(Modifier.height(10.dp))
+                SetupCheckRow(
+                    palette = palette,
+                    label = stringResource(R.string.kuro_setup_check_data),
+                    detail = if (checkDataFolderOk) {
+                        checkDataFolderPath.ifEmpty {
+                            stringResource(R.string.kuro_setup_check_data_ok)
+                        }
+                    } else {
+                        stringResource(R.string.kuro_setup_check_data_failed)
+                    },
+                    ok = checkDataFolderOk
+                )
+                Spacer(Modifier.height(10.dp))
+                SetupCheckRow(
+                    palette = palette,
+                    label = stringResource(R.string.kuro_setup_check_games),
+                    detail = if (checkGameFolderCount > 0) {
+                        stringResource(R.string.kuro_setup_check_games_ok, checkGameFolderCount)
+                    } else {
+                        stringResource(R.string.kuro_setup_check_games_missing)
+                    },
+                    ok = checkGameFolderCount > 0,
+                    actionLabel = stringResource(R.string.kuro_setup_check_choose_games),
+                    onAction = onChooseRoms
+                )
+                Spacer(Modifier.height(16.dp))
                 LedActionButton(
-                    label = stringResource(buttonRes),
-                    onClick = { feedback.click(); onAction() }
+                    label = stringResource(R.string.kuro_setup_continue),
+                    onClick = { feedback.click(); onContinue() },
+                    modifier = Modifier.align(Alignment.End)
                 )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = shownText + cursor,
+                        color = palette.textPrimary,
+                        fontSize = 17.sp,
+                        lineHeight = 24.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    LedActionButton(
+                        label = stringResource(buttonRes),
+                        onClick = { feedback.click(); onAction() }
+                    )
+                }
             }
 
             Spacer(Modifier.height(12.dp))
@@ -213,7 +296,7 @@ internal fun FirstRunOnboarding(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-            } else if (showAutoPermission && onAutoScan != null) {
+            } else if (showAutoPermission && onAutoScan != null && step != FirstRunStep.CHECK) {
                 Text(
                     text = stringResource(R.string.kuro_setup_auto_permission),
                     color = palette.textSecondary,
@@ -247,9 +330,62 @@ internal fun FirstRunOnboarding(
 }
 
 @Composable
+private fun SetupCheckRow(
+    palette: SwitchPalette,
+    label: String,
+    detail: String,
+    ok: Boolean,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null
+) {
+    val feedback = rememberSwitchUiFeedback()
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(if (ok) Color(0xFF22C55E) else Color(0xFFFFB020))
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                color = palette.textPrimary,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = detail,
+                color = if (ok) palette.textSecondary else Color(0xFFFFB020),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+        if (actionLabel != null && onAction != null) {
+            TextButton(
+                onClick = { feedback.click(); onAction() },
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = actionLabel,
+                    color = palette.selectionCyan,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textDecoration = TextDecoration.Underline
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun LedActionButton(
     label: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val palette = rememberSwitchPalette(context)
@@ -274,6 +410,7 @@ private fun LedActionButton(
     )
     Button(
         onClick = onClick,
+        modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = palette.selectionCyan

@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -162,21 +163,24 @@ internal fun DockButton(
     }
 }
 
-/** Search, order and folder picker for the Home screen. */
+/** Search, filter, order and folder picker for the Home screen. */
 @Composable
 internal fun OptionsPanel(
     palette: SwitchPalette,
     lang: SwitchLanguage,
     query: String,
     sort: SwitchSortOrder,
+    filter: SwitchLibraryFilter = SwitchLibraryFilter.ALL,
     onQuery: (String) -> Unit,
     onSort: () -> Unit,
+    onFilter: (SwitchLibraryFilter) -> Unit = {},
+    onClear: (() -> Unit)? = null,
     onAddGames: (() -> Unit)?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val feedback = LocalUiFeedback.current
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .shadow(10.dp, RoundedCornerShape(16.dp))
@@ -184,80 +188,153 @@ internal fun OptionsPanel(
             .background(palette.surface)
             .border(1.dp, palette.border, RoundedCornerShape(16.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(10.dp))
-                .background(palette.surfaceAlt)
-                .border(1.dp, palette.border, RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(
-                imageVector = SwitchIcons.Search,
-                contentDescription = null,
-                tint = palette.textSecondary,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(Modifier.width(6.dp))
-            Box(modifier = Modifier.weight(1f)) {
-                if (query.isEmpty()) {
-                    Text(
-                        text = t(lang, "Buscar juegos", "Search games"),
-                        color = palette.textSecondary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(vertical = 8.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(palette.surfaceAlt)
+                    .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp)
+            ) {
+                Icon(
+                    imageVector = SwitchIcons.Search,
+                    contentDescription = null,
+                    tint = palette.textSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Box(modifier = Modifier.weight(1f)) {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = t(lang, "Buscar juegos", "Search games"),
+                            color = palette.textSecondary,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                    BasicTextField(
+                        value = query,
+                        onValueChange = onQuery,
+                        singleLine = true,
+                        cursorBrush = SolidColor(palette.selectionCyan),
+                        textStyle = TextStyle(color = palette.textPrimary, fontSize = 12.sp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
                     )
                 }
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQuery,
-                    singleLine = true,
-                    cursorBrush = SolidColor(palette.selectionCyan),
-                    textStyle = TextStyle(color = palette.textPrimary, fontSize = 12.sp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
+                if (query.isNotEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .clickable { feedback.click(); onQuery("") },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = SwitchIcons.Close,
+                            contentDescription = t(lang, "Limpiar búsqueda", "Clear search"),
+                            tint = palette.textSecondary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                    }
+                }
+            }
+
+            ActionChip(
+                palette = palette,
+                icon = SwitchIcons.Sort,
+                label = sort.label(lang),
+                accent = palette.selectionCyan,
+                onClick = onSort
+            )
+
+            if (onAddGames != null) {
+                ActionChip(
+                    palette = palette,
+                    icon = SwitchIcons.AddGames,
+                    label = t(lang, "Carpeta", "Folder"),
+                    accent = SwitchAccents.Amber,
+                    onClick = onAddGames
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(palette.surfaceAlt)
+                    .clickable { feedback.click(); onClose() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = SwitchIcons.Close,
+                    contentDescription = t(lang, "Cerrar", "Close"),
+                    tint = palette.textSecondary,
+                    modifier = Modifier.size(17.dp)
                 )
             }
         }
 
-        ActionChip(
-            palette = palette,
-            icon = SwitchIcons.Sort,
-            label = sort.label(lang),
-            accent = palette.selectionCyan,
-            onClick = onSort
-        )
-
-        if (onAddGames != null) {
-            ActionChip(
-                palette = palette,
-                icon = SwitchIcons.AddGames,
-                label = t(lang, "Carpeta", "Folder"),
-                accent = SwitchAccents.Amber,
-                onClick = onAddGames
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(palette.surfaceAlt)
-                .clickable { feedback.click(); onClose() },
-            contentAlignment = Alignment.Center
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(
-                imageVector = SwitchIcons.Close,
-                contentDescription = t(lang, "Cerrar", "Close"),
-                tint = palette.textSecondary,
-                modifier = Modifier.size(17.dp)
-            )
+            items(SwitchLibraryFilter.values()) { entry ->
+                LibraryFilterChip(
+                    label = entry.label(lang),
+                    selected = filter == entry,
+                    palette = palette,
+                    onClick = { feedback.click(); onFilter(entry) }
+                )
+            }
+            if (onClear != null && (filter != SwitchLibraryFilter.ALL || query.isNotEmpty())) {
+                item {
+                    LibraryFilterChip(
+                        label = t(lang, "Limpiar", "Clear"),
+                        selected = false,
+                        palette = palette,
+                        onClick = { feedback.click(); onClear() }
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun LibraryFilterChip(
+    label: String,
+    selected: Boolean,
+    palette: SwitchPalette,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) palette.selectionCyan else palette.surfaceAlt)
+            .border(
+                1.dp,
+                if (selected) palette.selectionCyan else palette.border,
+                RoundedCornerShape(16.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        Text(
+            text = label,
+            color = if (selected) Color.Black else palette.textPrimary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 

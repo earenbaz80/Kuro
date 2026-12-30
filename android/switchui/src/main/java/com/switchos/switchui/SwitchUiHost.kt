@@ -63,6 +63,7 @@ fun SwitchUiHost(
     systemActions: List<SwitchSettingsAction> = emptyList(),
     settingsGroups: List<SwitchSettingsGroup> = emptyList(),
     onSettingsAction: (String) -> Unit = {},
+    closeSettingsKey: Int = 0,
     homeBackground: (@Composable () -> Unit)? = null,
     loadGameIcon: (suspend (SwitchGame) -> ImageBitmap?)? = null,
     homeBackgroundMode: String = "video",
@@ -72,12 +73,23 @@ fun SwitchUiHost(
     onPickHomeBackgroundImage: () -> Unit = {},
     coverMode: String = "normal",
     onSetCoverMode: (String) -> Unit = {},
+    initialLibraryQuery: String = "",
+    initialLibrarySort: SwitchSortOrder = SwitchSortOrder.NAME_ASC,
+    initialLibraryFilter: SwitchLibraryFilter = SwitchLibraryFilter.ALL,
+    onLibraryQueryChange: (String) -> Unit = {},
+    onLibrarySortChange: (SwitchSortOrder) -> Unit = {},
+    onLibraryFilterChange: (SwitchLibraryFilter) -> Unit = {},
     barStyle: String = "translucent",
     onSetBarStyle: (String) -> Unit = {},
     invertConfirmBack: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var screen by rememberSaveable { mutableStateOf(SwitchUiScreen.HOME) }
+    LaunchedEffect(closeSettingsKey) {
+        if (closeSettingsKey > 0) {
+            screen = SwitchUiScreen.HOME
+        }
+    }
     val controllerBus = remember { SwitchControllerBus() }
     HandleControllerInput(
         enabled = screen == SwitchUiScreen.HOME,
@@ -164,6 +176,12 @@ fun SwitchUiHost(
                     barStyle = barStyle,
                     background = homeBackground,
                     loadGameIcon = loadGameIcon,
+                    initialQuery = initialLibraryQuery,
+                    initialSort = initialLibrarySort,
+                    initialFilter = initialLibraryFilter,
+                    onQueryChange = onLibraryQueryChange,
+                    onSortChange = onLibrarySortChange,
+                    onFilterChange = onLibraryFilterChange,
                     modifier = Modifier.fillMaxSize()
                 )
 

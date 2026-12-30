@@ -12,8 +12,27 @@ data class SwitchGame(
     val format: String = "",
     val titleId: String? = null,
     val lastPlayed: Long = 0L,
-    val icon: ImageBitmap? = null
+    val icon: ImageBitmap? = null,
+    val isHomebrew: Boolean = false,
+    val hasCustomSettings: Boolean = false
 )
+
+/** Filters of the game library on the Home Menu. */
+enum class SwitchLibraryFilter {
+    ALL,
+    CUSTOM_SETTINGS,
+    SWITCH2,
+    HOMEBREW;
+
+    fun next(): SwitchLibraryFilter = values()[(ordinal + 1) % values().size]
+
+    fun label(lang: SwitchLanguage): String = when (this) {
+        ALL -> t(lang, "Todos", "All")
+        CUSTOM_SETTINGS -> t(lang, "Ajustes propios", "Custom settings")
+        SWITCH2 -> "Switch 2"
+        HOMEBREW -> "Homebrew"
+    }
+}
 
 enum class SwitchControllerKind {
     JOYCON_LEFT,

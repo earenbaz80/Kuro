@@ -54,12 +54,17 @@ internal fun computeInSampleSize(width: Int, height: Int, maxDimension: Int): In
 }
 
 
-internal fun Game.toSwitchGame(lastPlayed: Long): SwitchGame = SwitchGame(
+internal fun Game.toSwitchGame(
+    lastPlayed: Long,
+    hasCustomSettings: Boolean = false
+): SwitchGame = SwitchGame(
     id = path,
     title = title.ifEmpty { FileUtil.getFilename(android.net.Uri.parse(path)) },
     format = if (isLooseExeFS || path.endsWith(".nup", ignoreCase = true)) "NX2" else path.substringAfterLast('.', "").uppercase(Locale.getDefault()),
     titleId = programIdHex.takeIf { programId.isNotEmpty() },
-    lastPlayed = lastPlayed
+    lastPlayed = lastPlayed,
+    isHomebrew = isHomebrew,
+    hasCustomSettings = hasCustomSettings
 )
 
 
