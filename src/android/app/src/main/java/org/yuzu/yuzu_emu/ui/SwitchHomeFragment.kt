@@ -620,6 +620,11 @@ class SwitchHomeFragment : Fragment() {
                             description = context.getString(R.string.about_description)
                         ),
                         SwitchSettingsAction(
+                            id = "data_share_app",
+                            title = context.getString(R.string.share_app),
+                            description = context.getString(R.string.share_app_description)
+                        ),
+                        SwitchSettingsAction(
                             id = "data_licenses",
                             title = context.getString(R.string.licenses),
                             description = context.getString(R.string.licenses_description)
@@ -751,6 +756,7 @@ class SwitchHomeFragment : Fragment() {
             "data_verify" -> verifyInstalledContent()
             "data_share_log" -> shareLog()
             "data_share_gpu_log" -> shareGpuLog()
+            "data_share_app" -> shareApp()
             "data_user_folder" -> openUserFolder()
             "data_system_info" -> SystemInfoDialogFragment.newInstance()
                 .show(parentFragmentManager, SystemInfoDialogFragment.TAG)
@@ -879,6 +885,22 @@ class SwitchHomeFragment : Fragment() {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         intent.putExtra(Intent.EXTRA_STREAM, log.uri)
         startActivity(Intent.createChooser(intent, getText(R.string.share_log)))
+    }
+
+    private fun shareApp() {
+        val version = appVersionName()
+        val title = if (version.isEmpty()) {
+            getString(R.string.app_name)
+        } else {
+            getString(R.string.share_app_title, version)
+        }
+        val text = getString(R.string.share_app_text, title, getString(R.string.kuro_releases_url))
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        startActivity(Intent.createChooser(intent, getText(R.string.share_app_chooser)))
     }
 
     private fun shareGpuLog() {

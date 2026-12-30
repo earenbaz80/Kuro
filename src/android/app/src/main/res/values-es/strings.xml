@@ -368,6 +368,11 @@
     <string name="share_gpu_log">Compartir registros de la GPU</string>
     <string name="share_gpu_log_description">Comparte el archivo de registros de la GPU de Kuro para depurar problemas gráficos</string>
     <string name="share_gpu_log_missing">No se encontró ningún archivo de registro de la GPU</string>
+    <string name="share_app">Compartir Kuro</string>
+    <string name="share_app_description">Enviá Kuro a tus amigos con el enlace de descarga</string>
+    <string name="share_app_chooser">Compartir Kuro</string>
+    <string name="share_app_title">Kuro %1$s</string>
+    <string name="share_app_text">%1$s\nEmulador de Nintendo Switch para Android\n%2$s</string>
     <string name="install_game_content">Instalar contenido del juego</string>
     <string name="install_game_content_description">Instalar actualizaciones o contenidos descargables</string>
     <string name="installing_game_content">Instalando contenido...</string>
