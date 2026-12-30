@@ -960,12 +960,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 }
 
                 R.id.menu_exit -> {
-                    clearPausedFrame()
-                    emulationState.stop()
-                    NativeConfig.reloadGlobalConfig()
-                    emulationViewModel.setIsEmulationStopping(true)
-                    binding.drawerLayout.close()
-                    binding.inGameMenu.requestFocus()
+                    exitToHome()
                     true
                 }
 
@@ -1660,6 +1655,20 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         b.pausedFrameImage.setVisible(bitmap != null)
     }
 
+    /** Stops the game and returns to the Kuro home screen. */
+    fun exitToHome() {
+        val b = _binding ?: return
+        if (!this::emulationState.isInitialized || emulationViewModel.isEmulationStopping.value) {
+            return
+        }
+        clearPausedFrame()
+        emulationState.stop()
+        NativeConfig.reloadGlobalConfig()
+        emulationViewModel.setIsEmulationStopping(true)
+        b.drawerLayout.close()
+        b.inGameMenu.requestFocus()
+    }
+
     fun onControllerStartPressed(): Boolean {
         val b = _binding ?: return false
         if (!this::emulationState.isInitialized || emulationViewModel.isEmulationStopping.value) {
@@ -1806,6 +1815,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         clearPausedFrame()
         _binding?.surfaceInputOverlay?.touchEventListener = null
         _binding?.surfaceInputOverlay?.onCaptureButtonPressed = null
+        _binding?.surfaceInputOverlay?.onHomeShortcutPressed = null
         _binding = null
         isAmiiboPickerOpen = false
     }
@@ -2880,6 +2890,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         }
 
         binding.surfaceInputOverlay.onCaptureButtonPressed = { takeScreenshot() }
+        binding.surfaceInputOverlay.onHomeShortcutPressed = { exitToHome() }
 
         binding.surfaceInputOverlay.touchEventListener = { event ->
             when (event.actionMasked) {

@@ -541,11 +541,27 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
             return super.dispatchKeyEvent(event)
         }
 
+        // Plus and Minus leave the game and return to the Kuro home screen.
+        if (isControllerInput && isHomeShortcutKey(event.keyCode)) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                currentEmulationFragment()?.exitToHome()
+            }
+            return true
+        }
+
         if (isControllerInput && event.action == KeyEvent.ACTION_DOWN) {
             notifyControllerInput()
         }
 
         return InputHandler.dispatchKeyEvent(event)
+    }
+
+    private fun isHomeShortcutKey(keyCode: Int): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_BUTTON_START,
+        KeyEvent.KEYCODE_BUTTON_SELECT,
+        KeyEvent.KEYCODE_PLUS,
+        KeyEvent.KEYCODE_MINUS -> true
+        else -> false
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {

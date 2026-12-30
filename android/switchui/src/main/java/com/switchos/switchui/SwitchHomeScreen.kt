@@ -467,7 +467,8 @@ fun SwitchHomeScreen(
                     coverMode = coverMode,
                     loadGameIcon = loadGameIcon,
                     onSelect = { next -> selectedId = visible.getOrNull(next)?.id ?: selectedId },
-                    onLaunch = onLaunchGame
+                    onLaunch = onLaunchGame,
+                    onOpenOptions = onOpenGameOptions
                 )
             }
 

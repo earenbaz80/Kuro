@@ -94,6 +94,9 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     // Lets the host activity take screenshots for the on-screen Capture button
     var onCaptureButtonPressed: (() -> Unit)? = null
 
+    // Lets the host screen close the game when Plus or Minus is pressed
+    var onHomeShortcutPressed: (() -> Unit)? = null
+
     override fun onCheckIsTextEditor(): Boolean = true
 
     override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
@@ -311,6 +314,17 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             if (button.button == NativeButton.Capture) {
                 if (button.status == NativeInput.ButtonState.PRESSED) {
                     onCaptureButtonPressed?.invoke()
+                }
+                playHaptics(event)
+                shouldUpdateView = true
+                continue
+            }
+            val homeShortcut = onHomeShortcutPressed
+            if (homeShortcut != null &&
+                (button.button == NativeButton.Plus || button.button == NativeButton.Minus)
+            ) {
+                if (button.status == NativeInput.ButtonState.PRESSED) {
+                    homeShortcut.invoke()
                 }
                 playHaptics(event)
                 shouldUpdateView = true

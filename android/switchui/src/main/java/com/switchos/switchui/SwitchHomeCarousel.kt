@@ -9,7 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +107,8 @@ internal fun CartridgeRow(
     coverMode: String,
     loadGameIcon: (suspend (SwitchGame) -> ImageBitmap?)?,
     onSelect: (Int) -> Unit,
-    onLaunch: (SwitchGame) -> Unit
+    onLaunch: (SwitchGame) -> Unit,
+    onOpenOptions: ((SwitchGame) -> Unit)? = null
 ) {
     val carousel = coverMode == "carousel"
     val feedback = LocalUiFeedback.current
@@ -190,6 +191,13 @@ internal fun CartridgeRow(
                             onLaunch(game)
                         }
                     },
+                    onLongClick = onOpenOptions?.let { callback ->
+                        {
+                            onSelect(idx)
+                            feedback.click()
+                            callback(game)
+                        }
+                    },
                     modifier = Modifier.graphicsLayer {
                         if (!carousel) {
                             scaleX = 1f
@@ -229,6 +237,7 @@ internal fun CartridgeRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun GameTile(
     palette: SwitchPalette,
@@ -237,6 +246,7 @@ internal fun GameTile(
     size: Dp,
     loadGameIcon: (suspend (SwitchGame) -> ImageBitmap?)?,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var loadedIcon by remember(game.id, game.icon) { mutableStateOf(game.icon) }
@@ -261,7 +271,7 @@ internal fun GameTile(
                 color = if (isSelected) palette.selectionCyan else palette.border,
                 shape = RoundedCornerShape(12.dp)
             )
-            .clickable { onClick() },
+            .combinedClickable(onClick = { onClick() }, onLongClick = onLongClick),
         contentAlignment = Alignment.Center
     ) {
         val art: ImageBitmap? = loadedIcon
