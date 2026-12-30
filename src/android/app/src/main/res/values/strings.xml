@@ -601,6 +601,8 @@
     <string name="homebrew_sort_downloads">Most downloaded</string>
     <string name="homebrew_share">Share</string>
     <string name="homebrew_share_chooser">Share app</string>
+    <string name="homebrew_date">Date: %1$s</string>
+    <string name="homebrew_no_date">No date published by the source</string>
     <string name="kuro_setup_title">First-time setup</string>
     <string name="kuro_setup_step">Step %1$d of 3</string>
     <string name="kuro_setup_skip">Skip for now</string>

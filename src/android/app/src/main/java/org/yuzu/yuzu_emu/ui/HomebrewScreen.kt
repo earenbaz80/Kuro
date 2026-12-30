@@ -783,6 +783,24 @@ private fun HomebrewDetail(
                         color = palette.textSecondary,
                         fontSize = 12.sp
                     )
+                    Text(
+                        text = if (pkg.updated.isNotBlank()) {
+                            stringResource(R.string.homebrew_date, pkg.updated)
+                        } else {
+                            stringResource(R.string.homebrew_no_date)
+                        },
+                        color = if (pkg.updated.isNotBlank()) {
+                            palette.textSecondary
+                        } else {
+                            palette.accentRed
+                        },
+                        fontSize = 12.sp,
+                        fontWeight = if (pkg.updated.isNotBlank()) {
+                            FontWeight.Normal
+                        } else {
+                            FontWeight.SemiBold
+                        }
+                    )
                     if (pkg.license.isNotEmpty()) {
                         Text(
                             text = stringResource(R.string.homebrew_license, pkg.license),

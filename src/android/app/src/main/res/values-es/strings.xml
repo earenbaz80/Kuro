@@ -488,6 +488,8 @@
     <string name="homebrew_sort_downloads">Más descargadas</string>
     <string name="homebrew_share">Compartir</string>
     <string name="homebrew_share_chooser">Compartir app</string>
+    <string name="homebrew_date">Fecha: %1$s</string>
+    <string name="homebrew_no_date">La fuente no publica fecha</string>
     <string name="kuro_setup_title">Configuración inicial</string>
     <string name="kuro_setup_step">Paso %1$d de 3</string>
     <string name="kuro_setup_skip">Omitir por ahora</string>

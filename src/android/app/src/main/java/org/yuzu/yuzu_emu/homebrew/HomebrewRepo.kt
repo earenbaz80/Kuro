@@ -71,6 +71,9 @@ object HomebrewRepo {
     // site's companion store (https://switch2homebrew.com, https://github.com/coldbreathAI/Switch2Homebrew-Store).
     const val S2_REPO_URL =
         "https://raw.githubusercontent.com/coldbreathAI/Switch2Homebrew-Store/main/source/catalog-reviewed.json"
+    // Site catalog of switch2homebrew.com. It has the per-app dates (addedAt, release check date)
+    // that the reviewed package list above does not include.
+    const val S2_API_URL = "https://switch2homebrew.com/api/catalog"
     private const val ZIPS_URL = "https://switch.cdn.fortheusers.org/zips/"
     // Old repository host. Some zips time out on the main CDN; this mirror still serves them.
     const val LEGACY_ZIPS_URL = "https://switchbru.com/appstore/zips/"
@@ -121,13 +124,78 @@ object HomebrewRepo {
             .url(S2_REPO_URL)
             .header("User-Agent", "Kuro-Android")
             .build()
-        client.newCall(request).execute().use { response ->
+        val body = client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
                 throw IOException("HTTP ${response.code}")
             }
-            val body = response.body?.string() ?: throw IOException("Empty repository")
-            return parseS2Repo(body)
+            response.body?.string() ?: throw IOException("Empty repository")
         }
+        val packages = parseS2Repo(body)
+        // Dates are optional: when the site catalog fails, the packages keep no date.
+        val dates = runCatching { fetchS2Dates(client) }.getOrDefault(emptyMap())
+        return applyS2Dates(packages, dates)
+    }
+
+    private fun fetchS2Dates(client: OkHttpClient): Map<String, String> {
+        val request = Request.Builder()
+            .url(S2_API_URL)
+            .header("User-Agent", "Kuro-Android")
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return emptyMap()
+            val body = response.body?.string() ?: return emptyMap()
+            return parseS2Dates(body)
+        }
+    }
+
+    /** Copies the site catalog dates (dd/MM/yyyy) into the matching Switch 2 packages. */
+    fun applyS2Dates(
+        packages: List<HomebrewPackage>,
+        dates: Map<String, String>
+    ): List<HomebrewPackage> = packages.map { pkg ->
+        val id = pkg.name.removePrefix("s2_")
+        val date = dates[id]
+        if (date.isNullOrEmpty() || pkg.updated.isNotEmpty()) pkg else pkg.copy(updated = date)
+    }
+
+    /** Maps catalog id to its date (dd/MM/yyyy) from the switch2homebrew.com site catalog. */
+    fun parseS2Dates(json: String): Map<String, String> {
+        val result = mutableMapOf<String, String>()
+        val entries = JSONObject(json).optJSONArray("entries") ?: return result
+        for (index in 0 until entries.length()) {
+            val obj = entries.optJSONObject(index) ?: continue
+            val id = obj.optString("id")
+            if (id.isEmpty()) continue
+            val iso = isoDate(obj.optString("addedAt"))
+                .ifEmpty {
+                    isoDate(obj.optJSONObject("releaseReview")?.optString("checkedOn") ?: "")
+                }
+                .ifEmpty { isoDate(obj.optString("editedAt")) }
+            if (iso.isNotEmpty()) {
+                result[id] = repoDate(iso)
+            }
+        }
+        return result
+    }
+
+    /** Returns the YYYY-MM-DD prefix of an ISO timestamp when it is a valid-looking date. */
+    private fun isoDate(value: String): String {
+        val trimmed = value.trim()
+        if (trimmed.length < 10) return ""
+        val date = trimmed.substring(0, 10)
+        val parts = date.split("-")
+        if (parts.size != 3) return ""
+        val year = parts[0].toIntOrNull() ?: return ""
+        val month = parts[1].toIntOrNull() ?: return ""
+        val day = parts[2].toIntOrNull() ?: return ""
+        if (year < 2000 || month !in 1..12 || day !in 1..31) return ""
+        return date
+    }
+
+    /** Converts YYYY-MM-DD to the dd/MM/yyyy format used by the package dates. */
+    private fun repoDate(iso: String): String {
+        val parts = iso.split("-")
+        return parts[2] + "/" + parts[1] + "/" + parts[0]
     }
 
     private fun s2Category(category: String): String = when (category.lowercase()) {
