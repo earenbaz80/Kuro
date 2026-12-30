@@ -643,6 +643,18 @@ private fun HomebrewCard(
                 fontSize = 11.sp
             )
         }
+        Text(
+            text = if (pkg.updated.isNotBlank()) {
+                stringResource(R.string.homebrew_date, pkg.updated)
+            } else {
+                stringResource(R.string.homebrew_no_date)
+            },
+            color = if (pkg.updated.isNotBlank()) palette.textSecondary else palette.accentRed,
+            fontSize = 11.sp,
+            fontWeight = if (pkg.updated.isNotBlank()) FontWeight.Normal else FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         Spacer(Modifier.height(4.dp))
         when {
             progress != null -> {
