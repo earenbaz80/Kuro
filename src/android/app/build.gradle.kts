@@ -71,7 +71,7 @@ android {
         applicationId = "dev.eden.eden_emulator"
         minSdk = 24
         targetSdk = 36
-        versionName = "1.1.4"
+        versionName = "1.2.0"
         versionCode = autoVersion
 
         externalNativeBuild {
