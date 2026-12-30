@@ -176,7 +176,10 @@ internal fun filterHomebrewCatalog(
         val matchesQuick = when (quickFilter) {
             QUICK_INSTALLED -> pkg.name in installed
             QUICK_NEW -> {
-                val date = repoDateMillis(pkg.updated)
+                // Switch 2 only counts the date the site first listed the app, not its release check date.
+                val date = repoDateMillis(
+                    if (pkg.source == HomebrewRepo.SOURCE_S2) pkg.addedAt else pkg.updated
+                )
                 date > 0L && date <= nowMillis + DAY_MS && nowMillis - date <= RECENT_WINDOW_MS
             }
             QUICK_SWITCH2 -> pkg.source == HomebrewRepo.SOURCE_S2

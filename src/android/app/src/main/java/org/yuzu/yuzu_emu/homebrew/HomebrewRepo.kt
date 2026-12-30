@@ -37,6 +37,8 @@ data class HomebrewPackage(
     val downloadUrl: String = "",
     /** SHA-256 of the downloaded file (switch2homebrew.com catalog). */
     val sha256: String = "",
+    /** Date the site first listed the app (switch2homebrew.com `addedAt`, dd/MM/yyyy). Used by the New filter. */
+    val addedAt: String = "",
     /** Package kind of the switch2homebrew.com catalog: "nro" or "zip". */
     val archiveKind: String = "",
     /** NRO file name inside a switch2homebrew.com package. */
@@ -132,50 +134,73 @@ object HomebrewRepo {
         }
         val packages = parseS2Repo(body)
         // Dates are optional: when the site catalog fails, the packages keep no date.
-        val dates = runCatching { fetchS2Dates(client) }.getOrDefault(emptyMap())
+        val dates = runCatching { fetchS2Dates(client) }.getOrDefault(S2Dates())
         return applyS2Dates(packages, dates)
     }
 
-    private fun fetchS2Dates(client: OkHttpClient): Map<String, String> {
+    private fun fetchS2Dates(client: OkHttpClient): S2Dates {
         val request = Request.Builder()
             .url(S2_API_URL)
             .header("User-Agent", "Kuro-Android")
             .build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) return emptyMap()
-            val body = response.body?.string() ?: return emptyMap()
+            if (!response.isSuccessful) return S2Dates()
+            val body = response.body?.string() ?: return S2Dates()
             return parseS2Dates(body)
         }
     }
 
-    /** Copies the site catalog dates (dd/MM/yyyy) into the matching Switch 2 packages. */
+    /**
+     * Per-app dates of the switch2homebrew.com catalog (dd/MM/yyyy).
+     * [added] holds only `addedAt` (listing date, used by the New filter).
+     * [best] holds the best available date: `addedAt`, then the release check date, then the last edit.
+     */
+    data class S2Dates(
+        val added: Map<String, String> = emptyMap(),
+        val best: Map<String, String> = emptyMap()
+    )
+
+    /** Copies the site catalog dates into the matching Switch 2 packages. */
     fun applyS2Dates(
         packages: List<HomebrewPackage>,
-        dates: Map<String, String>
+        dates: S2Dates
     ): List<HomebrewPackage> = packages.map { pkg ->
         val id = pkg.name.removePrefix("s2_")
-        val date = dates[id]
-        if (date.isNullOrEmpty() || pkg.updated.isNotEmpty()) pkg else pkg.copy(updated = date)
+        val best = dates.best[id].orEmpty()
+        val added = dates.added[id].orEmpty()
+        if (best.isEmpty() && added.isEmpty()) {
+            pkg
+        } else {
+            pkg.copy(
+                updated = if (pkg.updated.isEmpty() && best.isNotEmpty()) best else pkg.updated,
+                addedAt = if (pkg.addedAt.isEmpty()) added else pkg.addedAt
+            )
+        }
     }
 
-    /** Maps catalog id to its date (dd/MM/yyyy) from the switch2homebrew.com site catalog. */
-    fun parseS2Dates(json: String): Map<String, String> {
-        val result = mutableMapOf<String, String>()
-        val entries = JSONObject(json).optJSONArray("entries") ?: return result
+    /** Reads catalog ids and their dates from the switch2homebrew.com site catalog. */
+    fun parseS2Dates(json: String): S2Dates {
+        val added = mutableMapOf<String, String>()
+        val best = mutableMapOf<String, String>()
+        val entries = JSONObject(json).optJSONArray("entries") ?: return S2Dates()
         for (index in 0 until entries.length()) {
             val obj = entries.optJSONObject(index) ?: continue
             val id = obj.optString("id")
             if (id.isEmpty()) continue
-            val iso = isoDate(obj.optString("addedAt"))
+            val addedIso = isoDate(obj.optString("addedAt"))
+            val bestIso = addedIso
                 .ifEmpty {
                     isoDate(obj.optJSONObject("releaseReview")?.optString("checkedOn") ?: "")
                 }
                 .ifEmpty { isoDate(obj.optString("editedAt")) }
-            if (iso.isNotEmpty()) {
-                result[id] = repoDate(iso)
+            if (addedIso.isNotEmpty()) {
+                added[id] = repoDate(addedIso)
+            }
+            if (bestIso.isNotEmpty()) {
+                best[id] = repoDate(bestIso)
             }
         }
-        return result
+        return S2Dates(added, best)
     }
 
     /** Returns the YYYY-MM-DD prefix of an ISO timestamp when it is a valid-looking date. */
