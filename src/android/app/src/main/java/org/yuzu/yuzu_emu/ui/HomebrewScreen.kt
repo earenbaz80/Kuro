@@ -31,12 +31,15 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -73,6 +76,7 @@ import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.homebrew.HomebrewManager
 import org.yuzu.yuzu_emu.homebrew.HomebrewPackage
 import org.yuzu.yuzu_emu.homebrew.HomebrewRepo
+import java.util.GregorianCalendar
 import java.util.Locale
 
 private val CATEGORIES = listOf(
@@ -102,6 +106,107 @@ private fun categoryLabelRes(category: String): Int =
         else -> R.string.homebrew_cat_other
     }
 
+private const val QUICK_INSTALLED = "installed"
+private const val QUICK_NEW = "new"
+private const val QUICK_SWITCH1 = "s1"
+private const val QUICK_SWITCH2 = "s2"
+private const val SORT_NAME = "name"
+private const val SORT_SIZE_ASC = "size_asc"
+private const val SORT_SIZE_DESC = "size_desc"
+private const val SORT_DATE = "date"
+private const val SORT_DOWNLOADS = "downloads"
+
+// Packages updated in this window count as new.
+private const val RECENT_WINDOW_MS = 90L * 24L * 60L * 60L * 1000L
+private const val DAY_MS = 24L * 60L * 60L * 1000L
+
+private val QUICK_FILTERS = listOf(
+    QUICK_INSTALLED to R.string.homebrew_filter_installed,
+    QUICK_NEW to R.string.homebrew_filter_new,
+    QUICK_SWITCH1 to R.string.homebrew_filter_switch1,
+    QUICK_SWITCH2 to R.string.homebrew_filter_switch2
+)
+
+private val SORTS = listOf(
+    SORT_NAME to R.string.homebrew_sort_name,
+    SORT_SIZE_ASC to R.string.homebrew_sort_size_small,
+    SORT_SIZE_DESC to R.string.homebrew_sort_size_large,
+    SORT_DATE to R.string.homebrew_sort_date,
+    SORT_DOWNLOADS to R.string.homebrew_sort_downloads
+)
+
+private fun sortLabelRes(sort: String): Int =
+    SORTS.firstOrNull { it.first == sort }?.second ?: R.string.homebrew_sort_name
+
+/** Repository dates use dd/MM/yyyy. Returns 0 when the date is missing or invalid. */
+private fun repoDateMillis(value: String): Long {
+    val parts = value.trim().split("/")
+    if (parts.size != 3) return 0L
+    val day = parts[0].toIntOrNull() ?: return 0L
+    val month = parts[1].toIntOrNull() ?: return 0L
+    val year = parts[2].toIntOrNull() ?: return 0L
+    if (year < 2000) return 0L
+    return runCatching {
+        val calendar = GregorianCalendar(Locale.US)
+        calendar.isLenient = false
+        calendar.timeInMillis = 0L
+        calendar.set(year, month - 1, day, 0, 0, 0)
+        calendar.timeInMillis
+    }.getOrDefault(0L)
+}
+
+internal fun filterHomebrewCatalog(
+    packages: List<HomebrewPackage>,
+    query: String,
+    category: String,
+    quickFilter: String,
+    sort: String,
+    installed: Set<String>,
+    nowMillis: Long
+): List<HomebrewPackage> {
+    val text = query.trim().lowercase(Locale.getDefault())
+    val filtered = packages.filter { pkg ->
+        val matchesCategory = category.isEmpty() ||
+            (category == "other" && categoryKey(pkg.category) == "other") ||
+            categoryKey(pkg.category) == category
+        val matchesQuery = text.isEmpty() ||
+            pkg.title.lowercase(Locale.getDefault()).contains(text) ||
+            pkg.author.lowercase(Locale.getDefault()).contains(text) ||
+            pkg.description.lowercase(Locale.getDefault()).contains(text)
+        val matchesQuick = when (quickFilter) {
+            QUICK_INSTALLED -> pkg.name in installed
+            QUICK_NEW -> {
+                val date = repoDateMillis(pkg.updated)
+                date > 0L && date <= nowMillis + DAY_MS && nowMillis - date <= RECENT_WINDOW_MS
+            }
+            QUICK_SWITCH2 -> pkg.source == HomebrewRepo.SOURCE_S2
+            QUICK_SWITCH1 -> pkg.source != HomebrewRepo.SOURCE_S2
+            else -> true
+        }
+        matchesCategory && matchesQuery && matchesQuick
+    }
+    val byTitle = compareBy<HomebrewPackage> { it.title.lowercase(Locale.getDefault()) }
+    return when (sort) {
+        SORT_SIZE_ASC -> filtered.sortedWith(
+            compareBy<HomebrewPackage> { it.filesizeKb <= 0L }
+                .thenBy { it.filesizeKb }
+                .then(byTitle)
+        )
+        SORT_SIZE_DESC -> filtered.sortedWith(
+            compareBy<HomebrewPackage> { it.filesizeKb <= 0L }
+                .thenByDescending { it.filesizeKb }
+                .then(byTitle)
+        )
+        SORT_DATE -> filtered.sortedWith(
+            compareByDescending<HomebrewPackage> { repoDateMillis(it.updated) }.then(byTitle)
+        )
+        SORT_DOWNLOADS -> filtered.sortedWith(
+            compareByDescending<HomebrewPackage> { it.downloads }.then(byTitle)
+        )
+        else -> filtered.sortedWith(byTitle)
+    }
+}
+
 private fun formatSize(kb: Long): String = when {
     kb <= 0L -> ""
     kb >= 1024L * 1024L -> String.format(Locale.US, "%.2f GB", kb / (1024.0 * 1024.0))
@@ -128,6 +233,7 @@ internal fun HomebrewScreen(
     onUninstall: (HomebrewPackage) -> Unit,
     onOpen: (HomebrewPackage) -> Unit,
     onOpenProject: (String) -> Unit,
+    onShare: (HomebrewPackage) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -135,8 +241,16 @@ internal fun HomebrewScreen(
     val feedback = rememberSwitchUiFeedback()
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
+    var quickFilter by rememberSaveable { mutableStateOf("") }
+    var sort by rememberSaveable { mutableStateOf(SORT_NAME) }
+    var sortMenuOpen by remember { mutableStateOf(false) }
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = packages.firstOrNull { it.name == selectedName }
+    val nowMillis = remember { System.currentTimeMillis() }
+    val gridState = rememberLazyGridState()
+    LaunchedEffect(query, category, quickFilter, sort) {
+        gridState.scrollToItem(0)
+    }
 
     var lastErrorSound by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(error) {
@@ -149,18 +263,16 @@ internal fun HomebrewScreen(
         }
     }
 
-    val filtered = remember(packages, query, category) {
-        val text = query.trim().lowercase(Locale.getDefault())
-        packages.filter { pkg ->
-            val matchesCategory = category.isEmpty() ||
-                (category == "other" && categoryKey(pkg.category) == "other") ||
-                categoryKey(pkg.category) == category
-            val matchesQuery = text.isEmpty() ||
-                pkg.title.lowercase(Locale.getDefault()).contains(text) ||
-                pkg.author.lowercase(Locale.getDefault()).contains(text) ||
-                pkg.description.lowercase(Locale.getDefault()).contains(text)
-            matchesCategory && matchesQuery
-        }
+    val filtered = remember(packages, query, category, quickFilter, sort, installed, nowMillis) {
+        filterHomebrewCatalog(
+            packages = packages,
+            query = query,
+            category = category,
+            quickFilter = quickFilter,
+            sort = sort,
+            installed = installed.keys,
+            nowMillis = nowMillis
+        )
     }
 
     BackHandler(enabled = selected != null) {
@@ -180,7 +292,8 @@ internal fun HomebrewScreen(
             onInstall = { feedback.click(); onInstall(selected) },
             onUninstall = { feedback.click(); onUninstall(selected) },
             onOpen = { feedback.click(); onOpen(selected) },
-            onOpenProject = { feedback.click(); onOpenProject(selected.projectUrl) }
+            onOpenProject = { feedback.click(); onOpenProject(selected.projectUrl) },
+            onShare = { feedback.click(); onShare(selected) }
         )
         return
     }
@@ -258,30 +371,64 @@ internal fun HomebrewScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(CATEGORIES) { entry ->
-                    val selectedChip = category == entry.first
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                if (selectedChip) palette.selectionCyan else palette.surfaceAlt
-                            )
-                            .border(
-                                1.dp,
-                                if (selectedChip) palette.selectionCyan else palette.border,
-                                RoundedCornerShape(16.dp)
-                            )
-                            .clickable {
+                    HomebrewChip(
+                        label = stringResource(entry.second),
+                        selected = category == entry.first,
+                        palette = palette,
+                        onClick = {
+                            feedback.click()
+                            category = entry.first
+                        }
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(6.dp))
+
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(QUICK_FILTERS) { entry ->
+                    HomebrewChip(
+                        label = stringResource(entry.second),
+                        selected = quickFilter == entry.first,
+                        palette = palette,
+                        onClick = {
+                            feedback.click()
+                            quickFilter = if (quickFilter == entry.first) "" else entry.first
+                        }
+                    )
+                }
+                item {
+                    Box {
+                        HomebrewChip(
+                            label = stringResource(
+                                R.string.homebrew_sort_label,
+                                stringResource(sortLabelRes(sort))
+                            ),
+                            selected = sort != SORT_NAME,
+                            palette = palette,
+                            onClick = {
                                 feedback.click()
-                                category = entry.first
+                                sortMenuOpen = true
                             }
-                            .padding(horizontal = 14.dp, vertical = 7.dp)
-                    ) {
-                        Text(
-                            text = stringResource(entry.second),
-                            color = if (selectedChip) Color.Black else palette.textPrimary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
                         )
+                        DropdownMenu(
+                            expanded = sortMenuOpen,
+                            onDismissRequest = { sortMenuOpen = false }
+                        ) {
+                            SORTS.forEach { entry ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(entry.second)) },
+                                    onClick = {
+                                        feedback.click()
+                                        sort = entry.first
+                                        sortMenuOpen = false
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -361,6 +508,7 @@ internal fun HomebrewScreen(
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = 200.dp),
                         modifier = Modifier.fillMaxSize(),
+                        state = gridState,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(bottom = 12.dp)
@@ -383,6 +531,34 @@ internal fun HomebrewScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HomebrewChip(
+    label: String,
+    selected: Boolean,
+    palette: SwitchPalette,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) palette.selectionCyan else palette.surfaceAlt)
+            .border(
+                1.dp,
+                if (selected) palette.selectionCyan else palette.border,
+                RoundedCornerShape(16.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp)
+    ) {
+        Text(
+            text = label,
+            color = if (selected) Color.Black else palette.textPrimary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 
@@ -534,7 +710,8 @@ private fun HomebrewDetail(
     onInstall: () -> Unit,
     onUninstall: () -> Unit,
     onOpen: () -> Unit,
-    onOpenProject: () -> Unit
+    onOpenProject: () -> Unit,
+    onShare: () -> Unit
 ) {
     val icon = rememberRemoteBitmap(HomebrewRepo.iconUrl(pkg), 220)
     Box(
@@ -721,6 +898,17 @@ private fun HomebrewDetail(
                             fontSize = 14.sp
                         )
                     }
+                }
+                OutlinedButton(
+                    onClick = onShare,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.homebrew_share),
+                        color = palette.textPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp
+                    )
                 }
             }
 

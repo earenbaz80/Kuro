@@ -64,6 +64,7 @@ class HomebrewActivity : AppCompatActivity() {
                     onUninstall = { pkg -> confirmUninstall(pkg) },
                     onOpen = { pkg -> openInstalled(pkg) },
                     onOpenProject = { url -> openProject(url) },
+                    onShare = { pkg -> shareApp(pkg) },
                     onBack = { finish() }
                 )
             }
@@ -179,6 +180,28 @@ class HomebrewActivity : AppCompatActivity() {
         } catch (e: ActivityNotFoundException) {
             Log.warning("[HomebrewActivity] Could not launch ${entry.nroPath}: ${e.message}")
             toast(getString(R.string.homebrew_open_missing))
+        }
+    }
+
+    private fun shareApp(pkg: HomebrewPackage) {
+        val url = pkg.projectUrl.ifEmpty { HomebrewRepo.SITE_URL }
+        val text = buildString {
+            append(pkg.title)
+            if (pkg.version.isNotBlank()) append(" v").append(pkg.version)
+            if (pkg.author.isNotBlank()) append(" — ").append(pkg.author)
+            append('\n')
+            if (pkg.description.isNotBlank()) append(pkg.description).append('\n')
+            append(url)
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, pkg.title)
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        try {
+            startActivity(Intent.createChooser(intent, getString(R.string.homebrew_share_chooser)))
+        } catch (_: ActivityNotFoundException) {
+            toast(text)
         }
     }
 
